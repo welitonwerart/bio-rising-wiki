@@ -1,0 +1,18 @@
+{
+  "alcance": "art/ui/alcance.png",
+  "alcance_variavel": "art/ui/alcance-variavel.png",
+  "aliado": "art/ui/aliado.png",
+  "alvo": "art/ui/alvo.png",
+  "area": "art/ui/area.png",
+  "diagonal": "art/ui/diagonal.png",
+  "fechar": "art/ui/fechar.png",
+  "inimigo": "art/ui/inimigo.png",
+  "lancador": "art/ui/lancador.png",
+  "linha": "art/ui/linha.png",
+  "linha_visao": "art/ui/linha-visao.png",
+  "pa": "art/ui/pa.png",
+  "pe": "art/ui/pe.png",
+  "pm": "art/ui/pm.png",
+  "recarga": "art/ui/recarga.png",
+  "sem_linha_visao": "art/ui/sem-linha-visao.png"
+}
