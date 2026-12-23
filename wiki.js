@@ -135,6 +135,14 @@ function tree(){
 }
 function combos(){return '<h2>Combos e sequência de turno</h2><p class="lede">Exemplos de jogo, não rota obrigatória. Confira os custos, o alcance e a condição de cada passo; algumas sequências passam por mais de um turno.</p><div class="combo-grid">'+guides[current.id].combos.map(([name,ids,note])=>'<article class="combo"><h3>'+esc(name)+'</h3><ol class="sequence">'+ids.map(id=>'<li><a href="'+route(current.id,'combos',id)+'">'+esc(spellById(id)?.name??id)+'</a></li>').join('')+'</ol><p>'+esc(note)+'</p></article>').join('')+'</div>'}
 function listRows(rows){return rows.length?'<ul class="rows">'+rows.map(x=>{const k=tone[x.alvo];return '<li class="effect-row" data-target="'+esc(x.alvo)+'" data-indent="'+(x.indent===true||x.recuo>0)+'"><span class="target">'+(x.indent===true||x.recuo>0?'<span class="nest" aria-hidden="true">↳</span>':'')+(k?person(k,targets[x.alvo]??''):'')+'</span><span class="text">'+textMarkup(x.texto)+'</span>'+(x.area?'<span class="row-area" title="'+esc(x.area)+'" role="img" aria-label="Área: '+esc(x.area)+'">'+glyph.area+'</span>':'')+'</li>'}).join('')+'</ul>':'<p class="soft">Nenhuma condição adicional registrada na ficha.</p>'}
+// O kit continua exibindo as fichas base; os efeitos condicionados à árvore do Luminar
+// são consultados da mesma fonte que os nós, sem duplicar regras ou números.
+function luminarMutations(h){
+ if(current.id!=='luminar'||state.tab==='condicoes')return ''
+ const ids=['luminar_'+h.id,...(h.id==='polvo_da_penumbra'?['luminar_domador_mares']:h.id==='tentaculo_pegajoso'?['luminar_polvo_da_penumbra']:h.id==='respingo_luminoso'?['luminar_protetor_oceano']:[])]
+ const nodes=current.tree.filter(n=>ids.includes(n.id))
+ return nodes.length?'<h3>Com Mutação aplicada</h3>'+nodes.map(n=>'<p><a href="'+route(current.id,'mutacao',n.id)+'">'+esc(n.name)+'</a></p>'+listRows(n.effect.split('\n').map(line=>({alvo:'neutro',texto:line.replace(/^•\s*/,''),indent:line.startsWith('•')})))).join(''):''
+}
 function dialogContent(h){const v=snapshot(h);const hasCrit=JSON.stringify(v[2])!==JSON.stringify(v[3]);const panes=[['efeitos','Efeitos'],...(hasCrit?[['critico','Crítico']]:[]),['condicoes','Condições']];if(!panes.some(x=>x[0]===state.tab))state.tab='efeitos'
  if(!dlg.querySelector('.dialog-top')||dlg.dataset.skill!==h.id){
   dlg.dataset.skill=h.id;dlg.innerHTML='<div class="dialog-top"><div class="dialog-title">'+icon(h)+'<h2>'+esc(h.name)+'</h2><button class="close" type="button" aria-label="Fechar ficha">×</button></div><div class="dialog-meta"></div><div class="pillset dialog-tabs" aria-label="Dados da ficha"></div></div><div class="dialog-body"></div>'
@@ -142,13 +150,13 @@ function dialogContent(h){const v=snapshot(h);const hasCrit=JSON.stringify(v[2])
  dlg.querySelector('.dialog-meta').innerHTML=fichaHead(h,v)+'<label class="dialog-level">Nível <input class="btn dialog-level-input" type="number" min="1" max="100" value="'+state.level+'" style="width:4.55rem"></label>'
  dlg.querySelector('.dialog-tabs').innerHTML=panes.map(([id,n])=>'<button data-pane="'+id+'" type="button" aria-pressed="'+(id===state.tab)+'">'+n+'</button>').join('')
  const rows=state.tab==='efeitos'?v[2]:state.tab==='critico'?v[3]:v[4]
- dlg.querySelector('.dialog-body').innerHTML=listRows(rows)+(state.tab==='condicoes'&&v[5].length?'<h3>Estados relacionados</h3>'+listRows(v[5]):'')
+ dlg.querySelector('.dialog-body').innerHTML=listRows(rows)+(state.tab==='condicoes'&&v[5].length?'<h3>Estados relacionados</h3>'+listRows(v[5]):'')+luminarMutations(h)
  statusUI?.decorate(dlg, '.effect-row .text')
 }
 function patchDialogTab(h,tab){
  state.tab=tab;const v=snapshot(h)
  for(const e of dlg.querySelectorAll('[data-pane]'))e.setAttribute('aria-pressed',String(e.dataset.pane===tab))
- dlg.querySelector('.dialog-body').innerHTML=listRows(tab==='efeitos'?v[2]:tab==='critico'?v[3]:v[4])+(tab==='condicoes'&&v[5].length?'<h3>Estados relacionados</h3>'+listRows(v[5]):'')
+ dlg.querySelector('.dialog-body').innerHTML=listRows(tab==='efeitos'?v[2]:tab==='critico'?v[3]:v[4])+(tab==='condicoes'&&v[5].length?'<h3>Estados relacionados</h3>'+listRows(v[5]):'')+luminarMutations(h)
  statusUI?.decorate(dlg, '.effect-row .text')
 }
 function update(){
