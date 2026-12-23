@@ -1,5 +1,6 @@
 import {createStatePopovers} from './state-popovers.js?v=7'
-import {mountMutation} from './mutation-map.js?v=6'
+import {mountMutation} from './mutation-map.js?v=7'
+import {sheetStats,areaMarkup,targetIcon,areaIcon} from './ficha.js?v=1'
 import {buildStateIndex,mountStateSearch} from './states-search.js?v=5'
 const $=s=>document.querySelector(s)
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
@@ -90,21 +91,23 @@ function tree(){
  return '<h2>Árvore de Mutação</h2><p class="lede">A mesma disposição de passivas do jogo. Toque num ícone para ver a ficha. Arraste o mapa, use os controles para aproximar ou abra em tela cheia.</p><section class="native-map" aria-label="Mapa circular de Mutação"><div class="map-toolbar"><strong>Rede de passivas</strong><div class="map-buttons"><button type="button" class="btn" data-zoom="out" aria-label="Afastar">−</button><output class="zoom-scale" aria-live="polite">100%</output><button type="button" class="btn" data-zoom="in" aria-label="Aproximar">+</button><button type="button" class="btn" data-zoom="fit">Centralizar</button><button type="button" class="btn map-full-btn" data-zoom="full" aria-pressed="false" aria-label="Tela cheia" title="Tela cheia"><svg class="ico-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div></div><div class="map-stage" tabindex="0" aria-label="Mapa de passivas; setas movem, + e − mudam o zoom"><div class="map-plane"></div><aside class="map-passive" id="map-passive" aria-labelledby="map-passive-title" hidden></aside></div></section>'
 }
 function combos(){return '<h2>Combos e sequência de turno</h2><p class="lede">Exemplos de jogo, não rota obrigatória. Confira os custos, o alcance e a condição de cada passo; algumas sequências passam por mais de um turno.</p><div class="combo-grid">'+guides[current.id].combos.map(([name,ids,note])=>'<article class="combo"><h3>'+esc(name)+'</h3><ol class="sequence">'+ids.map(id=>'<li><a href="'+route(current.id,'combos',id)+'">'+esc(spellById(id)?.name??id)+'</a></li>').join('')+'</ol><p>'+esc(note)+'</p></article>').join('')+'</div>'}
-function listRows(rows){return rows.length?'<ul class="rows">'+rows.map(x=>'<li class="effect-row" data-target="'+esc(x.alvo)+'" data-indent="'+(x.indent===true)+'"><span class="target">'+esc(targets[x.alvo]??'')+'</span><span class="text">'+textMarkup(x.texto)+'</span></li>').join('')+'</ul>':'<p class="soft">Nenhuma condição adicional registrada na ficha.</p>'}
+function listRows(rows,semArea=false){return rows.length?'<ul class="rows">'+rows.map(x=>'<li class="effect-row" data-target="'+esc(x.alvo)+'" data-indent="'+(x.indent===true)+'" style="--recuo:'+(x.recuo??(x.indent?1:0))+'"><span class="target">'+targetIcon(x.alvo)+esc(targets[x.alvo]??'')+'</span><span class="text">'+textMarkup(x.texto)+(x.area&&semArea?'<small class="row-area">'+areaIcon()+esc(x.area)+'</small>':'')+'</span></li>').join('')+'</ul>':'<p class="soft">Nenhuma condição adicional registrada na ficha.</p>'}
+const areaOf=v=>state.tab==='condicoes'?'':areaMarkup(v[8]?.area,esc,{noLancador:v[8]?.alcance.max===0})
 function dialogContent(h){const v=snapshot(h);const hasCrit=JSON.stringify(v[2])!==JSON.stringify(v[3]);const panes=[['efeitos','Efeitos'],...(hasCrit?[['critico','Crítico']]:[]),['condicoes','Condições']];if(!panes.some(x=>x[0]===state.tab))state.tab='efeitos'
  if(!dlg.querySelector('.dialog-top')||dlg.dataset.skill!==h.id){
-  dlg.dataset.skill=h.id;dlg.innerHTML='<div class="dialog-top"><div class="dialog-title">'+icon(h)+'<h2>'+esc(h.name)+'</h2><button class="close" type="button" aria-label="Fechar ficha">×</button></div><div class="dialog-meta"></div><div class="pillset dialog-tabs" aria-label="Dados da ficha"></div></div><div class="dialog-body"></div>'
+  dlg.dataset.skill=h.id;dlg.innerHTML='<div class="dialog-top"><div class="dialog-title">'+icon(h)+'<h2>'+esc(h.name)+'</h2><button class="close" type="button" aria-label="Fechar ficha">×</button></div><div class="dialog-meta"></div><div class="dialog-sheet"></div><div class="pillset dialog-tabs" aria-label="Dados da ficha"></div></div><div class="dialog-body"></div>'
  }
- dlg.querySelector('.dialog-meta').innerHTML=textMarkup(v[0])+' · '+esc(v[1])+' <label class="dialog-level">Nível <input class="btn dialog-level-input" type="number" min="1" max="100" value="'+state.level+'" style="width:4.55rem"></label>'
+ dlg.querySelector('.dialog-meta').innerHTML=(v[8]?'':textMarkup(v[0])+' · '+esc(v[1]))+' <label class="dialog-level">Nível <input class="btn dialog-level-input" type="number" min="1" max="100" value="'+state.level+'" style="width:4.55rem"></label>'
+ dlg.querySelector('.dialog-sheet').innerHTML=sheetStats(v[8])
  dlg.querySelector('.dialog-tabs').innerHTML=panes.map(([id,n])=>'<button data-pane="'+id+'" type="button" aria-pressed="'+(id===state.tab)+'">'+n+'</button>').join('')
  const rows=state.tab==='efeitos'?v[2]:state.tab==='critico'?v[3]:v[4]
- dlg.querySelector('.dialog-body').innerHTML=listRows(rows)+(state.tab==='condicoes'&&v[5].length?'<h3>Estados relacionados</h3>'+listRows(v[5]):'')
+ dlg.querySelector('.dialog-body').innerHTML=areaOf(v)+listRows(rows,!v[8]?.area)+(state.tab==='condicoes'&&v[5].length?'<h3>Estados relacionados</h3>'+listRows(v[5]):'')
  statusUI?.decorate(dlg, '.effect-row .text')
 }
 function patchDialogTab(h,tab){
  state.tab=tab;const v=snapshot(h)
  for(const e of dlg.querySelectorAll('[data-pane]'))e.setAttribute('aria-pressed',String(e.dataset.pane===tab))
- dlg.querySelector('.dialog-body').innerHTML=listRows(tab==='efeitos'?v[2]:tab==='critico'?v[3]:v[4])+(tab==='condicoes'&&v[5].length?'<h3>Estados relacionados</h3>'+listRows(v[5]):'')
+ dlg.querySelector('.dialog-body').innerHTML=areaOf(v)+listRows(tab==='efeitos'?v[2]:tab==='critico'?v[3]:v[4],!v[8]?.area)+(tab==='condicoes'&&v[5].length?'<h3>Estados relacionados</h3>'+listRows(v[5]):'')
  statusUI?.decorate(dlg, '.effect-row .text')
 }
 function update(){
@@ -134,7 +137,7 @@ function update(){
   $('#section').innerHTML=({visao:overview,kit,mutacao:tree,combos})[next]()
   if(next==='kit')layoutKit()
   if(next==='visao')statusUI?.decorate($('#section'), '.resource-list li,.reactions dd')
-  if(next==='mutacao')mutationView=mountMutation($('.native-map'),maps.classes[c.id],c,{esc,textMarkup,initial:parts[2],decorate:statusUI.decorate})
+  if(next==='mutacao')mutationView=mountMutation($('.native-map'),maps.classes[c.id],c,{esc,textMarkup,initial:parts[2],decorate:statusUI.decorate,areaOf:n=>n.area?areaMarkup(n.area,esc,{titulo:'Nova área · '+(c.skills.find(h=>h.id===n.area.habilidade)?.name??'')}):''})
   if(!classChange&&!h)(wide.matches?$('#tabs'):$('#section')).scrollIntoView({block:wide.matches?'nearest':'start'})
  }
  if(next==='visao'&&parts[2])document.getElementById('reaction-'+parts[2])?.scrollIntoView({block:'center'})

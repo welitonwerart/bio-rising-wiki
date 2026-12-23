@@ -191,12 +191,28 @@ dialog::backdrop{background:#05070bb3}
 .dialog-body{padding:1rem 1.25rem 1.5rem}
 .dialog-body h3{font-size:1rem;margin:1.2rem 0 .5rem}
 .rows{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.effect-row{display:grid;grid-template-columns:92px 1fr;gap:.5rem;padding:.55rem .65rem;background:var(--surface2);border:1px solid var(--line);border-radius:var(--radius-s)}
-.effect-row .target{font-size:.78rem;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding-top:.12rem}
+.effect-row{display:grid;grid-template-columns:112px 1fr;gap:.5rem;padding:.55rem .65rem;background:var(--surface2);border:1px solid var(--line);border-radius:var(--radius-s)}
+.effect-row .target{display:flex;align-items:center;align-self:start;gap:.25rem;font-size:.78rem;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding-top:.12rem}
 .effect-row[data-target=inimigo] .target{color:var(--enemy)}
 .effect-row[data-target=aliado] .target{color:var(--ally)}
 .effect-row[data-target=si] .target,.effect-row[data-target=proprio] .target{color:var(--self)}
-.effect-row[data-indent=true] .text{padding-left:.6rem;border-left:2px solid var(--line-strong)}
+.effect-row[data-indent=true] .text{margin-left:calc((var(--recuo,1) - 1)*.9rem);padding-left:.6rem;border-left:2px solid var(--line-strong)}
+.ui-icon{width:22px;height:22px;object-fit:contain;flex:none;vertical-align:middle}
+.sheet-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.35rem 1rem;margin:0 0 .75rem}
+.sheet-stats div{display:flex;align-items:center;gap:.6rem;min-height:26px}
+.sheet-stats dt{color:var(--muted);font-size:.875rem;min-width:3.6rem}
+.sheet-stats dd{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-weight:650;font-variant-numeric:var(--mono-num)}
+.sheet-stats dd span{display:inline-flex;white-space:nowrap;align-items:center;gap:.25rem}
+.area-box{display:flex;align-items:center;gap:.9rem;margin:0 0 .85rem;padding:.6rem .7rem;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--sunken);white-space:normal}
+.area-box svg{flex:none;width:auto;height:auto;max-width:132px;max-height:112px}
+.area-box rect{fill:none;stroke:var(--line);stroke-width:1}
+.area-box .on{fill:var(--class-fill);stroke:var(--class-fill)}
+.area-box .aim{stroke:var(--ink);stroke-width:2}
+.area-box .dir{fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.area-box figcaption{display:grid;gap:.15rem;min-width:0;font-size:.92rem;line-height:1.35}
+.area-box strong{display:flex;align-items:center;gap:.3rem;font-weight:650}
+.area-box small,.row-area{color:var(--muted);font-size:.8rem}
+.row-area{display:flex;align-items:center;gap:.3rem;margin-top:.2rem}
 .gloss{border-bottom:1px dotted var(--faint)}
 .stats{display:flex;gap:.55rem;flex-wrap:wrap;margin:.63rem 0}
 .stats span{background:var(--surface2);border:1px solid var(--line);color:var(--muted);padding:.25rem .5rem;border-radius:7px;font-size:.875rem}
