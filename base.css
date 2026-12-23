@@ -384,4 +384,4 @@ body.map-full{overflow:hidden}
 }
 @media(prefers-reduced-transparency:reduce){dialog::backdrop,#state-dialog::backdrop{background:#05070b}}
 
-.map-area{max-width:none;display:flex;align-items:center;gap:.8rem;margin:.6rem 0;text-align:left}.map-area figcaption{display:grid;gap:.1rem}.map-area strong{font-weight:650;color:var(--ink)}
+.map-area{max-width:none;display:flex;align-items:center;gap:.8rem;margin:.6rem 0;text-align:left}.map-area figcaption{display:grid;gap:.1rem;text-align:left;justify-items:start}.map-area strong{font-weight:650;color:var(--ink)}
