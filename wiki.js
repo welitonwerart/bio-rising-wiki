@@ -116,10 +116,15 @@ function reactions(){
  return '<section class="panel reactions"><h2 id="reaction-elementais">Reações elementais</h2>'+table+'<dl>'+r.detail.map(v=>'<dt id="reaction-'+fold(v.name).replace(/[^a-z0-9]+/g,'_')+'">'+esc(v.name)+'</dt><dd>'+esc(v.description)+(v.augment?' '+esc(v.augment):'')+(v.node?' <a href="'+route(current.id,'mutacao',v.node)+'">Ver nó de Mutação</a>':'')+'</dd>').join('')+'</dl><p class="soft">'+esc(r.fluency)+'</p></section>'
 }
 function icon(h,cls='icon'){return h.icon?'<img width="50" height="50" src="'+esc(h.icon)+'" alt="">':'<span class="'+cls+'" aria-hidden="true">'+(current.name[0]||'•')+'</span>'}
+function linkSkills(t){
+ const names=[...current.skills].sort((x,y)=>y.name.length-x.name.length)
+ const re=new RegExp('('+names.map(h=>esc(h.name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','g')
+ return t.replace(re,m=>{const h=names.find(x=>esc(x.name)===m);return '<a class="res-skill" href="'+route(current.id,'kit',h.id)+'">'+m+'</a>'})
+}
 function resourceCard(){
  const r=guides[current.id].recurso;if(!r?.blocos?.length)return ''
  const i=Math.min(state.resTab||0,r.blocos.length-1),b=r.blocos[i]
- const rows=b.linhas.map(l=>'<li class="res-row"'+(l.indent?' data-indent="true"':'')+'>'+(l.indent?'<span class="res-nest" aria-hidden="true">↳</span>':'')+'<span class="text">'+esc(l.texto)+'</span></li>').join('')
+ const rows=b.linhas.map(l=>'<li class="res-row"'+(l.indent?' data-indent="true"':'')+'>'+(l.indent?'<span class="res-nest" aria-hidden="true">↳</span>':'')+'<span class="text">'+linkSkills(esc(l.texto))+'</span></li>').join('')
  const terms=(r.termos||[]).filter(t=>states[t])
  return '<section class="panel res-card" aria-labelledby="res-title"><p class="eyebrow">Recurso de classe</p><h3 id="res-title">'+esc(current.resource)+'</h3>'+(r.resumo?'<p class="res-lead">'+esc(r.resumo)+'</p>':'')+'<div class="res-tabs" role="tablist" aria-label="Partes do recurso">'+r.blocos.map((x,j)=>'<button type="button" role="tab" id="res-tab-'+j+'" aria-controls="res-panel" aria-selected="'+(j===i)+'" tabindex="'+(j===i?0:-1)+'" data-res="'+j+'">'+esc(x.titulo)+'</button>').join('')+'</div><div class="res-panel" id="res-panel" role="tabpanel" aria-labelledby="res-tab-'+i+'"><ul class="res-rows">'+rows+'</ul></div>'+(terms.length?'<div class="res-terms"><span>Termos citados</span>'+terms.map(t=>'<button type="button" class="state-ref res-term" data-state="'+esc(t)+'" aria-haspopup="dialog" aria-controls="state-dialog" aria-expanded="false">'+esc(states[t].name)+'</button>').join('')+'</div>':'')+'</section>'
 }

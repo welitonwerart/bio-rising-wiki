@@ -402,3 +402,4 @@ body.map-full{overflow:hidden}
 .res-nest{color:var(--class-ink,var(--class))}
 .res-terms{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem;padding-top:.6rem;border-top:1px solid var(--line);font-size:.9rem}
 .res-terms span{color:var(--muted);margin-right:.2rem}
+.res-skill{color:inherit;font-weight:650;text-decoration:none;border-bottom:1px dotted var(--class-ink)}.res-skill:hover{color:var(--class-ink)}
