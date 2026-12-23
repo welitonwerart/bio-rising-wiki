@@ -11,6 +11,50 @@ const tiers={visao:'Visão geral',kit:'Habilidades',mutacao:'Mutação',combos:'
 const tierShort={visao:'Visão',kit:'Kit',mutacao:'Mutação',combos:'Combos'}
 const wide=matchMedia('(min-width: 841px)')
 const targets={inimigo:'Inimigo',aliado:'Aliado',si:'Lançador',proprio:'Lançador',lancador:'Lançador',self:'Lançador',caster:'Lançador',alvo:'Alvo',invocacao:'Invocação'}
+const tone={inimigo:'enemy',aliado:'ally',lancador:'self',si:'self',proprio:'self',self:'self',caster:'self'}
+const person=(k,label)=>'<svg class="who who-'+k+'" viewBox="0 0 16 16" role="img" aria-label="'+label+'"><circle cx="8" cy="4.2" r="2.7"/><path d="M3.2 14.5v-3.6c0-2.2 1.8-3.8 4.8-3.8s4.8 1.6 4.8 3.8v3.6z"/></svg>'
+const glyph={
+ area:'<svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 14.5 8 8 14.5 1.5 8z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>',
+ linha:'<svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m10 4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ alcance:'<svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.4 1.8"/><path d="M8 4.5v7M4.5 8h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+ fixo:'<svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg>',
+ usos:'<svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.5 2.2v3.3h3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
+const uiIcon=(f,label)=>'<img class="ui-ico" src="art/ui/'+f+'.png" alt="'+label+'" title="'+label+'" width="18" height="18">'
+const fichaOf=v=>v[8]&&typeof v[8]==='object'?v[8]:null
+const directional=new Set(['linha','cone','cone_invertido','linha_transversal','retangulo'])
+function areaGrid(a){
+ const cells=a.celulas||[];if(!cells.length)return ''
+ const xs=cells.map(c=>c[0]),ys=cells.map(c=>c[1]),dir=directional.has(a.forma)
+ const minX=Math.min(0,...xs)-(dir?1:0),maxX=Math.max(0,...xs),minY=Math.min(0,...ys),maxY=Math.max(0,...ys)
+ const w=maxX-minX+1,h=maxY-minY+1,u=Math.max(9,Math.min(18,Math.floor(132/Math.max(w,h))))
+ const hit=new Set(cells.filter(c=>!(c[0]===0&&c[1]===0&&a.centro_afetado===false)).map(c=>c.join()))
+ let out=''
+ for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
+  const on=hit.has(x+','+y),center=x===0&&y===0
+  out+='<rect x="'+((x-minX)*u+1)+'" y="'+((y-minY)*u+1)+'" width="'+(u-2)+'" height="'+(u-2)+'" rx="2" class="'+(on?'cell on':'cell')+(center?' center':'')+'"/>'
+ }
+ if(dir){const cy=(0-minY)*u+u/2,cx=(-1-minX)*u+u/2;out+='<path class="aim" d="M'+(cx-u*.28)+' '+cy+'h'+(u*.5)+'m-'+(u*.22)+' -'+(u*.22)+' '+(u*.22)+' '+(u*.22)+'-'+(u*.22)+' '+(u*.22)+'"/>'}
+ return '<svg class="area-grid" viewBox="0 0 '+(w*u)+' '+(h*u)+'" width="'+(w*u)+'" height="'+(h*u)+'" role="img" aria-label="'+esc(a.nome||'Área')+'">'+out+'</svg>'
+}
+function fichaHead(h,v){
+ const f=fichaOf(v),c=f?.custo??{},r=f?.alcance
+ const cost=[c.pa?'<span class="stat-val pa">'+uiIcon('pa','PA')+'<b>'+c.pa+' PA</b></span>':'',c.pe?'<span class="stat-val pe">'+uiIcon('pe','PE')+'<b>'+c.pe+' PE</b></span>':'',c.pm?'<span class="stat-val pm">'+uiIcon('pm','PM')+'<b>'+c.pm+' PM</b></span>':''].filter(Boolean).join('')||'<span class="stat-val">'+textMarkup(v[0])+'</span>'
+ const range=r?(r.min===r.max?String(r.max):r.min+'–'+r.max):esc(v[1])
+ const tags=[]
+ if(r){
+  tags.push('<span class="tag">'+(r.modificavel?glyph.alcance+'Alcance modificável':glyph.fixo+'Alcance fixo')+'</span>')
+  tags.push('<span class="tag">'+(r.linha_de_visao?uiIcon('linha-visao','')+'Linha de visão':uiIcon('sem-linha-visao','')+'Sem linha de visão')+'</span>')
+  if(r.em_linha)tags.push('<span class="tag">'+glyph.linha+'Em linha</span>')
+ }
+ if(f?.recarga)tags.push('<span class="tag">'+uiIcon('recarga','')+'Recarga: '+f.recarga+' turno'+(f.recarga>1?'s':'')+'</span>')
+ if(f?.usos_por_turno)tags.push('<span class="tag">'+glyph.usos+f.usos_por_turno+'× por turno</span>')
+ if(f?.usos_por_alvo)tags.push('<span class="tag">'+glyph.usos+f.usos_por_alvo+'× por alvo</span>')
+ const who=h.target==='self'?person('self','Em si mesmo'):h.target==='aliado'?person('ally','Em um aliado'):''
+ const a=f?.area, caption=a?(v[2].find(x=>x.area)?.area||a.nome):''
+ return '<div class="ficha-head'+(a?' has-area':'')+'"><dl class="ficha-stats"><div><dt>Custo</dt><dd>'+cost+(a?'<span class="mark" title="Habilidade em área">'+glyph.area+'</span>':who?'<span class="mark">'+who+'</span>':'')+'</dd></div><div><dt>Alcance</dt><dd><span class="stat-val"><b>'+range+'</b></span></dd></div></dl>'+
+  (a?'<figure class="ficha-area">'+areaGrid(a)+'<figcaption>'+esc(caption.replace(/\.$/,''))+'</figcaption></figure>':'')+
+  (tags.length?'<div class="ficha-tags">'+tags.join('')+'</div>':'')+'</div>'
+}
 const element={brasa_perfurante:'Fogo',fenda_termica:'Fogo',peso_de_rocha:'Terra',crosta_viva:'Terra',vertente_partilhada:'Água',contracorrente:'Água',passo_etereo:'Ar',rajada_cortante:'Ar'}
 const forms={hematurgo:[['','Estável'],['hematurgo_fluxo_crescente','Crescente'],['hematurgo_fluxo_sanguinario','Sanguinário']],fragmentado:[['','Forma base'],['fragmentado_primordial','Forma Primordial']]}
 const routes={vigia:{i:'Mira Paciente',ii:'Patrulha Móvel'},corruptor:{i:'Epidemia',ii:'Campo Tóxico'}}
@@ -90,12 +134,12 @@ function tree(){
  return '<h2>Árvore de Mutação</h2><p class="lede">A mesma disposição de passivas do jogo. Toque num ícone para ver a ficha. Arraste o mapa, use os controles para aproximar ou abra em tela cheia.</p><section class="native-map" aria-label="Mapa circular de Mutação"><div class="map-toolbar"><strong>Rede de passivas</strong><div class="map-buttons"><button type="button" class="btn" data-zoom="out" aria-label="Afastar">−</button><output class="zoom-scale" aria-live="polite">100%</output><button type="button" class="btn" data-zoom="in" aria-label="Aproximar">+</button><button type="button" class="btn" data-zoom="fit">Centralizar</button><button type="button" class="btn map-full-btn" data-zoom="full" aria-pressed="false" aria-label="Tela cheia" title="Tela cheia"><svg class="ico-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div></div><div class="map-stage" tabindex="0" aria-label="Mapa de passivas; setas movem, + e − mudam o zoom"><div class="map-plane"></div><aside class="map-passive" id="map-passive" aria-labelledby="map-passive-title" hidden></aside></div></section>'
 }
 function combos(){return '<h2>Combos e sequência de turno</h2><p class="lede">Exemplos de jogo, não rota obrigatória. Confira os custos, o alcance e a condição de cada passo; algumas sequências passam por mais de um turno.</p><div class="combo-grid">'+guides[current.id].combos.map(([name,ids,note])=>'<article class="combo"><h3>'+esc(name)+'</h3><ol class="sequence">'+ids.map(id=>'<li><a href="'+route(current.id,'combos',id)+'">'+esc(spellById(id)?.name??id)+'</a></li>').join('')+'</ol><p>'+esc(note)+'</p></article>').join('')+'</div>'}
-function listRows(rows){return rows.length?'<ul class="rows">'+rows.map(x=>'<li class="effect-row" data-target="'+esc(x.alvo)+'" data-indent="'+(x.indent===true)+'"><span class="target">'+esc(targets[x.alvo]??'')+'</span><span class="text">'+textMarkup(x.texto)+'</span></li>').join('')+'</ul>':'<p class="soft">Nenhuma condição adicional registrada na ficha.</p>'}
+function listRows(rows){return rows.length?'<ul class="rows">'+rows.map(x=>{const k=tone[x.alvo];return '<li class="effect-row" data-target="'+esc(x.alvo)+'" data-indent="'+(x.indent===true||x.recuo>0)+'"><span class="target">'+(x.indent===true||x.recuo>0?'<span class="nest" aria-hidden="true">↳</span>':'')+(k?person(k,targets[x.alvo]??''):'')+'</span><span class="text">'+textMarkup(x.texto)+'</span>'+(x.area?'<span class="row-area" title="'+esc(x.area)+'" role="img" aria-label="Área: '+esc(x.area)+'">'+glyph.area+'</span>':'')+'</li>'}).join('')+'</ul>':'<p class="soft">Nenhuma condição adicional registrada na ficha.</p>'}
 function dialogContent(h){const v=snapshot(h);const hasCrit=JSON.stringify(v[2])!==JSON.stringify(v[3]);const panes=[['efeitos','Efeitos'],...(hasCrit?[['critico','Crítico']]:[]),['condicoes','Condições']];if(!panes.some(x=>x[0]===state.tab))state.tab='efeitos'
  if(!dlg.querySelector('.dialog-top')||dlg.dataset.skill!==h.id){
   dlg.dataset.skill=h.id;dlg.innerHTML='<div class="dialog-top"><div class="dialog-title">'+icon(h)+'<h2>'+esc(h.name)+'</h2><button class="close" type="button" aria-label="Fechar ficha">×</button></div><div class="dialog-meta"></div><div class="pillset dialog-tabs" aria-label="Dados da ficha"></div></div><div class="dialog-body"></div>'
  }
- dlg.querySelector('.dialog-meta').innerHTML=textMarkup(v[0])+' · '+esc(v[1])+' <label class="dialog-level">Nível <input class="btn dialog-level-input" type="number" min="1" max="100" value="'+state.level+'" style="width:4.55rem"></label>'
+ dlg.querySelector('.dialog-meta').innerHTML=fichaHead(h,v)+'<label class="dialog-level">Nível <input class="btn dialog-level-input" type="number" min="1" max="100" value="'+state.level+'" style="width:4.55rem"></label>'
  dlg.querySelector('.dialog-tabs').innerHTML=panes.map(([id,n])=>'<button data-pane="'+id+'" type="button" aria-pressed="'+(id===state.tab)+'">'+n+'</button>').join('')
  const rows=state.tab==='efeitos'?v[2]:state.tab==='critico'?v[3]:v[4]
  dlg.querySelector('.dialog-body').innerHTML=listRows(rows)+(state.tab==='condicoes'&&v[5].length?'<h3>Estados relacionados</h3>'+listRows(v[5]):'')
