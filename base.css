@@ -210,13 +210,20 @@ dialog::backdrop{background:#05070bb3}
 .zoom-scale{width:3.6rem;text-align:center;font-size:.875rem;font-variant-numeric:var(--mono-num);color:var(--muted)}
 .map-stage{position:relative;height:min(640px,68vh);min-height:415px;overflow:hidden;touch-action:none;outline-offset:-3px;cursor:grab;background:#0b151e;isolation:isolate}
 .map-stage:active{cursor:grabbing}
+.map-full-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.map-full-btn .ico-close,.map-full-btn[aria-pressed=true] .ico-open{display:none}
+.map-full-btn[aria-pressed=true] .ico-close{display:block}
+.native-map.is-full{position:fixed;inset:0;z-index:70;border:0;border-radius:0;display:flex;flex-direction:column}
+.native-map.is-full .map-toolbar{padding-top:max(.5rem,env(safe-area-inset-top,0px));padding-inline:max(.85rem,env(safe-area-inset-left,0px))}
+.native-map.is-full .map-stage{flex:1;height:auto!important;min-height:0}
+body.map-full{overflow:hidden}
 .map-plane{position:absolute;inset:0}
 .map-plane img{position:absolute;max-width:none;pointer-events:none;user-select:none}
 .map-node{display:grid;place-items:center;padding:0;border:0;background:none;position:absolute;transform:translate(-50%,-50%);border-radius:7px}
 .map-node::after{content:"";width:var(--focus-size);height:var(--focus-size);border:2px solid transparent;border-radius:4px;pointer-events:none}
 .map-node[aria-expanded=true]::after,.map-node:focus-visible::after{border-color:var(--class);box-shadow:0 0 0 3px color-mix(in srgb,var(--class) 35%,transparent)}
 .map-node:hover::after{border-color:color-mix(in srgb,var(--class) 70%,#fff)}
-.map-passive{position:absolute;z-index:2;width:min(320px,calc(100% - 77px));max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--surface);color:var(--ink);box-shadow:0 12px 30px #0008;cursor:default}
+.map-passive{position:absolute;z-index:2;left:12px;right:12px;bottom:12px;top:auto;margin-inline:auto;width:min(560px,calc(100% - 24px));max-height:min(46%,380px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--surface);color:var(--ink);box-shadow:0 12px 30px #0008;cursor:default}
 .map-passive header{position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;padding:.65rem .75rem}
 .map-passive h3{font-size:1rem;line-height:1.25;margin:.2rem 0;overflow-wrap:anywhere}
 .map-passive header p{font-size:.8rem;color:var(--class-ink);margin:0;font-weight:600}
