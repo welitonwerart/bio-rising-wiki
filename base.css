@@ -59,7 +59,7 @@ h1,h2,h3{letter-spacing:-.015em;line-height:1.2}
 .roster-grid{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px}
 .roster-grid a{display:grid;justify-items:center;gap:2px;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:.35rem .15rem .45rem;text-align:center;text-decoration:none;color:var(--muted);font-size:.8rem;white-space:nowrap;transition:border-color .15s,background .15s}
 .roster-grid a:hover{color:var(--ink);border-color:var(--line-strong)}
-.roster-grid a[aria-current]{color:var(--ink);border-color:var(--tile);background:color-mix(in srgb,var(--tile) 13%,var(--surface));font-weight:600}
+.roster-grid a[aria-current]{color:var(--ink);border-color:var(--tile);background:color-mix(in srgb,var(--tile) 13%,var(--surface))}
 .roster-grid img{width:100%;height:50px;object-fit:contain;object-position:center 20%;display:block;image-rendering:pixelated}
 .roster-grid span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .mobile-select{display:none}
@@ -274,6 +274,7 @@ dialog::backdrop{background:#05070bb3}
   .roster-title h1{font-size:1.1rem}
   .roster-grid{grid-auto-columns:90px;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}
   .roster-grid img{height:44px}
+  .roster-grid a{font-size:.76rem}
   .hero{grid-template-columns:1fr}
   .hero-visual{order:-1;min-height:0;height:230px;border-left:0;border-bottom:1px solid var(--line)}
   .hero-visual img{height:200px}
