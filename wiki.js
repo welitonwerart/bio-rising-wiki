@@ -60,7 +60,7 @@ const forms={hematurgo:[['','Estável'],['hematurgo_fluxo_crescente','Crescente'
 const routes={vigia:{i:'Mira Paciente',ii:'Patrulha Móvel'},corruptor:{i:'Epidemia',ii:'Campo Tóxico'}}
 const state={level:100,filter:'all',query:'',tab:'efeitos',form:'',id:'',section:'',skill:''}
 const dlg=$('#skill-dialog')
-let classes=[], guides={}, maps={}, current, mutationView=null, stateIndex=null, statusUI=null
+let classes=[], guides={}, maps={}, states={}, current, mutationView=null, stateIndex=null, statusUI=null
 let blockClose=false
 const route=(c,s='visao',h='')=>'#/'+c+'/'+s+(h?'/'+h:'')
 const snapshot=h=>h.variants[h.levels[state.level-1]]
@@ -116,10 +116,18 @@ function reactions(){
  return '<section class="panel reactions"><h2 id="reaction-elementais">Reações elementais</h2>'+table+'<dl>'+r.detail.map(v=>'<dt id="reaction-'+fold(v.name).replace(/[^a-z0-9]+/g,'_')+'">'+esc(v.name)+'</dt><dd>'+esc(v.description)+(v.augment?' '+esc(v.augment):'')+(v.node?' <a href="'+route(current.id,'mutacao',v.node)+'">Ver nó de Mutação</a>':'')+'</dd>').join('')+'</dl><p class="soft">'+esc(r.fluency)+'</p></section>'
 }
 function icon(h,cls='icon'){return h.icon?'<img width="50" height="50" src="'+esc(h.icon)+'" alt="">':'<span class="'+cls+'" aria-hidden="true">'+(current.name[0]||'•')+'</span>'}
+function resourceCard(){
+ const r=guides[current.id].recurso;if(!r?.blocos?.length)return ''
+ const i=Math.min(state.resTab||0,r.blocos.length-1),b=r.blocos[i]
+ const rows=b.linhas.map(l=>'<li class="res-row"'+(l.indent?' data-indent="true"':'')+'>'+(l.indent?'<span class="res-nest" aria-hidden="true">↳</span>':'')+'<span class="text">'+esc(l.texto)+'</span></li>').join('')
+ const terms=(r.termos||[]).filter(t=>states[t])
+ return '<section class="panel res-card" aria-labelledby="res-title"><p class="eyebrow">Recurso de classe</p><h3 id="res-title">'+esc(current.resource)+'</h3>'+(r.resumo?'<p class="res-lead">'+esc(r.resumo)+'</p>':'')+'<div class="res-tabs" role="tablist" aria-label="Partes do recurso">'+r.blocos.map((x,j)=>'<button type="button" role="tab" id="res-tab-'+j+'" aria-controls="res-panel" aria-selected="'+(j===i)+'" tabindex="'+(j===i?0:-1)+'" data-res="'+j+'">'+esc(x.titulo)+'</button>').join('')+'</div><div class="res-panel" id="res-panel" role="tabpanel" aria-labelledby="res-tab-'+i+'"><ul class="res-rows">'+rows+'</ul></div>'+(terms.length?'<div class="res-terms"><span>Termos citados</span>'+terms.map(t=>'<button type="button" class="state-ref res-term" data-state="'+esc(t)+'" aria-haspopup="dialog" aria-controls="state-dialog" aria-expanded="false">'+esc(states[t].name)+'</button>').join('')+'</div>':'')+'</section>'
+}
+function paintResource(){const el=$('.res-card');if(!el)return;el.outerHTML=resourceCard();statusUI?.decorate($('.res-card'),'.res-row .text')}
 function kit(){
  if(state.filter==='Invocação'&&!current.skills.some(x=>x.group===state.filter))state.filter='all'
  if(element[current.skills[0]?.id]===undefined&&Object.values(element).includes(state.filter))state.filter='all'
- return '<h2>Kit de habilidades</h2><p class="lede">Fichas base, sem o efeito de Mutação. O nível ajusta os valores exibidos, não a disponibilidade da habilidade.</p>'+(guides[current.id].reactions?'<p><a class="action" href="'+route(current.id,'visao','elementais')+'">Consultar as reações elementais</a></p>':'')+'<div class="toolbar"><label class="skill-search">Buscar no kit<input id="search" type="search" placeholder="Ex.: alcance, dano, marca" value="'+esc(state.query)+'"></label><label>Nível da ficha<input class="level" type="number" min="1" max="100" step="1" id="level" value="'+state.level+'"></label></div><div class="pillset" id="filters" aria-label="Filtrar habilidades"></div><p id="count" class="soft" role="status"></p><div class="spell-grid" id="spell-grid"></div>'
+ return '<h2>Kit de habilidades</h2>'+resourceCard()+'<p class="lede">Fichas base, sem o efeito de Mutação. O nível ajusta os valores exibidos, não a disponibilidade da habilidade.</p>'+(guides[current.id].reactions?'<p><a class="action" href="'+route(current.id,'visao','elementais')+'">Consultar as reações elementais</a></p>':'')+'<div class="toolbar"><label class="skill-search">Buscar no kit<input id="search" type="search" placeholder="Ex.: alcance, dano, marca" value="'+esc(state.query)+'"></label><label>Nível da ficha<input class="level" type="number" min="1" max="100" step="1" id="level" value="'+state.level+'"></label></div><div class="pillset" id="filters" aria-label="Filtrar habilidades"></div><p id="count" class="soft" role="status"></p><div class="spell-grid" id="spell-grid"></div>'
 }
 function layoutKit(){if(!$('#spell-grid'))return
  const filters=[['all','Todas'],['Ativas','Ativas'],...(current.skills.some(x=>x.group==='Invocação')?[['Invocação','Invocações']]:[]),...(current.id==='reverente'?['Água','Terra','Fogo','Ar'].map(x=>[x,x]):[])]
@@ -170,13 +178,13 @@ function update(){
  const next=Object.hasOwn(tiers,parts[1])&&!(parts[1]==='mutacao'&&!c.tree.length)?parts[1]:'visao'
  const h=c.skills.find(h=>h.id===parts[2])
  const classChange=c.id!==state.id,nextSection=next!==state.section
- if(classChange){state.form=''; state.filter='all';state.query=''}
+ if(classChange){state.form=''; state.filter='all';state.query='';state.resTab=0}
  current=c;state.id=c.id;state.section=next
  if(classChange){document.documentElement.style.setProperty('--class',guides[c.id].accent);hero();grid()}
  if(classChange||nextSection){
   tabbar();mutationView?.dispose();mutationView=null
   $('#section').innerHTML=({visao:overview,kit,mutacao:tree,combos})[next]()
-  if(next==='kit')layoutKit()
+  if(next==='kit'){layoutKit();statusUI?.decorate($('.res-card'),'.res-row .text')}
   if(next==='visao')statusUI?.decorate($('#section'), '.resource-list li,.reactions dd')
   if(next==='mutacao')mutationView=mountMutation($('.native-map'),maps.classes[c.id],c,{esc,textMarkup,initial:parts[2],decorate:statusUI.decorate,areaOf:n=>n.area?'<figure class="ficha-area map-area">'+areaGrid(n.area)+'<figcaption><strong>Nova área'+(c.skills.find(h=>h.id===n.area.habilidade)?' · '+esc(c.skills.find(h=>h.id===n.area.habilidade).name):'')+'</strong>'+esc(n.area.nome)+'</figcaption></figure>':''})
   if(!classChange&&!h)(wide.matches?$('#tabs'):$('#section')).scrollIntoView({block:wide.matches?'nearest':'start'})
@@ -197,7 +205,8 @@ function setLevel(input){
 $('#class-select').addEventListener('change',e=>{location.hash=route(e.target.value)})
 $('#section').addEventListener('input',e=>{if(e.target.id==='search'){state.query=e.target.value;layoutKit()}})
 $('#section').addEventListener('change',e=>{if(e.target.id==='level')setLevel(e.target)})
-$('#section').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(b){state.filter=b.dataset.filter;layoutKit();Array.from($('#filters').children).find(x=>x.dataset.filter===state.filter)?.focus()}})
+$('#section').addEventListener('click',e=>{const t=e.target.closest('[data-res]');if(t){state.resTab=+t.dataset.res;paintResource();$('#res-tab-'+state.resTab)?.focus();return}const b=e.target.closest('[data-filter]');if(b){state.filter=b.dataset.filter;layoutKit();Array.from($('#filters').children).find(x=>x.dataset.filter===state.filter)?.focus()}})
+$('#section').addEventListener('keydown',e=>{const t=e.target.closest('[data-res]');if(!t||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const n=guides[current.id].recurso.blocos.length;state.resTab=e.key==='Home'?0:e.key==='End'?n-1:(+t.dataset.res+(e.key==='ArrowRight'?1:n-1))%n;paintResource();$('#res-tab-'+state.resTab)?.focus()})
 dlg.addEventListener('click',e=>{const b=e.target.closest('[data-pane]');if(b)patchDialogTab(spellById(state.skill),b.dataset.pane);if(e.target.closest('.close')||(e.target===dlg&&dlg.matches(':modal')))dlg.close()})
 dlg.addEventListener('change',e=>{if(e.target.classList.contains('dialog-level-input'))setLevel(e.target)})
 dlg.addEventListener('close',()=>{document.body.classList.remove('panel-open');markOpenSkill();const back=document.querySelector('#spell-grid .spell[data-skill="'+CSS.escape(state.skill)+'"]');if(!blockClose&&state.skill){location.replace(route(current.id,state.section));back?.focus({preventScroll:true})}})
@@ -205,7 +214,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)
 wide.addEventListener('change',()=>{if(dlg.open)openSkill()})
 window.addEventListener('hashchange',update)
 async function boot(){
- const data=await Promise.all(['kit.json','guias.json','mapas.json','estados-detalhes.json'].map(async p=>{const r=await fetch(p,{cache:'no-cache'});if(!r.ok)throw Error(p);return r.json()}));[classes,guides,maps]=data;statusUI=createStatePopovers(data[3],{esc,textMarkup});stateIndex=buildStateIndex(classes,maps.states,guides);classes.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));update()
+ const data=await Promise.all(['kit.json','guias.json','mapas.json','estados-detalhes.json'].map(async p=>{const r=await fetch(p,{cache:'no-cache'});if(!r.ok)throw Error(p);return r.json()}));[classes,guides,maps,states]=data;statusUI=createStatePopovers(data[3],{esc,textMarkup});stateIndex=buildStateIndex(classes,maps.states,guides);classes.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));update()
 }
 boot().catch(e=>{$('#section').textContent='Não deu para abrir as fichas. Atualize esta página para tentar de novo.';console.error(e)})
 
