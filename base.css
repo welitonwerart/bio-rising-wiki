@@ -296,8 +296,12 @@ dialog::backdrop{background:#05070bb3}
   .dialog-tabs button,.pillset button{min-height:44px}
   .toolbar input,.toolbar select,select,.btn{min-height:48px}
   /* Mapa de Mutação: mais área para tocar e a passiva aparece embaixo */
-  .map-stage{height:clamp(380px,calc(100dvh - 260px),620px)}
-  .map-passive{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-height:60%;border-radius:20px}
+  .map-stage{height:clamp(340px,calc(100dvh - 300px),560px);isolation:auto}
+  .map-passive{position:fixed;left:0!important;right:0;top:auto!important;bottom:0;z-index:45;width:auto;max-height:min(62dvh,520px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;border-width:1px 0 0;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -10px 40px #0006;animation:sheet-in .26s cubic-bezier(.2,.8,.2,1)}
+  .map-passive header{padding-top:1.35rem;z-index:1}
+  .map-passive header::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line-strong)}
+  .map-close{min-width:48px;min-height:48px}
+  .map-passive-text{font-size:1rem;padding:.85rem 1rem 1.1rem}
 }
 @media(max-width:840px) and (prefers-color-scheme:light){.tabbar,#skill-dialog,#state-dialog{box-shadow:0 8px 28px #0002}}
 
