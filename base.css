@@ -385,3 +385,22 @@ body.map-full{overflow:hidden}
 @media(prefers-reduced-transparency:reduce){dialog::backdrop,#state-dialog::backdrop{background:#05070b}}
 
 .map-area{max-width:none;display:flex;align-items:center;gap:.8rem;margin:.6rem 0;text-align:left}.map-area figcaption{display:grid;gap:.1rem;text-align:left;justify-items:start}.map-area strong{font-weight:650;color:var(--ink)}
+.res-card{margin:0 0 1.4rem;display:grid;gap:.7rem}
+.res-card .eyebrow{margin:0}
+.res-card h3{margin:-.35rem 0 0;font-size:1.35rem;letter-spacing:-.01em}
+.res-lead{margin:0;font-size:1.02rem;line-height:1.55;color:var(--ink);max-width:62ch}
+.res-tabs{display:flex;gap:.3rem;overflow-x:auto;padding:.25rem;border-radius:12px;background:var(--surface-2,color-mix(in srgb,var(--line) 35%,transparent));scrollbar-width:none}
+.res-tabs::-webkit-scrollbar{display:none}
+.res-tabs button{flex:1 0 auto;min-height:38px;padding:.35rem .9rem;border:0;border-radius:9px;background:none;font:inherit;font-size:.9rem;font-weight:550;color:var(--muted);white-space:nowrap;cursor:pointer}
+.res-tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.res-tabs button:focus-visible{outline:2px solid var(--class);outline-offset:1px}
+.res-rows{list-style:none;margin:0;padding:0;display:grid;gap:.15rem}
+.res-row{display:grid;grid-template-columns:1fr;padding:.3rem .1rem;line-height:1.5}
+.res-row:not([data-indent]){font-weight:600;color:var(--ink);padding-top:.55rem}
+.res-row:first-child{padding-top:.2rem}
+.res-row[data-indent]{grid-template-columns:22px 1fr;padding-left:.4rem}
+.res-nest{color:var(--class-ink,var(--class))}
+.res-terms{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem;padding-top:.6rem;border-top:1px solid var(--line);font-size:.9rem}
+.res-terms span{color:var(--muted);margin-right:.2rem}
+.res-skill{color:inherit;font-weight:650;text-decoration:none;border-bottom:1px dotted var(--class-ink)}.res-skill:hover{color:var(--class-ink)}
+@media(max-width:640px){.res-tabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}.res-tabs button{white-space:normal}}
