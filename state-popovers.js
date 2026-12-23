@@ -60,10 +60,11 @@ export function createStatePopovers(catalog,{esc,textMarkup}){
   if(!wide.matches){dialog.style.left='';dialog.style.top='';return}
   const a=anchor.getBoundingClientRect(), gap=12,w=dialog.offsetWidth,h=dialog.offsetHeight
   const vw=document.documentElement.clientWidth,vh=window.innerHeight
-  const right=vw-a.right,left=a.left,moreSpace=right>=left
+  const host=anchor.closest('#skill-dialog'),side=host&&!host.matches(':modal')?host.getBoundingClientRect():a
+  const right=vw-side.right,left=side.left,moreSpace=right>=left
   let x,y
   if(vw>600&&(moreSpace?right:left)>=w+gap){
-   x=moreSpace?a.right+gap:a.left-w-gap
+   x=moreSpace?side.right+gap:side.left-w-gap
    y=a.top-24
   }else{
    x=a.left+a.width/2-w/2

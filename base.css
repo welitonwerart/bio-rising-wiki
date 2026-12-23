@@ -272,6 +272,7 @@ dialog::backdrop{background:#05070bb3}
   body{transition:padding-right .2s}
   body.panel-open{padding-right:472px}
   body.panel-open .spell-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+  body.panel-open .roster-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:92px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding-bottom:.35rem}
 }
 @media(max-width:840px){
   /* Abas da classe viram a barra do polegar */

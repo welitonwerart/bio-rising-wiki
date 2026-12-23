@@ -1,4 +1,4 @@
-import {createStatePopovers} from './state-popovers.js?v=6'
+import {createStatePopovers} from './state-popovers.js?v=7'
 import {mountMutation} from './mutation-map.js?v=5'
 import {buildStateIndex,mountStateSearch} from './states-search.js?v=5'
 const $=s=>document.querySelector(s)
@@ -56,7 +56,7 @@ function markOpenSkill(){for(const a of document.querySelectorAll('#spell-grid .
 function openSkill(){
  const modal=!wide.matches
  if(dlg.open&&dlg.matches(':modal')!==modal){blockClose=true;dlg.close();blockClose=false}
- if(!dlg.open){modal?dlg.showModal():dlg.show();if(!modal)dlg.querySelector('.close')?.focus()}
+ if(!dlg.open){modal?dlg.showModal():dlg.show();if(!modal)dlg.querySelector('.close')?.focus({preventScroll:true,focusVisible:false})}
  document.body.classList.toggle('panel-open',!modal)
  markOpenSkill()
 }
