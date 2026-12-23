@@ -1,4 +1,4 @@
-import {createStatePopovers} from './state-popovers.js?v=5'
+import {createStatePopovers} from './state-popovers.js?v=6'
 import {mountMutation} from './mutation-map.js?v=5'
 import {buildStateIndex,mountStateSearch} from './states-search.js?v=5'
 const $=s=>document.querySelector(s)
@@ -8,6 +8,8 @@ const textMarkup=s=>esc(s).replace(/\[(\/?)(b|i|u|s)\]/gi,(_,close,tag)=>{
   const n={b:'strong',i:'em',u:'u',s:'s'}[tag.toLowerCase()];return '<'+close+n+'>'
 }).replace(/\[(?:\/)?(?:color|font_size|center)(?:=[^\]]*)?\]/gi,'').replace(/\[br\]/gi,'<br>')
 const tiers={visao:'Visão geral',kit:'Habilidades',mutacao:'Mutação',combos:'Combos'}
+const tierShort={visao:'Visão',kit:'Kit',mutacao:'Mutação',combos:'Combos'}
+const wide=matchMedia('(min-width: 841px)')
 const targets={inimigo:'Inimigo',aliado:'Aliado',si:'Lançador',proprio:'Lançador',lancador:'Lançador',self:'Lançador',caster:'Lançador',alvo:'Alvo',invocacao:'Invocação'}
 const element={brasa_perfurante:'Fogo',fenda_termica:'Fogo',peso_de_rocha:'Terra',crosta_viva:'Terra',vertente_partilhada:'Água',contracorrente:'Água',passo_etereo:'Ar',rajada_cortante:'Ar'}
 const forms={hematurgo:[['','Estável'],['hematurgo_fluxo_crescente','Crescente'],['hematurgo_fluxo_sanguinario','Sanguinário']],fragmentado:[['','Forma base'],['fragmentado_primordial','Forma Primordial']]}
@@ -49,7 +51,15 @@ function hero(){
   $('#class-hero').innerHTML='<div class="hero-copy"><p class="eyebrow">Recurso de classe · '+esc(current.resource)+'</p><h2 id="class-name">'+esc(current.name)+'</h2>'+(current.role?'<p class="role">'+esc(current.role)+'</p>':'')+'<p class="lead">'+esc(g.lead)+'</p><div class="tags">'+g.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div>'+meter()+'</div><div class="hero-visual"><img src="'+esc(state.form?'art/'+state.form+'.png':current.art)+'" alt="'+esc(current.name+' na guarda de combate')+'" width="384" height="416">'+formsMarkup+'</div>'
   $('#class-hero .form-select')?.addEventListener('change',e=>{state.form=e.target.value;$('#class-hero img').src=state.form?'art/'+state.form+'.png':current.art})
 }
-function tabbar(){ $('#tabs').innerHTML=Object.entries(tiers).filter(([k])=>k!=='mutacao'||current.tree.length).map(([k,v])=>'<a href="'+route(current.id,k)+'"'+(state.section===k?' aria-current="page"':'')+'>'+v+'</a>').join('') }
+function tabbar(){ $('#tabs').innerHTML=Object.entries(tiers).filter(([k])=>k!=='mutacao'||current.tree.length).map(([k,v])=>'<a href="'+route(current.id,k)+'"'+(state.section===k?' aria-current="page"':'')+'><span class="tab-long">'+v+'</span><span class="tab-short" aria-hidden="true">'+tierShort[k]+'</span></a>').join('') }
+function markOpenSkill(){for(const a of document.querySelectorAll('#spell-grid .spell')){if(a.dataset.skill===state.skill&&dlg.open)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')}}
+function openSkill(){
+ const modal=!wide.matches
+ if(dlg.open&&dlg.matches(':modal')!==modal){blockClose=true;dlg.close();blockClose=false}
+ if(!dlg.open){modal?dlg.showModal():dlg.show();if(!modal)dlg.querySelector('.close')?.focus()}
+ document.body.classList.toggle('panel-open',!modal)
+ markOpenSkill()
+}
 function overview(){
  let content=current.resourceText.split(/\n+/).map(s=>s.trim().replace(/^-\s*/,'')).filter(Boolean)
  if(current.id==='manipulador') content[0]='Habilidades específicas geram Inércia, até 10 níveis. Consulte a ficha para ver quanto cada ação gera; Movimento Cinético, Impacto Psiônico e Provocação Ardilosa são exemplos.'
@@ -73,7 +83,8 @@ function layoutKit(){if(!$('#spell-grid'))return
  const q=fold(state.query.trim())
  const list=current.skills.filter(h=>(state.filter==='all'||state.filter===h.group||state.filter===element[h.id])&&(!q||fold(h.name+' '+h.type+' '+snapshot(h)[2].map(x=>x.texto).join(' ')+' '+snapshot(h)[4].map(x=>x.texto).join(' ')).includes(q)))
  $('#count').textContent=list.length+' '+(list.length===1?'habilidade':'habilidades')
- $('#spell-grid').innerHTML=list.length?list.map(h=>{const v=snapshot(h);return '<a class="spell" href="'+route(current.id,'kit',h.id)+'">'+icon(h)+'<span><b>'+esc(h.name)+'</b><small>'+textMarkup(v[0])+' · '+esc(v[1])+(element[h.id]?' · '+element[h.id]:'')+(h.group==='Invocação'?' · Invocação':'')+'</small></span></a>'}).join(''):'<p class="soft">Nenhuma habilidade para esse filtro.</p>'
+ $('#spell-grid').innerHTML=list.length?list.map(h=>{const v=snapshot(h);return '<a class="spell" data-skill="'+esc(h.id)+'" href="'+route(current.id,'kit',h.id)+'">'+icon(h)+'<span><b>'+esc(h.name)+'</b><small>'+textMarkup(v[0])+' · '+esc(v[1])+(element[h.id]?' · '+element[h.id]:'')+(h.group==='Invocação'?' · Invocação':'')+'</small></span></a>'}).join(''):'<p class="soft">Nenhuma habilidade para esse filtro.</p>'
+ markOpenSkill()
 }
 function tree(){
  return '<h2>Árvore de Mutação</h2><p class="lede">A mesma disposição de passivas do jogo. Toque num ícone para ver a ficha ao lado. Arraste o mapa ou use os controles para aproximar.</p><section class="native-map" aria-label="Mapa circular de Mutação"><div class="map-toolbar"><strong>Rede de passivas</strong><div class="map-buttons"><button type="button" class="btn" data-zoom="out" aria-label="Afastar">−</button><output class="zoom-scale" aria-live="polite">100%</output><button type="button" class="btn" data-zoom="in" aria-label="Aproximar">+</button><button type="button" class="btn" data-zoom="fit">Centralizar</button></div></div><div class="map-stage" tabindex="0" aria-label="Mapa de passivas; setas movem, + e − mudam o zoom"><div class="map-plane"></div><aside class="map-passive" id="map-passive" aria-labelledby="map-passive-title" hidden></aside></div></section>'
@@ -124,11 +135,11 @@ function update(){
   if(next==='kit')layoutKit()
   if(next==='visao')statusUI?.decorate($('#section'), '.resource-list li,.reactions dd')
   if(next==='mutacao')mutationView=mountMutation($('.native-map'),maps.classes[c.id],c,{esc,textMarkup,initial:parts[2],decorate:statusUI.decorate})
-  if(!classChange&&!h)$('#tabs').scrollIntoView({block:'nearest'})
+  if(!classChange&&!h)(wide.matches?$('#tabs'):$('#section')).scrollIntoView({block:wide.matches?'nearest':'start'})
  }
  if(next==='visao'&&parts[2])document.getElementById('reaction-'+parts[2])?.scrollIntoView({block:'center'})
  if(next==='mutacao'&&parts[2]&&!classChange&&!nextSection)mutationView?.open(parts[2])
- if(h){if(state.skill!==h.id)state.tab='efeitos';state.skill=h.id;dialogContent(h);if(!dlg.open)dlg.showModal()}
+ if(h){if(state.skill!==h.id)state.tab='efeitos';state.skill=h.id;dialogContent(h);openSkill()}
  else{state.skill='';if(dlg.open){blockClose=true;dlg.close();blockClose=false}}
  document.title=(h?h.name+' · ':'')+c.name+' | Dossiê de Classes'
 }
@@ -143,9 +154,11 @@ $('#class-select').addEventListener('change',e=>{location.hash=route(e.target.va
 $('#section').addEventListener('input',e=>{if(e.target.id==='search'){state.query=e.target.value;layoutKit()}})
 $('#section').addEventListener('change',e=>{if(e.target.id==='level')setLevel(e.target)})
 $('#section').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(b){state.filter=b.dataset.filter;layoutKit();Array.from($('#filters').children).find(x=>x.dataset.filter===state.filter)?.focus()}})
-dlg.addEventListener('click',e=>{const b=e.target.closest('[data-pane]');if(b)patchDialogTab(spellById(state.skill),b.dataset.pane);if(e.target.closest('.close')||e.target===dlg)dlg.close()})
+dlg.addEventListener('click',e=>{const b=e.target.closest('[data-pane]');if(b)patchDialogTab(spellById(state.skill),b.dataset.pane);if(e.target.closest('.close')||(e.target===dlg&&dlg.matches(':modal')))dlg.close()})
 dlg.addEventListener('change',e=>{if(e.target.classList.contains('dialog-level-input'))setLevel(e.target)})
-dlg.addEventListener('close',()=>{if(!blockClose&&state.skill)location.replace(route(current.id,state.section))})
+dlg.addEventListener('close',()=>{document.body.classList.remove('panel-open');markOpenSkill();const back=document.querySelector('#spell-grid .spell[data-skill="'+CSS.escape(state.skill)+'"]');if(!blockClose&&state.skill){location.replace(route(current.id,state.section));back?.focus({preventScroll:true})}})
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;const sd=$('#state-dialog');if(sd.open&&!sd.matches(':modal')){sd.close();e.preventDefault()}else if(dlg.open&&!dlg.matches(':modal')){dlg.close();e.preventDefault()}})
+wide.addEventListener('change',()=>{if(dlg.open)openSkill()})
 window.addEventListener('hashchange',update)
 async function boot(){
  const data=await Promise.all(['kit.json','guias.json','mapas.json','estados-detalhes.json'].map(async p=>{const r=await fetch(p,{cache:'no-cache'});if(!r.ok)throw Error(p);return r.json()}));[classes,guides,maps]=data;statusUI=createStatePopovers(data[3],{esc,textMarkup});stateIndex=buildStateIndex(classes,maps.states,guides);classes.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));update()
