@@ -61,6 +61,7 @@ h1,h2,h3{letter-spacing:-.015em;line-height:1.2}
 .roster-grid a:hover{color:var(--ink);border-color:var(--line-strong)}
 .roster-grid a[aria-current]{color:var(--ink);border-color:var(--tile);background:color-mix(in srgb,var(--tile) 13%,var(--surface));font-weight:600}
 .roster-grid img{width:100%;height:50px;object-fit:contain;object-position:center 20%;display:block;image-rendering:pixelated}
+.roster-grid span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .mobile-select{display:none}
 
 /* Ficha da classe: retrato sobre uma célula do grid */
@@ -271,7 +272,7 @@ dialog::backdrop{background:#05070bb3}
   .wide-link{display:none}
   .roster{margin-block:1rem .9rem}
   .roster-title h1{font-size:1.1rem}
-  .roster-grid{grid-auto-columns:76px;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}
+  .roster-grid{grid-auto-columns:90px;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}
   .roster-grid img{height:44px}
   .hero{grid-template-columns:1fr}
   .hero-visual{order:-1;min-height:0;height:230px;border-left:0;border-bottom:1px solid var(--line)}
