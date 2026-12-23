@@ -261,7 +261,7 @@ dialog::backdrop{background:#05070bb3}
 
 /* Telas menores */
 @media(max-width:1024px){
-  .roster-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding-bottom:.35rem}
+  .roster-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:92px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding-bottom:.35rem}
   .roster-grid a{scroll-snap-align:start}
 }
 @media(max-width:745px){
