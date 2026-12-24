@@ -48,7 +48,7 @@ function fichaHead(h,v){
  }
  if(f?.recarga)tags.push('<span class="tag">'+uiIcon('recarga','')+'Recarga: '+f.recarga+' turno'+(f.recarga>1?'s':'')+'</span>')
  if(f?.usos_por_turno)tags.push('<span class="tag">'+glyph.usos+f.usos_por_turno+'× por turno</span>')
- if(f?.usos_por_alvo)tags.push('<span class="tag">'+glyph.usos+f.usos_por_alvo+'× por alvo</span>')
+ if(f?.usos_por_alvo)tags.push('<span class="tag">'+glyph.usos+f.usos_por_alvo+'× por '+(v[4].some(r=>r.texto.includes('uso por inimigo'))?'inimigo':'alvo')+'</span>')
  const who=h.target==='self'?person('self','Em si mesmo'):h.target==='aliado'?person('ally','Em um aliado'):''
  const a=f?.area, caption=a?(v[2].find(x=>x.area)?.area||a.nome):''
  return '<div class="ficha-head'+(a?' has-area':'')+'"><dl class="ficha-stats"><div><dt>Custo</dt><dd>'+cost+(a?'<span class="mark" title="Habilidade em área">'+glyph.area+'</span>':who?'<span class="mark">'+who+'</span>':'')+'</dd></div><div><dt>Alcance</dt><dd><span class="stat-val"><b>'+range+'</b></span></dd></div></dl>'+
