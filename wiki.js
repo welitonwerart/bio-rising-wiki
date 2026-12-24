@@ -150,9 +150,9 @@ function combos(){return '<h2>Combos e sequência de turno</h2><p class="lede">E
 function listRows(rows){return rows.length?'<ul class="rows">'+rows.map(x=>{const k=tone[x.alvo];return '<li class="effect-row" data-target="'+esc(x.alvo)+'" data-indent="'+(x.indent===true||x.recuo>0)+'"><span class="target">'+(x.indent===true||x.recuo>0?'<span class="nest" aria-hidden="true">↳</span>':'')+(k?person(k,targets[x.alvo]??''):'')+'</span><span class="text">'+textMarkup(x.texto)+'</span>'+(x.area?'<span class="row-area" title="'+esc(x.area)+'" role="img" aria-label="Área: '+esc(x.area)+'">'+glyph.area+'</span>':'')+'</li>'}).join('')+'</ul>':'<p class="soft">Nenhuma condição adicional registrada na ficha.</p>'}
 // O kit continua exibindo as fichas base; os efeitos condicionados à árvore do Luminar
 // são consultados da mesma fonte que os nós, sem duplicar regras ou números.
-function luminarMutations(h){
- if(current.id!=='luminar'||state.tab==='condicoes')return ''
- const ids=['luminar_'+h.id,...(h.id==='polvo_da_penumbra'?['luminar_domador_mares']:h.id==='tentaculo_pegajoso'?['luminar_polvo_da_penumbra']:h.id==='respingo_luminoso'?['luminar_protetor_oceano']:[])]
+function classMutations(h){
+ if(!['luminar','predador'].includes(current.id)||state.tab==='condicoes')return ''
+ const ids=current.id==='predador'?['predador_'+h.id]:['luminar_'+h.id,...(h.id==='polvo_da_penumbra'?['luminar_domador_mares']:h.id==='tentaculo_pegajoso'?['luminar_polvo_da_penumbra']:h.id==='respingo_luminoso'?['luminar_protetor_oceano']:[])]
  const nodes=current.tree.filter(n=>ids.includes(n.id))
  return nodes.length?'<h3>Com Mutação aplicada</h3>'+nodes.map(n=>'<p><a href="'+route(current.id,'mutacao',n.id)+'">'+esc(n.name)+'</a></p>'+listRows(n.effect.split('\n').map(line=>({alvo:'neutro',texto:line.replace(/^•\s*/,''),indent:line.startsWith('•')})))).join(''):''
 }
@@ -163,13 +163,13 @@ function dialogContent(h){const v=snapshot(h);const hasCrit=JSON.stringify(v[2])
  dlg.querySelector('.dialog-meta').innerHTML=fichaHead(h,v)+'<label class="dialog-level">Nível <input class="btn dialog-level-input" type="number" min="1" max="100" value="'+state.level+'" style="width:4.55rem"></label>'
  dlg.querySelector('.dialog-tabs').innerHTML=panes.map(([id,n])=>'<button data-pane="'+id+'" type="button" aria-pressed="'+(id===state.tab)+'">'+n+'</button>').join('')
  const rows=state.tab==='efeitos'?v[2]:state.tab==='critico'?v[3]:v[4]
- dlg.querySelector('.dialog-body').innerHTML=listRows(rows)+(state.tab==='condicoes'&&v[5].length?'<h3>Estados relacionados</h3>'+listRows(v[5]):'')+luminarMutations(h)
+ dlg.querySelector('.dialog-body').innerHTML=listRows(rows)+(state.tab==='condicoes'&&v[5].length?'<h3>Estados relacionados</h3>'+listRows(v[5]):'')+classMutations(h)
  statusUI?.decorate(dlg, '.effect-row .text')
 }
 function patchDialogTab(h,tab){
  state.tab=tab;const v=snapshot(h)
  for(const e of dlg.querySelectorAll('[data-pane]'))e.setAttribute('aria-pressed',String(e.dataset.pane===tab))
- dlg.querySelector('.dialog-body').innerHTML=listRows(tab==='efeitos'?v[2]:tab==='critico'?v[3]:v[4])+(tab==='condicoes'&&v[5].length?'<h3>Estados relacionados</h3>'+listRows(v[5]):'')+luminarMutations(h)
+ dlg.querySelector('.dialog-body').innerHTML=listRows(tab==='efeitos'?v[2]:tab==='critico'?v[3]:v[4])+(tab==='condicoes'&&v[5].length?'<h3>Estados relacionados</h3>'+listRows(v[5]):'')+classMutations(h)
  statusUI?.decorate(dlg, '.effect-row .text')
 }
 function update(){
@@ -199,13 +199,17 @@ function update(){
   $('#section').innerHTML=({visao:overview,kit,mutacao:tree,combos})[next]()
   if(next==='kit'){layoutKit();statusUI?.decorate($('.res-card'),'.res-row .text')}
   if(next==='visao')statusUI?.decorate($('#section'), '.resource-list li,.reactions dd')
-  if(next==='mutacao')mutationView=mountMutation($('.native-map'),maps.classes[c.id],c,{esc,textMarkup,initial:parts[2],decorate:statusUI.decorate,areaOf:n=>n.area?'<figure class="ficha-area map-area">'+areaGrid(n.area)+'<figcaption><strong>Nova área'+(c.skills.find(h=>h.id===n.area.habilidade)?' · '+esc(c.skills.find(h=>h.id===n.area.habilidade).name):'')+'</strong>'+esc(n.area.nome)+'</figcaption></figure>':''})
+  if(next==='mutacao')mutationView=mountMutation($('.native-map'),maps.classes[c.id],c,{esc,textMarkup,initial:null,decorate:statusUI.decorate,areaOf:n=>n.area?'<figure class="ficha-area map-area">'+areaGrid(n.area)+'<figcaption><strong>Nova área'+(c.skills.find(h=>h.id===n.area.habilidade)?' · '+esc(c.skills.find(h=>h.id===n.area.habilidade).name):'')+'</strong>'+esc(n.area.nome)+'</figcaption></figure>':''})
   if(!classChange&&!h)(wide.matches?$('#tabs'):$('#section')).scrollIntoView({block:wide.matches?'nearest':'start'})
  }
  if(next==='visao'&&parts[2])document.getElementById('reaction-'+parts[2])?.scrollIntoView({block:'center'})
  if(next==='mutacao'&&parts[2]&&!classChange&&!nextSection)mutationView?.open(parts[2])
  if(h){if(state.skill!==h.id)state.tab='efeitos';state.skill=h.id;dialogContent(h);openSkill()}
  else{state.skill='';if(dlg.open){blockClose=true;dlg.close();blockClose=false}}
+ if(next==='mutacao'&&parts[2]&&(classChange||nextSection)){
+  if(!wide.matches)$('#section').scrollIntoView({block:'start',behavior:'instant'})
+  const mounted=mutationView;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(mutationView===mounted)mounted?.open(parts[2])}))
+ }
  document.title=(h?h.name+' · ':'')+c.name+' | Dossiê de Classes'
 }
 function setLevel(input){
