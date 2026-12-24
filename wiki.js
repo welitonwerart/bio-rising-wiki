@@ -33,6 +33,8 @@ function areaGrid(a){
   const on=hit.has(x+','+y),center=x===0&&y===0
   out+='<rect x="'+((x-minX)*u+1)+'" y="'+((y-minY)*u+1)+'" width="'+(u-2)+'" height="'+(u-2)+'" rx="2" class="'+(on?'cell on':'cell')+(center?' center':'')+'"/>'
  }
+ if(a.lancador){const cx=(0-minX)*u+u/2,cy=(0-minY)*u+u/2;out+='<text x="'+cx+'" y="'+cy+'" dominant-baseline="central" text-anchor="middle" font-size="'+(u*.82)+'" fill="currentColor">★</text>'}
+ if(a.alvo&&(a.alvo[0]!==0||a.alvo[1]!==0)){const cx=(a.alvo[0]-minX)*u+u/2,cy=(a.alvo[1]-minY)*u+u/2;out+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*.28)+'" stroke="currentColor" stroke-width="1.5" fill="none"/>'}
  if(dir){const cy=(0-minY)*u+u/2,cx=(-1-minX)*u+u/2;out+='<path class="aim" d="M'+(cx-u*.28)+' '+cy+'h'+(u*.5)+'m-'+(u*.22)+' -'+(u*.22)+' '+(u*.22)+' '+(u*.22)+'-'+(u*.22)+' '+(u*.22)+'"/>'}
  return '<svg class="area-grid" viewBox="0 0 '+(w*u)+' '+(h*u)+'" width="'+(w*u)+'" height="'+(h*u)+'" role="img" aria-label="'+esc(a.nome||'Área')+'">'+out+'</svg>'
 }
@@ -151,10 +153,10 @@ function listRows(rows){return rows.length?'<ul class="rows">'+rows.map(x=>{cons
 // O kit continua exibindo as fichas base; os efeitos condicionados à árvore do Luminar
 // são consultados da mesma fonte que os nós, sem duplicar regras ou números.
 function classMutations(h){
- if(!['luminar','predador'].includes(current.id)||state.tab==='condicoes')return ''
- const ids=current.id==='predador'?['predador_'+h.id]:['luminar_'+h.id,...(h.id==='polvo_da_penumbra'?['luminar_domador_mares']:h.id==='tentaculo_pegajoso'?['luminar_polvo_da_penumbra']:h.id==='respingo_luminoso'?['luminar_protetor_oceano']:[])]
+ if(!['luminar','predador','especialista'].includes(current.id)||state.tab==='condicoes')return ''
+ const ids=current.id==='especialista'?['especialista_'+h.id,...(['toque_desestabilizador','super_nova','aposta_quebrada'].includes(h.id)?['especialista_visionario']:[])]:current.id==='predador'?['predador_'+h.id]:['luminar_'+h.id,...(h.id==='polvo_da_penumbra'?['luminar_domador_mares']:h.id==='tentaculo_pegajoso'?['luminar_polvo_da_penumbra']:h.id==='respingo_luminoso'?['luminar_protetor_oceano']:[])]
  const nodes=current.tree.filter(n=>ids.includes(n.id))
- return nodes.length?'<h3>Com Mutação aplicada</h3>'+nodes.map(n=>'<p><a href="'+route(current.id,'mutacao',n.id)+'">'+esc(n.name)+'</a></p>'+listRows(n.effect.split('\n').map(line=>({alvo:'neutro',texto:line.replace(/^•\s*/,''),indent:line.startsWith('•')})))).join(''):''
+ return nodes.length?'<h3>Com Mutação aplicada</h3>'+nodes.map(n=>'<p><a href="'+route(current.id,'mutacao',n.id)+'">'+esc(n.name)+'</a></p>'+listRows(n.effect.split('\n').map(line=>({alvo:'neutro',texto:line.replace(/^•\s*/,''),indent:line.startsWith('•')})))+(current.id==='especialista'&&n.area?.habilidade===h.id?'<figure class="ficha-area">'+areaGrid(n.area)+'<figcaption>'+esc(n.area.nome)+'</figcaption></figure>':'')).join(''):''
 }
 function dialogContent(h){const v=snapshot(h);const hasCrit=JSON.stringify(v[2])!==JSON.stringify(v[3]);const panes=[['efeitos','Efeitos'],...(hasCrit?[['critico','Crítico']]:[]),['condicoes','Condições']];if(!panes.some(x=>x[0]===state.tab))state.tab='efeitos'
  if(!dlg.querySelector('.dialog-top')||dlg.dataset.skill!==h.id){
