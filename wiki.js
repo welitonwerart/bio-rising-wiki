@@ -231,7 +231,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)
 wide.addEventListener('change',()=>{if(dlg.open)openSkill()})
 window.addEventListener('hashchange',update)
 async function boot(){
- const data=await Promise.all(['kit.json','guias.json','mapas.json','estados-detalhes.json'].map(async p=>{const r=await fetch(p,{cache:'no-cache'});if(!r.ok)throw Error(p);return r.json()}));[classes,guides,maps,states]=data;statusUI=createStatePopovers(data[3],{esc,textMarkup});stateIndex=buildStateIndex(classes,maps.states,guides);classes.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));update()
+ const data=await Promise.all(['kit.json','guias.json','mapas.json','estados-detalhes.json'].map(async p=>{const r=await fetch(p+new URL(import.meta.url).search,{cache:'no-cache'});if(!r.ok)throw Error(p);return r.json()}));[classes,guides,maps,states]=data;statusUI=createStatePopovers(data[3],{esc,textMarkup});stateIndex=buildStateIndex(classes,maps.states,guides);classes.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));update()
 }
 boot().catch(e=>{$('#section').textContent='Não deu para abrir as fichas. Atualize esta página para tentar de novo.';console.error(e)})
 
