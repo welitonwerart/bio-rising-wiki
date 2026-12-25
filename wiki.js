@@ -95,6 +95,7 @@ function grid(){
  updateClassTrigger(current);
 }
 function goTop(){window.scrollTo({top:0,behavior:'instant'})}
+history.scrollRestoration='manual';
 const positions=new Map(Object.entries(localGet('brt-positions-v1',{})));let lastHash='',skillOrigin='',closingSkill=false;
 function rememberScroll(){if(lastHash&&!state.skill){positions.set(lastHash,window.scrollY);localSet('brt-positions-v1',Object.fromEntries([...positions].slice(-80)))}}
 function restoreScroll(hash){const y=positions.get(hash)??0;requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'}))}
@@ -219,14 +220,25 @@ transparencyReduced.addEventListener('change',clearGlassLight);contrastIncreased
    at the same URL lets Android/browser Back dismiss the sheet without changing
    the class or search route. Selecting a different class replaces that entry. */
 const picker=$('#class-picker'),classTrigger=$('#class-trigger'),pickerGrid=$('#class-picker-grid');
+// Measure the complete sticky stack, not a guessed viewport offset. This also
+// accounts for Android/iOS safe areas and larger user text settings.
+const navHeader=$('.site-header'),navDock=$('.global-dock');
+function syncNavInsets(){
+ const root=document.documentElement;
+ root.style.setProperty('--nav-header-height',Math.ceil(navHeader.getBoundingClientRect().height)+'px');
+ root.style.setProperty('--nav-dock-inset',Math.ceil(navDock.getBoundingClientRect().height+Math.max(0,innerHeight-navDock.getBoundingClientRect().bottom))+'px');
+}
+if('ResizeObserver' in window){const observer=new ResizeObserver(syncNavInsets);observer.observe(navHeader);observer.observe(navDock)}
+window.addEventListener('resize',syncNavInsets,{passive:true});syncNavInsets();
+
 const pickerGesture=bindSheetGesture(picker,{dragSelector:'.class-picker-head',close:()=>dismissPicker()});
 const chooserMarker='brtClassPicker';
 const gridGlyph='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>';
 const checkGlyph='<svg class="class-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12 4 4 8-8"/></svg>';
 function updateClassTrigger(c){
- classTrigger.hidden=true;$('#header-context').hidden=false;
- const context=$('#header-context');context.textContent='';
- if(c){const img=document.createElement('img');img.src=c.art;img.alt='';img.width=30;img.height=30;context.append(img);const label=document.createElement('span');label.textContent=c.name;context.append(label)}else context.textContent='Classes';
+ const header=$('.site-header'),context=$('#header-context');
+ header.classList.toggle('has-class',!!c);
+ classTrigger.hidden=!c;context.hidden=!!c;context.textContent=c?.name||'Classes';
  const portrait=classTrigger.querySelector('.trigger-visual');
  portrait.innerHTML=c?'<img src="'+esc(c.art)+'" alt="">':gridGlyph;
  classTrigger.querySelector('.trigger-name').textContent=c?.name||'Classes';
@@ -239,8 +251,10 @@ function fillPicker(){
   return '<button type="button" class="class-option" data-class-id="'+esc(c.id)+'" style="--tile:'+guides[c.id].accent+'"'+(active?' aria-current="true"':'')+'><span class="class-option-art"><img src="'+esc(c.art)+'" alt="" width="384" height="416"></span><span class="class-option-name">'+esc(c.name)+'</span>'+(active?checkGlyph:'')+'</button>';
  }).join('');
 }
+let pickerOrigin=null;
 function showPicker(pushEntry=true){
  if(picker.open||!classes.length)return;
+ pickerOrigin={hash:location.hash,y:window.scrollY};
  pickerGesture.reset();fillPicker();
  if(pushEntry&&!history.state?.[chooserMarker])history.pushState({...history.state,[chooserMarker]:true},'',location.href);
  picker.showModal();
@@ -250,13 +264,14 @@ function showPicker(pushEntry=true){
  const first=pickerGrid.querySelector('[aria-current=true]')||pickerGrid.querySelector('button');
  // The visible close target is the initial focus; selected art remains visible.
  picker.querySelector(wide.matches?'.class-picker-close':'.sheet-gesture-handle').focus({preventScroll:true});
- first?.scrollIntoView({block:'nearest'});
+ if(first){const a=first.getBoundingClientRect(),g=pickerGrid.getBoundingClientRect();if(a.bottom>g.bottom)pickerGrid.scrollTop+=a.bottom-g.bottom+5;else if(a.top<g.top)pickerGrid.scrollTop-=g.top-a.top+5}
 }
 let pickerClosing=false;
 function hidePicker(restore=true){
  if(!picker.open)return;
  picker.close();
  document.documentElement.classList.remove('class-picker-open');
+ if(pickerOrigin?.hash===location.hash)window.scrollTo({top:pickerOrigin.y,behavior:'instant'});pickerOrigin=null;
  classTrigger.setAttribute('aria-expanded','false');
  if(restore)classTrigger.focus({preventScroll:true});
  clearGlassLight();
@@ -276,7 +291,7 @@ function choosePicker(id){
  const hadEntry=history.state?.[chooserMarker];
  hidePicker(false);
  if(hadEntry)history.replaceState(null,'',dest);else history.pushState(null,'',dest);
- update();classTrigger.focus({preventScroll:true});
+ update();if(!classTrigger.hidden)classTrigger.focus({preventScroll:true});else $('#wiki-destinations [data-destination="classes"]')?.focus({preventScroll:true});
 }
 classTrigger.addEventListener('click',()=>showPicker());
 picker.addEventListener('cancel',e=>{e.preventDefault();dismissPicker()});
@@ -286,7 +301,7 @@ picker.addEventListener('click',e=>{
  if(e.target.closest('.class-picker-all')){choosePicker('');return}
  if(e.target.closest('.class-picker-world')){
   const dest=worldRoute();if(dest===location.hash){dismissPicker();return}
-  const had=history.state?.[chooserMarker];hidePicker(false);if(had)history.replaceState(null,'',dest);else history.pushState(null,'',dest);update();classTrigger.focus({preventScroll:true});return
+  const had=history.state?.[chooserMarker];hidePicker(false);if(had)history.replaceState(null,'',dest);else history.pushState(null,'',dest);update();if(!classTrigger.hidden)classTrigger.focus({preventScroll:true});else $('#wiki-destinations [data-destination="classes"]')?.focus({preventScroll:true});return
  }
  if(e.target.closest('.class-picker-close')||e.target===picker)dismissPicker();
 });

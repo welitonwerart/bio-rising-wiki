@@ -1,4 +1,4 @@
-/* One navigation hierarchy, three stable destinations. Class sections are
+/* One navigation hierarchy, four stable destinations. Class sections are
    segments of a single class, never a replacement for the global dock. */
 .header-context{display:flex;justify-content:center;align-items:center;color:var(--ink);font-weight:700;font-size:1rem;min-width:0;overflow:hidden;white-space:nowrap}
 .header-row.search-expanded .header-context{opacity:0;pointer-events:none}
@@ -13,7 +13,7 @@
 .global-dock a[aria-current] span{font-weight:750}
 body{padding-bottom:92px}
 .footer{margin-bottom:10px}
-#tabs.class-segments{position:sticky;top:86px;bottom:auto;left:auto;right:auto;z-index:24;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:unset;grid-auto-columns:unset;align-items:center;gap:3px;padding:4px;width:min(640px,100%);max-width:100%;margin:0 auto 12px;border-radius:15px;background:var(--surface2);border:1px solid var(--line);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#tabs.class-segments{position:relative;inset:auto;z-index:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:unset;grid-auto-columns:unset;align-items:center;gap:3px;padding:4px;width:min(640px,100%);max-width:100%;margin:0 auto 12px;border-radius:15px;background:var(--surface2);border:1px solid var(--line);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 #tabs.class-segments a{display:flex;flex-direction:row;align-items:center;justify-content:center;min-height:44px;height:auto;min-width:0;gap:0;padding:4px;border-radius:11px;font-size:.83rem;line-height:1.15;text-align:center;white-space:nowrap}
 #tabs.class-segments a .nav-icon{display:none}
 #tabs.class-segments .tab-long{position:static;width:auto;height:auto;clip-path:none;overflow:visible;white-space:nowrap}
@@ -73,7 +73,7 @@ body{padding-bottom:92px}
  body{padding-bottom:80px}
  .global-dock{bottom:max(9px,env(safe-area-inset-bottom,0px));width:min(430px,calc(100% - 24px));border-radius:26px}
  .global-dock a{min-height:54px}
- #tabs.class-segments{position:sticky;top:73px;bottom:auto;left:auto;right:auto;width:100%;margin:0 auto 9px;z-index:24}
+ #tabs.class-segments{width:100%;margin:0 auto 9px}
  #tabs.class-segments a{font-size:.76rem;min-height:43px}
  .workspace{padding-top:.35rem}
  .workspace-heading{margin-top:4px}
@@ -102,7 +102,7 @@ body{padding-bottom:92px}
 }
 @media(prefers-reduced-motion:reduce){.global-dock a{transition:none!important}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.global-dock{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}}
-/* Final organization pass: four main destinations, no top picker or utility bar. */
+/* Four stable main destinations; class-specific controls stay contextual. */
 .global-dock{grid-template-columns:repeat(4,minmax(0,1fr));width:min(460px,calc(100% - 24px))}
 .global-dock #state-nav[aria-expanded=true]{color:var(--ink);border-color:var(--class-fill);background:var(--glass-selected,var(--class-soft))}
 .global-dock #state-nav[aria-expanded=true] svg{color:var(--class-ink)}
@@ -171,3 +171,61 @@ body{padding-bottom:92px}
 /* Keep keyboard focus on the actual grabber, not its invisible touch area. */
 .sheet-gesture-handle:focus-visible,.state-sheet-handle:focus-visible{outline:none}
 .sheet-gesture-handle:focus-visible span,.state-sheet-handle:focus-visible span{background:var(--focus);box-shadow:0 0 0 2px var(--surface)}
+
+
+/* v36: a single sticky navigation stack. Two independently positioned bars
+   can collide at safe-area/text-scale changes; neither row positions itself. */
+.site-header{background:linear-gradient(to bottom,var(--bg),color-mix(in srgb,var(--bg) 80%,transparent) 75%,transparent)}
+.site-header .header-stack{position:relative}
+.site-header .header-row{width:100%}
+.site-header.has-class .header-stack{
+ border:1px solid var(--glass-rim,var(--line-strong));border-radius:24px;
+ background:var(--glass-fallback,var(--surface));box-shadow:var(--glass-lens),var(--glass-shadow);
+ padding:3px 5px 5px
+}
+.site-header.has-class .header-row{
+ border:0;box-shadow:none;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+ min-height:52px;padding:0 4px;grid-template-columns:minmax(48px,1fr) minmax(0,2fr) minmax(48px,1fr)
+}
+.site-header.has-class .class-trigger{grid-column:2;min-height:44px;height:auto;padding:3px 10px 3px 4px;max-width:440px;justify-self:center;cursor:pointer}
+.site-header.has-class .trigger-name{text-align:center;font-size:1rem}
+.site-header.has-class .trigger-visual{width:36px;height:36px}
+.site-header.has-class .trigger-visual img{height:34px}
+.site-header .header-context[hidden]{display:none!important}
+.site-header #tabs.class-segments{
+ position:relative;inset:auto;z-index:auto;width:100%;max-width:640px;margin:3px auto 0;
+ border-radius:15px;padding:3px;background:var(--surface2);isolation:isolate
+}
+.site-header #tabs.class-segments[hidden]{display:none!important}
+.site-header #tabs.class-segments a{min-height:44px}
+.site-header.search-expanded #tabs.class-segments{display:none}
+.site-header.search-expanded .class-trigger{visibility:hidden}
+:root{scroll-padding-top:calc(var(--nav-header-height,80px) + 8px);scroll-padding-bottom:calc(var(--nav-dock-inset,80px) + 10px)}
+body{padding-bottom:calc(var(--nav-dock-inset,80px) + 16px)}
+#resource-overview,.bc-ability{scroll-margin-top:8px;scroll-margin-bottom:8px}
+@supports(backdrop-filter:blur(10px)){
+ .site-header.has-class .header-stack{background:var(--glass-tint,var(--glass-fallback));backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%)}
+}
+@media(max-width:840px){
+ .site-header.has-class .header-row{grid-template-columns:48px minmax(0,1fr);gap:5px;min-height:50px;padding:0 2px}
+ .site-header.has-class .brand{min-height:44px}
+ .site-header.has-class .brand-mark{height:44px;width:44px}
+ .site-header.has-class .class-trigger{max-width:none;width:100%;height:44px}
+ .site-header.has-class .header-stack{border-radius:23px;container-type:inline-size;container-name:classnav}
+ .site-header #tabs.class-segments{max-width:none;margin:3px 0 0}
+ .site-header #tabs.class-segments a{white-space:normal;min-height:44px;line-height:1.15}
+ .workspace{padding-bottom:1.25rem}
+ .footer{gap:.4rem;padding:1rem 0 1.25rem}
+ .footer p{margin:0}
+ body{padding-bottom:calc(var(--nav-dock-inset,80px) + 16px)}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ .site-header.has-class .header-stack{background:var(--glass-fallback)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .site-header.has-class .header-row{background:none!important}
+}
+
+/* At larger text sizes the available width is smaller in rem, even on the same phone. */
+@container classnav (max-width:21rem){
+ .site-header #tabs.class-segments .tab-long{display:none}
+ .site-header #tabs.class-segments .tab-short{display:inline}
+}
