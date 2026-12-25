@@ -1,0 +1,14 @@
+/* The identity is also a discreet, contextual update command. */
+.site-header #wiki-update-trigger{appearance:none;border:0;background:transparent;padding:0;color:inherit;font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation;min-width:44px;min-height:44px}
+.site-header #wiki-update-trigger[aria-expanded=true]{background:var(--glass-selected,var(--surface2));border-radius:14px}
+#wiki-update-menu[hidden]{display:none!important}
+#wiki-update-menu{position:absolute;top:calc(100% + 6px);left:0;width:min(310px,100%);z-index:44;border:1px solid var(--line-strong);border-radius:19px;padding:12px;background:var(--surface);box-shadow:0 14px 32px #0005;color:var(--ink)}
+#wiki-update-menu header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#wiki-update-menu header strong{font-size:.95rem}
+#wiki-update-version{color:var(--muted);font-size:.75rem}
+#wiki-update-status{font-size:.83rem;line-height:1.35;color:var(--muted);margin:8px 0 10px}
+#wiki-update-action{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px;border-radius:12px;text-decoration:none;color:var(--class-ink);background:var(--class-soft);border:1px solid var(--class-fill);font-size:.9rem;font-weight:650}
+#wiki-update-action svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#wiki-update-action[aria-disabled=true]{opacity:.6;pointer-events:none}
+#wiki-update-action:focus-visible{outline-offset:-3px}
+@media(prefers-reduced-motion:no-preference){#wiki-update-menu:not([hidden]){animation:wiki-update-in .18s ease-out}@keyframes wiki-update-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}}
