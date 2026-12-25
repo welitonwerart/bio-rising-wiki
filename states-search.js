@@ -57,12 +57,14 @@ export function searchState(index,term){
  return out.sort((a,b)=>b.score-a.score||a.klass.localeCompare(b.klass,'pt-BR')||a.name.localeCompare(b.name,'pt-BR'))
 }
 export function mountStateSearch(root,list,deps){
- const {esc,route,classes=[],catalog={},onQuery}=deps
+ const {esc,route,classes=[],catalog={},onQuery,inlineInput,onState}=deps
  const {index,nameList}=list
- const examples=['Exposição','Supressão','Inflamado','Biotoxina','Ressonância','Marca de Foco'];let filter=history.state?.brtSearch?.filter||'all',relation=history.state?.brtSearch?.relation||'all';let term;
+ const examples=['Exposição','Supressão','Inflamado','Biotoxina','Ressonância','Marca de Foco'];let filter=inlineInput?'all':history.state?.brtSearch?.filter||'all',relation=inlineInput?'all':history.state?.brtSearch?.relation||'all';let term;
  try{term=decodeURIComponent(location.hash.replace(/^#\/buscar\/?,?/,''))}catch{term=''}
- root.innerHTML='<div class="search-head"><p class="eyebrow">Consulta rápida</p><h2>Buscar na wiki</h2><p class="lede compact">Classes, habilidades, mutações e estados.</p><form id="global-search"><label for="state-query" class="sr-only">O que você procura?</label><div class="search-fields"><input id="state-query" type="search" autocomplete="off" maxlength="85" placeholder="Ex.: Especialista, Toque, Exposição" value="'+esc(term)+'"><button type="submit" class="btn">Buscar</button></div></form><div class="pillset state-examples" aria-label="Sugestões de busca">'+examples.map(x=>'<button type="button" data-example="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div></div><div id="state-results" class="state-results"></div>'
- const input=root.querySelector('#state-query'),res=root.querySelector('#state-results');
+ const examplesMarkup='<div class="pillset state-examples" aria-label="Sugestões de busca">'+examples.map(x=>'<button type="button" data-example="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>'
+ const resultsMarkup='<div id="state-results" class="state-results"></div>'
+ root.innerHTML=inlineInput?'<p class="eyebrow header-search-caption">Buscar em toda a wiki</p>'+examplesMarkup+resultsMarkup:'<div class="search-head"><p class="eyebrow">Consulta rápida</p><h2>Buscar na wiki</h2><p class="lede compact">Classes, habilidades, mutações e estados.</p><form id="global-search"><label for="state-query" class="sr-only">O que você procura?</label><div class="search-fields"><input id="state-query" type="search" autocomplete="off" maxlength="85" placeholder="Ex.: Especialista, Toque, Exposição" value="'+esc(term)+'"><button type="submit" class="btn">Buscar</button></div></form>'+examplesMarkup+'</div>'+resultsMarkup
+ const input=inlineInput||root.querySelector('#state-query'),res=root.querySelector('#state-results');
  const titleHit=(name,q)=>norm(name).includes(norm(q));
  function markupResult(z){const href=route(z.cid,z.area,z.id);return '<a class="search-result" href="'+href+'">'+(z.icon?'<img src="'+esc(z.icon)+'" width="48" height="48" alt="">':'<span class="search-icon" aria-hidden="true">'+esc(z.klass[0])+'</span>')+'<div><small>'+esc(z.klass)+' · '+esc(z.group==='Ativas'?'Habilidade':z.group)+'</small><strong>'+esc(z.name)+'</strong>'+(z.snippet?'<p>'+esc(z.snippet)+'</p>':'')+'</div>'+(z.kind?'<span class="result-kind '+z.kind+'">'+(z.kind==='apply'?'Aplica / concede':'Interage')+'</span>':'<span class="result-arrow" aria-hidden="true">›</span>')+'</a>'}
  function group(title,rows){return rows.length?'<section class="search-group"><h3>'+title+' <small>'+rows.length+'</small></h3><div class="result-list">'+rows.join('')+'</div></section>':''}
@@ -87,8 +89,11 @@ export function mountStateSearch(root,list,deps){
   if(!options.find(x=>x[0]===filter)?.[2])html+='<p class="state-empty soft" role="status">Nenhum resultado nesse filtro. Experimente outra palavra ou volte para Tudo.</p>';
   res.innerHTML=html;
  }
- function sync(){const q=input.value.trim();const hash=q?'#/buscar/'+encodeURIComponent(q):'#/buscar';filter='all';relation='all';history.replaceState({brtSearch:{filter,relation}},'',hash);onQuery?.(hash);update()}
- input.addEventListener('input',sync);root.querySelector('form').addEventListener('submit',e=>{e.preventDefault();sync();input.blur()});
- root.addEventListener('click',e=>{const ex=e.target.closest('[data-example]');if(ex){input.value=ex.dataset.example;sync();return}const b=e.target.closest('[data-result-type]');if(b){filter=b.dataset.resultType;relation='all';history.replaceState({brtSearch:{filter,relation}},'',location.hash);update();res.querySelector('[data-result-type="'+filter+'"]')?.focus();return}const r=e.target.closest('[data-relation]');if(r){relation=r.dataset.relation;history.replaceState({brtSearch:{filter,relation}},'',location.hash);update();res.querySelector('[data-relation="'+relation+'"]')?.focus()}});
+ function snapshot(){return {term:input.value,filter,relation,scroll:root.scrollTop}}
+ function saveFilters(){if(inlineInput)onState?.(snapshot());else history.replaceState({brtSearch:{filter,relation}},'',location.hash)}
+ function sync(){const q=input.value.trim();filter='all';relation='all';if(inlineInput){root.scrollTop=0;update();onState?.(snapshot());return}const hash=q?'#/buscar/'+encodeURIComponent(q):'#/buscar';history.replaceState({brtSearch:{filter,relation}},'',hash);onQuery?.(hash);update()}
+ input.addEventListener('input',sync);input.form?.addEventListener('submit',e=>{e.preventDefault();sync();input.blur()});
+ root.addEventListener('click',e=>{const ex=e.target.closest('[data-example]');if(ex){input.value=ex.dataset.example;sync();return}const b=e.target.closest('[data-result-type]');if(b){filter=b.dataset.resultType;relation='all';update();res.querySelector('[data-result-type="'+filter+'"]')?.focus({preventScroll:true});saveFilters();return}const r=e.target.closest('[data-relation]');if(r){relation=r.dataset.relation;update();res.querySelector('[data-relation="'+relation+'"]')?.focus({preventScroll:true});saveFilters()}});
  update();
+ return {snapshot,restore(saved={}){input.value=saved.term||'';filter=saved.filter||'all';relation=saved.relation||'all';update();root.scrollTop=saved.scroll||0;}}
 }

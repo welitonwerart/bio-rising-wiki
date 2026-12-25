@@ -1008,3 +1008,44 @@ h1,h2,h3{letter-spacing:-.025em}
 @media(max-width:350px){.class-picker-head{padding-bottom:.3rem}.class-picker-grid{padding-top:3px;padding-bottom:6px}}
 
 @media(max-width:840px){.sheet-gesture-interacted{animation:none!important}}
+
+/* Expand the existing header magnifier into a live search, without replacing the current page. */
+.header-search-form{
+ position:absolute;right:7px;top:50%;translate:0 -50%;width:46px;height:46px;display:flex;align-items:center;gap:7px;
+ padding:4px 5px 4px 10px;border:1px solid var(--glass-rim);border-radius:999px;background:var(--glass-fallback);box-shadow:var(--glass-lens);
+ opacity:0;visibility:hidden;pointer-events:none;overflow:hidden;z-index:4;
+ transition:width .31s cubic-bezier(.2,.82,.25,1),opacity .18s ease,visibility 0s linear .31s;
+}
+.header-row.search-expanded .header-search-form{width:min(680px,calc(100% - 240px));opacity:1;visibility:visible;pointer-events:auto;transition:width .31s cubic-bezier(.2,.82,.25,1),opacity .18s ease,visibility 0s}
+.header-row .class-trigger,.header-row .header-links{transition:opacity .18s ease}
+.header-row.search-expanded .class-trigger,.header-row.search-expanded .header-links{opacity:0;pointer-events:none}
+.header-search-icon{width:21px;height:21px;flex:none;stroke:var(--class-ink);fill:none;stroke-width:1.8;stroke-linecap:round}
+.header-search-form input{height:36px;flex:1;min-width:0;width:0;padding:0 2px;border:0;background:none;color:var(--ink);font-size:.95rem;outline-offset:1px;border-radius:8px}
+.header-search-form input::placeholder{color:var(--muted)}
+.header-search-cancel{min-height:36px;flex:none;padding:0 .65rem;border:0;border-radius:999px;background:var(--glass-selected);color:var(--ink);font-size:.76rem;font-weight:650;white-space:nowrap}
+.header-search-results{
+ position:absolute;top:calc(100% + 2px);left:50%;width:min(680px,calc(100% - 32px));max-width:680px;margin:0;
+ translate:-50% 0;transform:translateY(-9px) scale(.98);transform-origin:top center;opacity:0;visibility:hidden;pointer-events:none;
+ max-height:min(620px,var(--available-search,65dvh));overflow:auto;overscroll-behavior:contain;padding:14px;border:1px solid var(--glass-rim);
+ background:var(--surface);box-shadow:0 16px 40px #0006,var(--glass-lens);border-radius:24px;z-index:36;
+ transition:transform .28s cubic-bezier(.2,.82,.25,1),opacity .2s ease,visibility 0s linear .28s;
+}
+.site-header.search-expanded .header-search-results{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:transform .28s cubic-bezier(.2,.82,.25,1),opacity .2s ease,visibility 0s}
+.header-search-caption{margin:0 0 .6rem;font-size:.72rem;letter-spacing:.07em;color:var(--class-ink)}
+.header-search-results .state-examples{margin-top:0}.header-search-results .state-results{margin-top:.25rem}
+.header-search-results .search-group{margin:.7rem 0}.header-search-results .search-group h3{font-size:.98rem}
+.header-search-results .search-result{padding:.65rem .7rem;gap:.65rem}.header-search-results .search-result p{font-size:.83rem}
+.header-search-results .state-empty{margin:.4rem 0;font-size:.84rem}
+@media(max-width:840px){
+ .header-row.search-expanded .header-search-form{width:calc(100% - 60px)}
+ .header-search-results{width:calc(100% - 32px);max-width:none;padding:11px;border-radius:22px}
+ .header-search-form input{font-size:1rem}.header-search-form{gap:5px;padding-left:9px}.header-search-cancel{padding:0 .55rem}
+ .header-search-results .search-result{grid-template-columns:40px minmax(0,1fr) auto;gap:.6rem}.header-search-results .search-result img,.header-search-results .search-icon{width:40px;height:40px}
+}
+@media(max-width:350px){.header-search-form{gap:4px;padding-left:7px}.header-search-form input{font-size:.88rem}.header-search-cancel{padding:0 .45rem;font-size:.7rem}.header-search-results{padding:9px}}
+@media(prefers-reduced-motion:reduce){.header-search-form,.header-search-results,.header-row .class-trigger,.header-row .header-links{transition:none!important}}
+
+/* The search capsule itself is the focus indicator; never paint a blue nested rectangle. */
+.header-search-form:focus-within{border-color:var(--class-fill);box-shadow:var(--glass-lens),0 0 0 1px color-mix(in srgb,var(--class-fill) 50%,transparent)}
+.header-search-form input:focus-visible{outline:none}
+@media(prefers-color-scheme:light){.header-search-results{box-shadow:0 10px 28px rgba(40,50,80,.18),var(--glass-lens)}}

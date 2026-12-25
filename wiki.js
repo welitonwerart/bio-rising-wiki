@@ -1,7 +1,8 @@
 import {bindSheetGesture,sheetHandle} from './sheet-gesture.js?v=1'
 import {createStatePopovers} from './state-popovers.js?v=8'
 import {mountMutation} from './mutation-map.js?v=9'
-import {buildStateIndex,mountStateSearch} from './states-search.js?v=6'
+import {buildStateIndex} from './states-search.js?v=7'
+import {initHeaderSearch} from './header-search.js?v=1'
 const $=s=>document.querySelector(s)
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
 const fold=s=>String(s??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase()
@@ -64,7 +65,7 @@ const routes={vigia:{i:'Mira Paciente',ii:'Patrulha Móvel'},corruptor:{i:'Epide
 const state={level:100,filter:'all',query:'',tab:'efeitos',form:'',id:'',section:'',skill:'',resTab:0}; try{const l=Number(localStorage.getItem('brt-level'));if(l>=1&&l<=100)state.level=Math.round(l)}catch{}
 const dlg=$('#skill-dialog')
 const skillGesture=bindSheetGesture(dlg,{dragSelector:'.dialog-title',close:()=>dlg.close()})
-let classes=[], guides={}, maps={}, states={}, current, mutationView=null, stateIndex=null, statusUI=null
+let classes=[], guides={}, maps={}, states={}, current, mutationView=null, stateIndex=null, statusUI=null, headerSearch=null
 let blockClose=false
 const route=(c,s='visao',h='')=>'#/'+c+'/'+s+(h?'/'+h:'')
 const snapshot=h=>h.variants[h.levels[state.level-1]]
@@ -348,16 +349,15 @@ function patchDialogTab(h,tab){
 function update(){
  const hash=location.hash||'#/classes',parts=hash.replace(/^#\/?/,'').split('/');
  const isSearch=parts[0]==='buscar',isHome=!parts[0]||parts[0]==='classes';
+ if(isSearch){if(!headerSearch)return;let q='';try{q=decodeURIComponent(parts.slice(1).join('/'))}catch{}history.replaceState(null,'','#/classes');update();headerSearch.openLegacy(q);return}
  const before=lastHash,priorSkill=state.skill,priorSection=state.section,priorId=state.id;
  if(before!==hash)rememberScroll();
  function closeSkillForRoute(){state.skill='';if(dlg.open){closingSkill=true;dlg.close()}}
- function common(showRoster,showTabs,showHero){$('.roster').hidden=!showRoster;$('#tabs').hidden=!showTabs;$('#class-hero').hidden=!showHero;$('#state-nav').toggleAttribute('aria-current',isSearch);}
- if(isSearch||isHome){
+ function common(showRoster,showTabs,showHero){$('.roster').hidden=!showRoster;$('#tabs').hidden=!showTabs;$('#class-hero').hidden=!showHero;}
+ if(isHome){
   closeSkillForRoute();mutationView?.dispose();mutationView=null;common(isHome,false,false);updateClassTrigger(null);
-  state.section=isSearch?'buscar':'classes';state.id='';current=null;
-  $('#section').innerHTML=isSearch?'<div id="global-state-content"></div>':'';
-  if(isSearch){mountStateSearch($('#global-state-content'),stateIndex,{esc,route,classes,catalog:states,onQuery:hash=>{lastHash=hash}});document.title='Buscar | Dossiê de Classes';if(before!==hash)restoreScroll(hash)}
-  else{document.title='Classes | Dossiê de Classes';if(before!==hash)restoreScroll(hash)}
+  state.section='classes';state.id='';current=null;
+  $('#section').innerHTML='';document.title='Classes | Dossiê de Classes';if(before!==hash)restoreScroll(hash);
   lastHash=hash;return;
  }
  const c=classById(parts[0]);if(!c){location.replace('#/classes');return}
@@ -398,7 +398,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented|
 wide.addEventListener('change',()=>{if(dlg.open)openSkill()})
 window.addEventListener('hashchange',update)
 async function boot(){
- const data=await Promise.all(['kit.json','guias.json','mapas.json','estados-detalhes.json'].map(async p=>{const r=await fetch(p+new URL(import.meta.url).search,{cache:'no-cache'});if(!r.ok)throw Error(p);return r.json()}));[classes,guides,maps,states]=data;statusUI=createStatePopovers(data[3],{esc,textMarkup});stateIndex=buildStateIndex(classes,maps.states,guides);classes.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));grid();update()
+ const data=await Promise.all(['kit.json','guias.json','mapas.json','estados-detalhes.json'].map(async p=>{const r=await fetch(p+new URL(import.meta.url).search,{cache:'no-cache'});if(!r.ok)throw Error(p);return r.json()}));[classes,guides,maps,states]=data;statusUI=createStatePopovers(data[3],{esc,textMarkup});stateIndex=buildStateIndex(classes,maps.states,guides);classes.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));grid();headerSearch=initHeaderSearch(stateIndex,{esc,route,classes,catalog:states});update()
 }
 boot().catch(e=>{$('#section').textContent='Não deu para abrir as fichas. Atualize esta página para tentar de novo.';console.error(e)})
 
