@@ -30,6 +30,61 @@ export function createStatePopovers(catalog,{esc,textMarkup}){
  const dialog=document.querySelector('#state-dialog')
  let anchor=null, moveRequest=0
  const wide=matchMedia('(min-width: 841px)')
+ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
+ let drag=null,settleTimer=0,suppressClickUntil=0
+ function resetSwipe(){
+  clearTimeout(settleTimer);settleTimer=0;drag=null;suppressClickUntil=0
+  dialog.classList.remove('state-dragging','state-settling','state-swipe-closing')
+  dialog.style.removeProperty('--state-drag-y');dialog.style.removeProperty('--state-backdrop-alpha')
+ }
+ function dragPosition(distance){
+  dialog.style.setProperty('--state-drag-y',distance+'px')
+  dialog.style.setProperty('--state-backdrop-alpha',String(Math.max(0,.6*(1-distance/Math.max(1,dialog.offsetHeight)))))
+ }
+ function finishDrag(dismiss){
+  if(!drag)return
+  const moved=drag.moved;drag=null
+  if(moved)suppressClickUntil=performance.now()+350
+  dialog.classList.remove('state-dragging')
+  dialog.classList.add('state-settling')
+  if(dismiss){
+   dragPosition(dialog.offsetHeight+Math.max(16,innerHeight-dialog.getBoundingClientRect().bottom+16))
+   const close=()=>{dialog.classList.add('state-swipe-closing');if(dialog.open)dialog.close()}
+   settleTimer=setTimeout(close,reduceMotion.matches?80:235)
+  }else{
+   dragPosition(0)
+   settleTimer=setTimeout(()=>{dialog.classList.remove('state-settling');dialog.style.removeProperty('--state-drag-y');dialog.style.removeProperty('--state-backdrop-alpha')},reduceMotion.matches?0:235)
+  }
+ }
+ // Drag only the header/grabber; the scrollable definition stays untouched.
+ dialog.addEventListener('pointerdown',e=>{
+  if(wide.matches||!dialog.open||drag||dialog.classList.contains('state-swipe-closing')||!e.isPrimary||e.button!==0)return
+  const head=e.target.closest('.state-popup-head');if(!head||e.target.closest('.state-popup-close'))return
+  clearTimeout(settleTimer);dialog.classList.remove('state-settling')
+  const capture=e.target.closest('.state-sheet-handle')||head
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,current:0,moved:false,lastY:e.clientY,lastTime:performance.now(),velocity:0}
+  capture.setPointerCapture(e.pointerId)
+ })
+ dialog.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  const dy=e.clientY-drag.y,dx=e.clientX-drag.x
+  if(!drag.moved&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.25){drag.moved=true;finishDrag(false);return}
+  if(!drag.moved&&Math.abs(dy)<6)return
+  drag.moved=true;dialog.classList.add('state-dragging');drag.current=Math.max(0,dy)
+  const now=performance.now(),elapsed=now-drag.lastTime;if(elapsed>0)drag.velocity=(e.clientY-drag.lastY)/elapsed
+  drag.lastTime=now;drag.lastY=e.clientY;dragPosition(drag.current)
+ })
+ dialog.addEventListener('pointerup',e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  const distance=Math.max(0,e.clientY-drag.y),threshold=Math.min(110,Math.max(65,dialog.offsetHeight*.26))
+  const quick=distance>=45&&drag.velocity>.65&&performance.now()-drag.lastTime<100
+  finishDrag(drag.moved&&(distance>=threshold||quick))
+ })
+ dialog.addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId)finishDrag(false)})
+ dialog.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId)finishDrag(false)})
+ wide.addEventListener('change',()=>{if(wide.matches)resetSwipe()})
+ dialog.addEventListener('click',e=>{if(performance.now()<suppressClickUntil){e.preventDefault();e.stopImmediatePropagation()}},true)
+
  function decorate(root,selector){
   if(!root)return
   for(const el of root.querySelectorAll(selector)){
@@ -75,21 +130,22 @@ export function createStatePopovers(catalog,{esc,textMarkup}){
  }
  function open(btn){
   const d=catalog[btn.dataset.state];if(!d)return
-  anchor?.setAttribute('aria-expanded','false');anchor=btn;anchor.setAttribute('aria-expanded','true')
-  dialog.innerHTML='<header class="state-popup-head">'+(d.icon?'<img src="'+esc(d.icon)+'" alt="" width="42" height="42">':'')+'<div><p>'+esc(d.type||'Estado de combate')+'</p><h2 id="state-popup-title">'+esc(d.name)+'</h2></div><button type="button" aria-label="Fechar estado" class="state-popup-close" autofocus>×</button></header><div class="state-popup-body"><p>'+textMarkup(d.description)+'</p><small>O nível e a duração de cada aplicação ficam na ficha da habilidade.</small></div>'
+  resetSwipe();anchor?.setAttribute('aria-expanded','false');anchor=btn;anchor.setAttribute('aria-expanded','true')
+  dialog.innerHTML='<header class="state-popup-head"><button type="button" class="state-sheet-handle" aria-label="Fechar estado: toque ou arraste para baixo"><span aria-hidden="true"></span></button>'+ (d.icon?'<img class="state-art-original" src="'+esc(d.icon)+'" alt="" width="44" height="44">':'')+'<div><p>'+esc(d.type||'Estado de combate')+'</p><h2 id="state-popup-title">'+esc(d.name)+'</h2></div><button type="button" aria-label="Fechar estado" class="state-popup-close">×</button></header><div class="state-popup-body"><p>'+textMarkup(d.description)+'</p><small>O nível e a duração de cada aplicação ficam na ficha da habilidade.</small></div>'
   const skill=document.querySelector('#skill-dialog')
   const modal=!wide.matches||!!skill?.matches(':modal')
   if(dialog.open&&dialog.matches(':modal')!==modal)dialog.close()
   if(!dialog.open){modal?dialog.showModal():dialog.show()}
-  dialog.querySelector('.state-popup-close')?.focus({preventScroll:true})
+  dialog.querySelector(wide.matches?'.state-popup-close':'.state-sheet-handle')?.focus({preventScroll:true})
   position()
  }
  document.addEventListener('click',e=>{const button=e.target.closest?.('.state-ref');if(button){open(button);return}if(dialog.open&&!dialog.matches(':modal')&&!dialog.contains(e.target))dialog.close()})
  dialog.addEventListener('click',e=>{
-  if(e.target.closest('.state-popup-close'))dialog.close()
+  if(e.target.closest('.state-popup-close,.state-sheet-handle'))dialog.close()
   else if(e.target===dialog){const p=dialog.getBoundingClientRect();if(e.clientX<p.left||e.clientX>p.right||e.clientY<p.top||e.clientY>p.bottom)dialog.close()}
  })
  dialog.addEventListener('close',()=>{
+  if(!dialog.classList.contains('state-swipe-closing'))resetSwipe();else{clearTimeout(settleTimer);drag=null}
   anchor?.setAttribute('aria-expanded','false')
   if(anchor?.isConnected)anchor.focus({preventScroll:true});anchor=null
  })

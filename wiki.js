@@ -1,4 +1,4 @@
-import {createStatePopovers} from './state-popovers.js?v=7'
+import {createStatePopovers} from './state-popovers.js?v=8'
 import {mountMutation} from './mutation-map.js?v=8'
 import {buildStateIndex,mountStateSearch} from './states-search.js?v=6'
 const $=s=>document.querySelector(s)

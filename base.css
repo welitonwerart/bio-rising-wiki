@@ -948,3 +948,22 @@ h1,h2,h3{letter-spacing:-.025em}
 @media (hover:none) and (pointer:coarse){
  :where(a[href],button:not(:disabled),summary,[role="button"],[role="tab"]):active{filter:brightness(1.12)}
 }
+
+/* State artwork already contains its own frame: never crop or draw a second rim. */
+.state-popup-head img.state-art-original,.state-definition img{border:0;border-radius:0;background:none;object-fit:contain;padding:0;box-shadow:none}
+.state-popup-head img.state-art-original{width:44px;height:44px;display:block;flex:none}
+.state-sheet-handle{display:none}
+@media(max-width:840px){
+ #state-dialog[open]{display:flex;flex-direction:column;overflow:hidden;translate:0 var(--state-drag-y,0px)}
+ #state-dialog::backdrop{background-color:rgba(5,7,11,var(--state-backdrop-alpha,.6))}
+ .state-popup-head{position:relative;flex:none;padding-top:36px;touch-action:none;user-select:none;cursor:grab}
+ .state-popup-head::before{content:none}
+ .state-popup-head .state-popup-close{display:none}
+ .state-popup-head .state-sheet-handle{display:grid;place-items:center;position:absolute;top:0;left:50%;transform:translateX(-50%);width:96px;height:36px;min-height:36px;border:0;background:none;padding:0;touch-action:none;cursor:grab;border-radius:12px}
+ .state-sheet-handle span{display:block;width:36px;height:4px;border-radius:999px;background:var(--faint);opacity:.85;pointer-events:none}
+ .state-popup-body{min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+ #state-dialog.state-dragging{transition:none!important;animation:none!important;will-change:translate}
+ #state-dialog.state-settling{transition:translate .22s cubic-bezier(.22,.77,.26,1)!important;animation:none!important}
+ #state-dialog.state-swipe-closing:not([open]){display:none!important;transition:none!important}
+}
+@media(max-width:840px) and (prefers-reduced-motion:reduce){#state-dialog.state-settling{transition:none!important}}
