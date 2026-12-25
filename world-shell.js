@@ -5,7 +5,6 @@ const modules={
  modos:{name:'Modos de jogo',title:'Modos de jogo',desc:'Regenerador, Expedição e Arena de Treino.',art:'art/monsters/baoba.png',nav:'modos'},
  progressao:{name:'Progressão',title:'Progressão',desc:'Níveis, XP, atributos e árvores.',art:'art/attributes/pa.png',nav:'inicio'},
  genomas:{name:'Genomas',title:'Genomas',desc:'Catálogo de efeitos e raridades.',art:'art/genomas/prismatico.png',nav:'genomas'},
- inventario:{name:'Inventário',title:'Inventário',desc:'Pilhas, filtros e gerenciamento.',art:'art/world/inventario.svg',nav:'genomas'}
 };
 const worldRoute=(section='inicio',id='')=>'#/jogo/'+section+(id?'/'+encodeURIComponent(id):'');
 const valid=s=>s==='inicio'||Object.hasOwn(modules,s);
@@ -18,7 +17,7 @@ const loadProgress=()=>progressPromise??=(Promise.all([import('./progression-con
 function home(esc){
  const card=key=>{const m=modules[key];return '<a class="world-card" data-world-kind="'+key+'" href="'+worldRoute(key)+'"><span class="world-card-art"><img src="'+esc(m.art)+'" alt="" width="92" height="92" decoding="async"></span><span><strong>'+esc(m.name)+'</strong><small>'+esc(m.desc)+'</small></span><span class="world-arrow" aria-hidden="true">›</span></a>'};
  const glossary='<button type="button" class="world-card world-glossary" data-open-glossary aria-haspopup="dialog"><span class="world-card-art"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6c2 0 2 2 2 2s0-2 2-2h6v14h-6c-2 0-2 2-2 2s0-2-2-2H4zM12 7v13"/></svg></span><span><strong>Glossário</strong><small>Atributos, recursos e estados.</small></span><span class="world-arrow" aria-hidden="true">›</span></button>';
- return '<div class="world-home"><header class="world-heading"><h1>Jogo</h1><p class="lede">Explore o universo e os sistemas do Bio Rising.</p></header><section class="world-group"><h2>Combate e exploração</h2><div class="world-grid">'+card('bestiario')+card('modos')+'</div></section><section class="world-group"><h2>Personagem e recursos</h2><div class="world-grid">'+card('progressao')+card('genomas')+card('inventario')+glossary+'</div></section><p class="world-source-note">Conteúdo extraído do jogo. Itens em desenvolvimento são identificados nas fichas.</p></div>';
+ return '<div class="world-home"><header class="world-heading"><h1>Jogo</h1><p class="lede">Explore o universo e os sistemas do Bio Rising.</p></header><section class="world-group"><h2>Combate e exploração</h2><div class="world-grid">'+card('bestiario')+card('modos')+'</div></section><section class="world-group"><h2>Personagem e recursos</h2><div class="world-grid">'+card('progressao')+card('genomas')+glossary+'</div></section></div>';
 }
 export function worldLeave(){revision++;if(typeof teardown==='function')teardown();teardown=null}
 export async function mountWorld(root,section='inicio',detail='',deps){

@@ -25,7 +25,6 @@ function rarity(r){const [name,accent]=rarities[r]??[r,'var(--line)'];return '<s
 
 // Source for passive effects: GenomeEffectSystem, Unit and actual .tres.
 // Source for active effects: battle.gd::executar_genoma and .tres effect dictionary.
-// Distinguish source UI copy from verified code when the two diverge.
 function passiveEffects(e){
  const b=pct(e.bonus||0),r=pct(e.reducao||0);
  switch(e.passiva){
@@ -33,7 +32,7 @@ function passiveEffects(e){
  case 'libelula_pm_genoma':return ['Ao conjurar um Genoma: recupera '+fmt(e.pm)+' PM, uma vez por turno.'];
  case 'coruja_dano_distancia':return ['Dano de Genomas a 3 células ou mais: +'+b+' de dano causado.'];
  case 'lobo_cercado':return ['Ao atacar inimigo adjacente a pelo menos um aliado do lançador: +'+b+' de dano causado.'];
- case 'arqueia_vida_baixa':return ['Com 50% ou menos dos PV máximos, golpes classificados no código como corpo a corpo forçado: +'+b+' de dano causado.'];
+ case 'arqueia_vida_baixa':return ['Com 50% ou menos dos PV máximos, golpes que sempre contam como corpo a corpo recebem +'+b+' de dano causado.'];
  case 'tartaruga_pm_restante':return ['Ao encerrar o turno com PM sobrando: reduz o dano recebido em '+r+' até o próximo turno próprio.'];
  case 'vitoria_regia_distancia':return ['Dano recebido a 3 células ou mais: −'+r+'.'];
  case 'arvore_baoba_imunidade':return ['Imune a empurrões e puxões.','Reduz o dano recebido em '+r+'.'];
@@ -44,19 +43,9 @@ function passiveEffects(e){
  case 'castor_obstaculo':return ['Junto a uma célula bloqueada ou borda do mapa: reduz o dano recebido em '+r+'.','Se iniciar o turno nessa condição, recupera '+fmt(e.pm)+' PM.'];
  case 'camaleao_pantera_evasao':return ['Ao causar dano a até 2 células: +'+fmt(e.valor)+' de Evasão (máximo '+fmt(e.max)+').','O bônus é removido no início do próximo turno próprio.'];
  case 'deinococcus_remocao':return ['Ao receber ou renovar um estado negativo elegível: '+pct(e.chance)+' de chance de agendar a remoção de um efeito negativo aleatório no início do próximo turno próprio.'];
- case 'axolote_regeneracao':return ['Ao sofrer um golpe de pelo menos '+pct(e.gatilho_pct)+' dos PV máximos: agenda cura de '+pct(e.cura_pct)+' dos PV máximos para o início do próximo turno próprio.','O gatilho só é armado uma vez entre turnos próprios.'];
+ case 'axolote_regeneracao':return ['Ao sofrer um golpe de pelo menos '+pct(e.gatilho_pct)+' dos PV máximos: cura '+pct(e.cura_pct)+' dos PV máximos no início do seu próximo turno.','Ativa no máximo uma vez entre um turno seu e o seguinte.'];
  case 'mimosa_postura':return ['Ao sofrer o primeiro dano do turno global: aplica Postura nível '+fmt(e.nivel)+' por '+fmt(e.duracao)+' turnos em si.'];
  default:return []
- }
-}
-function discrepancy(e){
- switch(e.passiva){
- case 'arvore_baoba_imunidade':return 'Reduz '+pct(e.reducao)+' a chance de sofrer deslocamento.';
- case 'libelula_pm_genoma':
- case 'paramecio_pm':return 'Concede +'+fmt(e.pm)+' PM máximo.';
- case 'axolote_regeneracao':return 'Recupera '+pct(e.cura_pct)+' dos PV ao ficar abaixo de '+pct(e.gatilho_pct)+' de vida.';
- case 'coruja_dano_distancia':return 'Concede +'+pct(e.bonus)+' de dano à distância.';
- default:return ''
  }
 }
 function effectLines(g){
@@ -87,12 +76,11 @@ function effectLines(g){
  return a;
 }
 function effects(g){
- const lines=effectLines(g),div=discrepancy(g.efeito||{});
- return section(div?'Comportamento verificado no código':'Efeitos', (div?'<p class="pg-note"><strong>Em revisão</strong> · O texto da ficha do jogo diverge da resolução atual. As duas versões são apresentadas sem alterar a mecânica.</p><p><strong>Texto cadastrado na interface:</strong> '+text(div)+'</p>':'')+'<ul class="pg-effects">'+lines.map(x=>'<li>'+text(x)+'</li>').join('')+'</ul>');
+ return section('Efeitos','<ul class="pg-effects">'+effectLines(g).map(x=>'<li>'+text(x)+'</li>').join('')+'</ul>');
 }
 function genomeCard(g){
- const h=g.habilidade,art=h?.icone||g.icone,main=effectLines(g)[0]||g.descricao,review=discrepancy(g.efeito||{});
- return '<a class="pg-genome-card" href="#/jogo/genomas/'+encodeURIComponent(g.id)+'" style="--rarity:'+rarities[g.raridade][1]+'"><img src="'+text(art)+'" alt="" width="48" height="48" loading="lazy"><span class="pg-genome-copy"><strong>'+text(g.nome)+'</strong><span class="pg-card-meta">'+rarity(g.raridade)+' · '+(g.tipo==='ativo'?'Ativo':'Passivo')+'</span>'+(review?'<small class="pg-review">Em revisão</small>':'')+'<small>'+text(main)+'</small>'+(h?'<small class="pg-card-cost">'+fmt(h.custo_pa)+' PA'+(h.custo_pe?' · '+fmt(h.custo_pe)+' PE':'')+'</small>':'')+'</span><span class="pg-chevron" aria-hidden="true">›</span></a>'
+ const h=g.habilidade,art=h?.icone||g.icone,main=effectLines(g)[0]||g.descricao;
+ return '<a class="pg-genome-card" href="#/jogo/genomas/'+encodeURIComponent(g.id)+'" style="--rarity:'+rarities[g.raridade][1]+'"><img src="'+text(art)+'" alt="" width="48" height="48" loading="lazy"><span class="pg-genome-copy"><strong>'+text(g.nome)+'</strong><span class="pg-card-meta">'+rarity(g.raridade)+' · '+(g.tipo==='ativo'?'Ativo':'Passivo')+'</span>'+'<small>'+text(main)+'</small>'+(h?'<small class="pg-card-cost">'+fmt(h.custo_pa)+' PA'+(h.custo_pe?' · '+fmt(h.custo_pe)+' PE':'')+'</small>':'')+'</span><span class="pg-chevron" aria-hidden="true">›</span></a>'
 }
 function buildGenomes(root,data,id){
  const g=id?data.genomas.find(x=>x.id===id):null;
@@ -133,21 +121,20 @@ function attrLevel(data,n){
 }
 function branches(data){
  const a=data.atributos;
- return '<div class="pg-branch-groups">'+a.arvores.map(g=>'<section class="pg-panel pg-branch"><h3>'+text(g.nome)+'</h3>'+g.ramos.map((r,i)=>'<details><summary><span>'+attributeVisual(treeAttributeIds[g.id]?.[i],r.nome)+'</span><small>'+fmt(r.ganhos_por_no.length)+' nós</small><span aria-hidden="true">⌄</span></summary><div class="pg-node-list">'+r.ganhos_por_no.map((v,i)=>'<div><small>Nó '+(i+1)+'</small><strong>+'+fmt(v)+'</strong><small>'+fmt(r.custos_por_no[i])+' '+(r.custos_por_no[i]===1?'ponto':'pontos')+'</small></div>').join('')+'</div></details>').join('')+'</section>').join('')+'</div>'+section('Especialidade','<p>Um ponto nos níveis '+a.marcos.join(', ')+'. As escolhas são independentes e não recebem os bônus dos emblemas.</p><ul class="pg-effects">'+a.especialidade.map((x,i)=>'<li>'+attributeVisual(treeAttributeIds.especialidade[i],x)+'</li>').join('')+'</ul>')+section('Emblemas dos grupos','<p>Bônus de '+a.selos_bonus_pct.slice(1).join('%, ')+'% conforme o tipo, dividido entre os atributos selecionados. O emblema corrompido beneficia um único atributo e penaliza o ramo pareado em '+a.selo_corrompido_penalidade_pct+'%; exige que o ramo penalizado tenha investimento.</p>')+'<p class="pg-note">Os valores exibidos são os ganhos por nó da rede de cinco grupos, não totais acumulados. Esta rede está ligada às seis classes com árvore de Mutação. Para as restantes, a distribuição legada possui valores distintos.</p>'
+ return '<div class="pg-branch-groups">'+a.arvores.map(g=>'<section class="pg-panel pg-branch"><h3>'+text(g.nome)+'</h3>'+g.ramos.map((r,i)=>'<details><summary><span>'+attributeVisual(treeAttributeIds[g.id]?.[i],r.nome)+'</span><small>'+fmt(r.ganhos_por_no.length)+' nós</small><span aria-hidden="true">⌄</span></summary><div class="pg-node-list">'+r.ganhos_por_no.map((v,i)=>'<div><small>Nó '+(i+1)+'</small><strong>+'+fmt(v)+'</strong><small>'+fmt(r.custos_por_no[i])+' '+(r.custos_por_no[i]===1?'ponto':'pontos')+'</small></div>').join('')+'</div></details>').join('')+'</section>').join('')+'</div>'+section('Especialidade','<p>Um ponto nos níveis '+a.marcos.join(', ')+'. As escolhas são independentes e não recebem os bônus dos emblemas.</p><ul class="pg-effects">'+a.especialidade.map((x,i)=>'<li>'+attributeVisual(treeAttributeIds.especialidade[i],x)+'</li>').join('')+'</ul>')+section('Emblemas dos grupos','<p>Bônus de '+a.selos_bonus_pct.slice(1).join('%, ')+'% conforme o tipo, dividido entre os atributos selecionados. O emblema corrompido beneficia um único atributo e penaliza o ramo pareado em '+a.selo_corrompido_penalidade_pct+'%; exige que o ramo penalizado tenha investimento.</p>')+'<p class="pg-note">Os valores exibidos são os ganhos por nó da rede de cinco grupos, não totais acumulados. Esta rede vale para as seis classes com árvore de Mutação. As outras usam a distribuição abaixo.</p>'
 }
 const legacyNames={pv_percentual:'PV máximos (%)',resistencia_geral:'Resistência Física e Mágica',barreira:'Barreira',curas_recebidas:'Curas Recebidas',armadura_percentual:'Armadura inicial (% PV)',dano_fisico:'Dano Físico',dano_elemental:'Dano Mágico',dano_corpo_a_corpo:'Dano Corpo a Corpo',dano_a_distancia:'Dano à Distância',pontos_de_vida:'PV brutos',controle:'Controle',evasao:'Evasão',bloqueio_e_esquiva:'Controle e Evasão',vontade:'Vontade',iniciativa:'Iniciativa',acerto_critico:'Acerto Crítico',parada:'Parada',cura:'Cura',resistencia_critica:'Resistência Crítica',resistencia_costas:'Resistência Costas',pa:'PA',pm_e_dano:'PM e dano',alcance_e_dano:'Alcance e dano',pe:'PE',danos_infligidos:'Dano Causado'};
 function legacyLine(id,d){
- if(id==='controle'||id==='evasao')return '+6 · em revisão (o campo aplicado diverge do nome exibido)';
  if(d.especial==='barreira')return '+1 carga de Barreira';
  if(d.especial==='pv_percentual'||d.especial==='armadura_percentual'||d.especial==='parada')return '+'+pct(d.valor_especial);
  if(d.especial==='iniciativa')return '+'+fmt(d.valor_especial);
- const keys={resistencia_fisica:'Res. Física',resistencia_magica:'Res. Mágica',acerto_critico:'Crítico',curas_recebidas:'Curas Recebidas',dano_causado:'Dano Causado',dano_fisico:'Dano Físico',dano_magico:'Dano Mágico',dano_corpo_a_corpo:'Corpo a Corpo',dano_distancia:'Distância',max_hp:'PV',max_pa:'PA',max_pm:'PM',max_pe:'PE',alcance_bonus:'Alcance',esquiva:'Controle',bloqueio:'Evasão',vontade:'Vontade',cura:'Cura',resistencia_critica:'Resistência Crítica',resistencia_costas:'Resistência Costas'};
+ const keys={resistencia_fisica:'Res. Física',resistencia_magica:'Res. Mágica',acerto_critico:'Crítico',curas_recebidas:'Curas Recebidas',dano_causado:'Dano Causado',dano_fisico:'Dano Físico',dano_magico:'Dano Mágico',dano_corpo_a_corpo:'Corpo a Corpo',dano_distancia:'Distância',max_hp:'PV',max_pa:'PA',max_pm:'PM',max_pe:'PE',alcance_bonus:'Alcance',esquiva:'Evasão',bloqueio:'Controle',vontade:'Vontade',cura:'Cura',resistencia_critica:'Resistência Crítica',resistencia_costas:'Resistência Costas'};
  const perc=new Set(['resistencia_fisica','resistencia_magica','acerto_critico','curas_recebidas','dano_causado']);
  return Object.entries(d.efeitos||{}).map(([k,v])=>'+'+(perc.has(k)?pct(v):fmt(v))+' '+(keys[k]||k)).join(' · ')
 }
 function legacy(data){
  const names={vitalidade:'Vitalidade',potencia:'Potência',mobilidade:'Mobilidade',precisao:'Precisão',principal:'Principal'};
- return '<details class="pg-panel pg-expand"><summary><b>Distribuição legada</b><span aria-hidden="true">⌄</span></summary><p>Para classes fora da rede atual, consultar o sistema de distribuição de pontos anterior.</p>'+Object.entries(data.atributos.legacy).map(([k,g])=>'<h4>'+text(names[k])+'</h4><dl class="pg-legacy-list">'+Object.entries(g).map(([id,d])=>'<div><dt>'+text(legacyNames[id]||id)+'</dt><dd>'+text(legacyLine(id,d))+'<small>'+ (d.limite===-1?'Sem limite':'Limite '+fmt(d.limite))+'</small></dd></div>').join('')+'</dl>').join('')+'</details>'
+ return '<details class="pg-panel pg-expand"><summary><b>Distribuição das outras classes</b><span aria-hidden="true">⌄</span></summary><p>Para as classes sem árvore de Mutação, os pontos são distribuídos assim.</p>'+Object.entries(data.atributos.legacy).map(([k,g])=>'<h4>'+text(names[k])+'</h4><dl class="pg-legacy-list">'+Object.entries(g).map(([id,d])=>'<div><dt>'+text(legacyNames[id]||id)+'</dt><dd>'+text(legacyLine(id,d))+'<small>'+ (d.limite===-1?'Sem limite':'Limite '+fmt(d.limite))+'</small></dd></div>').join('')+'</dl>').join('')+'</details>'
 }
 function buildProgression(root,data,deps,initialTab){
  const p=data.progressao;let n=getLevel(deps),mode=initialTab==='atributos'?'attributes':'xp';
@@ -163,16 +150,11 @@ function buildProgression(root,data,deps,initialTab){
  for(const b of root.querySelectorAll('[data-pg-level]'))b.addEventListener('click',()=>{n=clampLevel(b.dataset.pgLevel);saveLevel(n,deps);paint()});
  input.addEventListener('change',()=>{n=clampLevel(input.value);saveLevel(n,deps);paint()});paint();
 }
-function buildInventory(root,data){
- const i=data.inventario;
- root.innerHTML='<div class="pg-content">'+heading('Inventário','Baú Universal compartilhado pelas classes.')+'<div class="pg-stock-summary"><div><strong>'+i.total_slots+'</strong><small>slots no total</small></div><div><strong>'+i.abas+'</strong><small>abas</small></div><div><strong>'+i.slots_por_aba+'</strong><small>slots por aba</small></div></div>'+section('Organizar itens','<ul class="pg-effects"><li>Buscar e filtrar itens por categoria, raridade e nível.</li><li>Ordenar por posição, nome, raridade, nível, quantidade ou categoria.</li><li>Mover itens entre abas, juntar ou dividir pilhas, selecionar múltiplas pilhas.</li><li>Bloquear pilhas individuais para protegê-las de movimentação e descarte; confirmar antes de excluir.</li><li>Consultar o item selecionado em sua ficha, com quantidade e metadados.</li></ul>')+section('Genomas equipados','<p>Quatro espaços fixos por classe, um por raridade. Genomas ativos são conjuráveis em combate; os passivos atuam conforme suas condições.</p><div class="pg-stock-genomes">'+Object.keys(rarities).map(k=>'<div style="--rarity:'+rarities[k][1]+'"><img src="art/genomas/'+k+'.png" alt="" width="42" height="42">'+rarity(k)+'</div>').join('')+'</div><a class="btn pg-primary-link" href="#/jogo/genomas">Consultar catálogo de Genomas ›</a>')+section('Cápsulas Genéticas','<p>Guardadas no Baú Universal. A cápsula da família correspondente é consumida para iniciar o combate contra sua Quimera no Regenerador Celular.</p>')+section('Limites da versão atual','<p><b>Equipamentos:</b> catálogo e dados legados preservados, mas sistema desligado no fluxo normal (sem saque nem bônus).</p><p><b>Nova Matriz de Genomas:</b> prévia visual; esta interface ainda não aplica os novos encaixes ao combate nem cria novas regras de equipagem.</p><p><b>Outros tipos:</b> a infraestrutura de armazenamento aceita recursos, consumíveis, missões e itens adicionais, mas não significa que exista um sistema de economia, crafting ou missões já disponível.</p>')+'</div>';
-}
 export function renderProgression(root,sectionName,data,deps={}){
  if(!root||!data)throw new Error('Progressão: contêiner ou dados ausentes');
  let [section,id]=String(sectionName||'progressao').split('/');id=id||deps.detail||deps.id||'';
  try{id=decodeURIComponent(id)}catch{}
  if(section==='genomas')buildGenomes(root,data,id);
- else if(section==='inventario')buildInventory(root,data);
  else buildProgression(root,data,deps,id);
  return root;
 }
