@@ -5,7 +5,7 @@ import {buildStateIndex} from './states-search.js?v=9'
 import {initHeaderSearch} from './header-search.js?v=3'
 import {initPersonalTools} from './personal-tools.js?v=2'
 import {initGlossary,relatedMutations,relatedResourceMutations} from './glossary.js?v=1'
-import {mountWorld,worldLeave,worldRoute,validWorldSection,worldTitle,worldSelected} from './world-shell.js?v=1'
+import {mountWorld,worldLeave,worldRoute,validWorldSection,worldTitle,worldSelected} from './world-shell.js?v=2'
 const $=s=>document.querySelector(s)
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
 const fold=s=>String(s??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase()
@@ -403,14 +403,14 @@ function update(){
  function closeSkillForRoute(){state.skill='';if(dlg.open){closingSkill=true;dlg.close()}}
  function common(showRoster,showTabs,showHero){$('.roster').hidden=!showRoster;$('#tabs').hidden=!showTabs;$('#class-hero').hidden=!showHero;}
  if(isWorld){
-  const section=validWorldSection(parts[1])?parts[1]:'inicio';let detail='';try{detail=decodeURIComponent(parts[2]||'')}catch{}
+  const section=validWorldSection(parts[1])?parts[1]:'inicio';let detail='',abilityId='';try{detail=decodeURIComponent(parts[2]||'');if(section==='bestiario')abilityId=decodeURIComponent(parts[3]||'')}catch{}
   closeSkillForRoute();mutationView?.dispose();mutationView=null;common(false,true,false);$('#personal-home').hidden=true;
   state.section='world';state.id='';current=null;document.documentElement.dataset.route='world';document.documentElement.style.setProperty('--class','#B27EEA');
   updateClassTrigger(null);classTrigger.querySelector('.trigger-name').textContent='Jogo';classTrigger.setAttribute('aria-label','Escolher classe ou voltar ao conteúdo do jogo');
   destinations(section==='inicio'?'world':null);worldTabs(section);
   document.title=worldTitle(section)+' | Bio Rising Tactics';lastHash=hash;
   personal?.recordRoute(hash);
-  mountWorld($('#section'),section,detail,{esc,route,textMarkup,decorate:(root,selector)=>statusUI.decorate(root,selector),getLevel:()=>state.level,setLevel:v=>{state.level=Math.max(1,Math.min(100,Math.round(Number(v)||100)));localSet('brt-level',state.level)}}).then(()=>{if(location.hash===hash){restoreScroll(hash);pageMotion()}});
+  mountWorld($('#section'),section,detail,{esc,route,textMarkup,abilityId,decorate:(root,selector)=>statusUI.decorate(root,selector),getLevel:()=>state.level,setLevel:v=>{state.level=Math.max(1,Math.min(100,Math.round(Number(v)||100)));localSet('brt-level',state.level)}}).then(()=>{if(location.hash===hash){const target=abilityId?[...$('#section').querySelectorAll('.bc-ability')].find(e=>e.dataset.ability===abilityId):null;if(target){target.open=true;requestAnimationFrame(()=>{if(location.hash===hash&&target.isConnected){target.scrollIntoView({block:'start',behavior:'instant'});target.querySelector('summary')?.focus({preventScroll:true})}})}else restoreScroll(hash);pageMotion()}});
   return
  }
  if(priorSection==='world')worldLeave();
@@ -460,7 +460,7 @@ wide.addEventListener('change',()=>{if(dlg.open)openSkill()})
 document.addEventListener('mutation-node-open',e=>{if(!e.detail?.restored&&e.detail?.nodeId)personal?.recordRoute(route(e.detail.classId,'mutacao',e.detail.nodeId))});window.addEventListener('hashchange',update);window.addEventListener('pagehide',()=>{rememberScroll();savePref()});
 async function boot(){
  const searchTrigger=$('#state-nav');searchTrigger.setAttribute('aria-disabled','true');
- const extraIndex=fetch('world-index.json?v=1',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('world-index');return r.json()}).catch(()=>[]);
+ const extraIndex=fetch('world-index.json?v=2',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('world-index');return r.json()}).catch(()=>[]);
  const data=await Promise.all(['kit.json','guias.json','mapas.json','estados-detalhes.json'].map(async p=>{const r=await fetch(p+new URL(import.meta.url).search,{cache:'no-cache'});if(!r.ok)throw Error(p);return r.json()}));
  [classes,guides,maps,states]=data;worldEntries=await extraIndex;statusUI=createStatePopovers(data[3],{esc,textMarkup});classes.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
  personal=initPersonalTools({classes,guides,route,esc,worldEntries,snapshot,getContext:()=>({classId:state.id,section:state.section,skillId:state.skill,level:state.level}),decorateStates:container=>statusUI.decorate(container,'.personal-effect-text'),renderArea:areaGrid,textMarkup});

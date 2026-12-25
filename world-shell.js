@@ -13,7 +13,7 @@ const title=s=>modules[s]?.title||'Conteúdo do jogo';
 const selected=s=>modules[s]?.nav||'inicio';
 const fetchJSON=name=>fetch(name+'?v=1',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(name);return r.json()});
 let bestiaryPromise=null,progressPromise=null,revision=0,teardown=null;
-const loadBestiary=()=>bestiaryPromise??=(Promise.all([import('./bestiary-content.js?v=1'),fetchJSON('bestiary-data.json')]).catch(e=>{bestiaryPromise=null;throw e}));
+const loadBestiary=()=>bestiaryPromise??=(Promise.all([import('./bestiary-content.js?v=2'),fetchJSON('bestiary-data.json')]).catch(e=>{bestiaryPromise=null;throw e}));
 const loadProgress=()=>progressPromise??=(Promise.all([import('./progression-content.js?v=1'),fetchJSON('progressao-genomas.json')]).catch(e=>{progressPromise=null;throw e}));
 function home(esc){
  return '<div class="world-home"><header class="world-heading"><p class="eyebrow">Bio Rising Tactics</p><h1>Conteúdo do jogo</h1><p class="lede">Explore o que já está disponível no Bio Rising. Fichas de classe continuam na seção Classes.</p></header><div class="world-grid">'+Object.entries(modules).map(([key,m])=>'<a class="world-card" data-world-kind="'+key+'" href="'+worldRoute(key)+'"><span class="world-card-art"><img src="'+esc(m.art)+'" alt="" width="92" height="92" decoding="async"></span><span><strong>'+esc(m.name)+'</strong><small>'+esc(m.desc)+'</small></span><span class="world-arrow" aria-hidden="true">›</span></a>').join('')+'</div><p class="world-source-note">Conteúdo verificado nos dados e sistemas atuais do jogo. Mecânicas em desenvolvimento são identificadas separadamente.</p></div>';
