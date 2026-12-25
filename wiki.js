@@ -193,8 +193,22 @@ function worldTabs(section){
  $('#tabs').setAttribute('aria-label','Conteúdo do jogo');
  renderTabs([['world-inicio','Conteúdo','Conteúdo','worldhome',worldRoute()],['world-bestiario','Bestiário','Monstros','worldbeast',worldRoute('bestiario')],['world-modos','Modos de jogo','Modos','worldmode',worldRoute('modos')],['world-genomas','Genomas','Genomas','worldgenome',worldRoute('genomas')]],'world-'+worldSelected(section));
 }
+// A barra inferior volta à última tela vista em cada área; tocar na área atual vai ao início dela.
+const dockLinks=[...document.querySelectorAll('#wiki-destinations a[data-destination]')];
+const dockRoot=Object.fromEntries(dockLinks.map(a=>[a.dataset.destination,a.getAttribute('href')])),dockLast={};
+function dockRoute(where){
+ const hash=location.hash||dockRoot[where];
+ if(where!=='classes')return hash;
+ const [cid,area]=hash.replace(/^#\/?/,'').split('/');
+ return !cid||cid==='classes'?dockRoot.classes:'#/'+cid+'/'+(area||'kit');
+}
+$('#wiki-destinations').addEventListener('click',e=>{
+ const a=e.target.closest('a[data-destination][aria-current]');if(!a)return;
+ positions.delete(a.getAttribute('href'));if(a.hash===location.hash){e.preventDefault();goTop()}
+});
 function destinations(where){
  const nav=$('#wiki-destinations');nav.hidden=false;
+ if(where in dockRoot){dockLast[where]=dockRoute(where);for(const a of dockLinks){const d=a.dataset.destination;a.setAttribute('href',d===where?dockRoot[d]:dockLast[d]||dockRoot[d])}}
  for(const a of nav.querySelectorAll('a')){if(a.dataset.destination===where)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
 }
 // Directional light spot: one tiny radial paint per frame, no dynamic blur,
