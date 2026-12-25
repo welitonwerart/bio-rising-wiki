@@ -1,5 +1,6 @@
+import {bindSheetGesture,sheetHandle} from './sheet-gesture.js?v=1'
 import {createStatePopovers} from './state-popovers.js?v=8'
-import {mountMutation} from './mutation-map.js?v=8'
+import {mountMutation} from './mutation-map.js?v=9'
 import {buildStateIndex,mountStateSearch} from './states-search.js?v=6'
 const $=s=>document.querySelector(s)
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
@@ -62,6 +63,7 @@ const forms={hematurgo:[['','Estável'],['hematurgo_fluxo_crescente','Crescente'
 const routes={vigia:{i:'Mira Paciente',ii:'Patrulha Móvel'},corruptor:{i:'Epidemia',ii:'Campo Tóxico'}}
 const state={level:100,filter:'all',query:'',tab:'efeitos',form:'',id:'',section:'',skill:'',resTab:0}; try{const l=Number(localStorage.getItem('brt-level'));if(l>=1&&l<=100)state.level=Math.round(l)}catch{}
 const dlg=$('#skill-dialog')
+const skillGesture=bindSheetGesture(dlg,{dragSelector:'.dialog-title',close:()=>dlg.close()})
 let classes=[], guides={}, maps={}, states={}, current, mutationView=null, stateIndex=null, statusUI=null
 let blockClose=false
 const route=(c,s='visao',h='')=>'#/'+c+'/'+s+(h?'/'+h:'')
@@ -188,6 +190,7 @@ transparencyReduced.addEventListener('change',clearGlassLight);contrastIncreased
    at the same URL lets Android/browser Back dismiss the sheet without changing
    the class or search route. Selecting a different class replaces that entry. */
 const picker=$('#class-picker'),classTrigger=$('#class-trigger'),pickerGrid=$('#class-picker-grid');
+const pickerGesture=bindSheetGesture(picker,{dragSelector:'.class-picker-head',close:()=>dismissPicker()});
 const chooserMarker='brtClassPicker';
 const gridGlyph='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>';
 const checkGlyph='<svg class="class-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12 4 4 8-8"/></svg>';
@@ -206,7 +209,7 @@ function fillPicker(){
 }
 function showPicker(pushEntry=true){
  if(picker.open||!classes.length)return;
- fillPicker();
+ pickerGesture.reset();fillPicker();
  if(pushEntry&&!history.state?.[chooserMarker])history.pushState({...history.state,[chooserMarker]:true},'',location.href);
  picker.showModal();
  document.documentElement.classList.add('class-picker-open');
@@ -214,7 +217,7 @@ function showPicker(pushEntry=true){
  pickerGrid.scrollTop=0;
  const first=pickerGrid.querySelector('[aria-current=true]')||pickerGrid.querySelector('button');
  // The visible close target is the initial focus; selected art remains visible.
- picker.querySelector('.class-picker-close').focus({preventScroll:true});
+ picker.querySelector(wide.matches?'.class-picker-close':'.sheet-gesture-handle').focus({preventScroll:true});
  first?.scrollIntoView({block:'nearest'});
 }
 let pickerClosing=false;
@@ -262,7 +265,7 @@ function markOpenSkill(){for(const a of document.querySelectorAll('#spell-grid .
 function openSkill(){
  const modal=!wide.matches
  if(dlg.open&&dlg.matches(':modal')!==modal){blockClose=true;dlg.close();blockClose=false}
- if(!dlg.open){modal?dlg.showModal():dlg.show();if(!modal)dlg.querySelector('.close')?.focus({preventScroll:true,focusVisible:false})}
+ if(!dlg.open){skillGesture.reset();modal?dlg.showModal():dlg.show();dlg.querySelector(modal?'.sheet-gesture-handle':'.close')?.focus({preventScroll:true,focusVisible:false})}
  document.body.classList.toggle('panel-open',!modal)
  markOpenSkill()
 }
@@ -328,7 +331,7 @@ function classMutations(h){
 }
 function dialogContent(h){const v=snapshot(h);const hasCrit=JSON.stringify(v[2])!==JSON.stringify(v[3]);const panes=[['efeitos','Efeitos'],...(hasCrit?[['critico','Crítico']]:[]),['condicoes','Condições']];if(!panes.some(x=>x[0]===state.tab))state.tab='efeitos'
  if(!dlg.querySelector('.dialog-top')||dlg.dataset.skill!==h.id){
-  dlg.dataset.skill=h.id;dlg.innerHTML='<div class="dialog-top"><div class="dialog-title">'+icon(h)+'<h2>'+esc(h.name)+'</h2><button class="close" type="button" aria-label="Fechar ficha">×</button></div><div class="dialog-meta"></div><div class="pillset dialog-tabs" aria-label="Dados da ficha"></div></div><div class="dialog-body"></div>'
+  dlg.dataset.skill=h.id;dlg.innerHTML='<div class="dialog-top">'+sheetHandle('Fechar ficha')+'<div class="dialog-title">'+icon(h)+'<h2>'+esc(h.name)+'</h2><button class="close" type="button" aria-label="Fechar ficha">×</button></div><div class="dialog-meta"></div><div class="pillset dialog-tabs" aria-label="Dados da ficha"></div></div><div class="dialog-body"></div>'
  }
  const idx=current.skills.indexOf(h);dlg.querySelector('.dialog-meta').innerHTML='<div class="skill-pager"><button type="button" class="btn" data-skill-step="-1" aria-label="Habilidade anterior" '+(idx===0?'disabled':'')+'>‹ Anterior</button><small>'+(idx+1)+' / '+current.skills.length+'</small><button type="button" class="btn" data-skill-step="1" aria-label="Próxima habilidade" '+(idx===current.skills.length-1?'disabled':'')+'>Próxima ›</button></div>'+fichaHead(h,v)+'<label class="dialog-level">Nível <input class="btn dialog-level-input" type="number" min="1" max="100" value="'+state.level+'" style="width:4.55rem"></label>'
  dlg.querySelector('.dialog-tabs').innerHTML=panes.map(([id,n])=>'<button data-pane="'+id+'" type="button" aria-pressed="'+(id===state.tab)+'">'+n+'</button>').join('')
@@ -399,3 +402,17 @@ async function boot(){
 }
 boot().catch(e=>{$('#section').textContent='Não deu para abrir as fichas. Atualize esta página para tentar de novo.';console.error(e)})
 
+
+// Only suggest the official APK on mobile Android browsers, never inside its own WebView.
+function initAndroidAppSuggestion(){
+ const suggestion=document.querySelector('#android-app-suggestion'),footer=document.querySelector('#android-app-footer'),dismiss=document.querySelector('#android-app-dismiss');
+ if(!suggestion||!footer||!dismiss)return;
+ const android=/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android';
+ if(!android||location.hostname==='appassets.androidplatform.net')return;
+ const mobile=matchMedia('(max-width:840px)'),key='brt.android-app-suggestion.dismissed.1';let dismissed=false;
+ try{dismissed=localStorage.getItem(key)==='1'}catch{}
+ const paint=()=>{footer.hidden=!mobile.matches;suggestion.hidden=!mobile.matches||dismissed};
+ dismiss.addEventListener('click',e=>{dismissed=true;try{localStorage.setItem(key,'1')}catch{}paint();if(e.detail===0)document.querySelector('#class-trigger')?.focus({preventScroll:true})});
+ mobile.addEventListener('change',paint);paint();
+}
+initAndroidAppSuggestion();

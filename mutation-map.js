@@ -1,3 +1,4 @@
+import {bindSheetGesture,sheetHandle} from './sheet-gesture.js?v=1'
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
 export function mountMutation(root, meta, klass, deps){
  const {esc,textMarkup,initial,decorate,areaOf}=deps
@@ -6,6 +7,8 @@ export function mountMutation(root, meta, klass, deps){
  if(!position.length)return
  let zoom=1, dx=0, dy=0, selected=null, fit=1, pointers=new Map(), moved=false, denyClicksUntil=0, glide=0
  const calm=matchMedia('(prefers-reduced-motion: reduce)')
+ const narrow=matchMedia('(max-width:840px)')
+ const panelGesture=bindSheetGesture(panel,{dragSelector:'.map-passive header',isOpen:()=>!panel.hidden,close:()=>close(true)})
  const fullBtn=root.querySelector('[data-zoom=full]')
  const notice=root.querySelector('.zoom-scale')
  plane.innerHTML='<img draggable="false" alt="" src="'+esc(meta.image)+'">'+position.map(p=>'<button type="button" class="map-node" data-node="'+esc(p.id)+'" aria-label="'+esc(p.node.name)+'" title="'+esc(p.node.name)+'" aria-expanded="false" aria-controls="map-passive"></button>').join('')
@@ -57,21 +60,21 @@ export function mountMutation(root, meta, klass, deps){
   glide=requestAnimationFrame(step)
  }
  function open(p,focus=false){
-  selected=p;const n=p.node
+  panelGesture.reset();selected=p;const n=p.node
   for(const [id,b] of byId)b.setAttribute('aria-expanded',String(id===p.id))
   const deps=(n.requires??[]).map(id=>klass.tree.find(x=>x.id===id)?.name).filter(Boolean)
   const rank=n.path==='inata'?'Inata · sem custo':'Nível '+n.level+' · '+(n.cost||1)+' ponto'+(n.cost>1?'s':'')
   const alt=(n.replaces??[]).map(id=>klass.tree.find(x=>x.id===id)?.name).filter(Boolean)
   const bonuses=[n.bonusPA?'+'+n.bonusPA+' PA':'',n.bonusPM?'+'+n.bonusPM+' PM':''].filter(Boolean)
-  panel.innerHTML='<header><div><p>'+esc(rank)+'</p><h3 id="map-passive-title">'+esc(n.name)+'</h3></div><button type="button" class="map-close" aria-label="Fechar descrição">×</button></header><div class="map-passive-text"><p>'+textMarkup(n.effect)+'</p>'+(areaOf?.(n)??'')+(deps.length?'<p class="map-note"><strong>'+ (n.any?'Requer um destes:':'Requer:')+'</strong> '+esc(deps.join(n.any?' ou ':', '))+'</p>':'')+(alt.length?'<p class="map-note"><strong>Alternativa a:</strong> '+esc(alt.join(' ou '))+'</p>':'')+(bonuses.length?'<p class="map-note"><strong>Bônus da rota:</strong> '+esc(bonuses.join(' · '))+'</p>':'')+'</div>'
+  panel.innerHTML='<header>'+sheetHandle('Fechar descrição')+'<div><p>'+esc(rank)+'</p><h3 id="map-passive-title">'+esc(n.name)+'</h3></div><button type="button" class="map-close" aria-label="Fechar descrição">×</button></header><div class="map-passive-text"><p>'+textMarkup(n.effect)+'</p>'+(areaOf?.(n)??'')+(deps.length?'<p class="map-note"><strong>'+ (n.any?'Requer um destes:':'Requer:')+'</strong> '+esc(deps.join(n.any?' ou ':', '))+'</p>':'')+(alt.length?'<p class="map-note"><strong>Alternativa a:</strong> '+esc(alt.join(' ou '))+'</p>':'')+(bonuses.length?'<p class="map-note"><strong>Bônus da rota:</strong> '+esc(bonuses.join(' · '))+'</p>':'')+'</div>'
   decorate?.(panel,".map-passive-text p:first-child")
   panel.hidden=false
   panel.scrollTop=0
   focusOn(p)
-  if(focus)panel.querySelector('.map-close').focus({preventScroll:true})
+  if(focus)panel.querySelector(narrow.matches?'.sheet-gesture-handle':'.map-close').focus({preventScroll:true})
  }
  function close(restore=false){
-  const b=selected&&byId.get(selected.id);selected=null;panel.hidden=true
+  const b=selected&&byId.get(selected.id);selected=null;panel.hidden=true;panelGesture.reset()
   for(const b of byId.values())b.setAttribute('aria-expanded','false')
   if(restore)b?.focus({preventScroll:true})
  }
@@ -134,5 +137,5 @@ export function mountMutation(root, meta, klass, deps){
  stage.addEventListener('pointerleave',e=>{if(!stage.hasPointerCapture(e.pointerId))pointers.delete(e.pointerId)})
  const ro=new ResizeObserver(draw);ro.observe(stage);draw()
  if(initial){const picked=position.find(x=>x.id===initial);if(picked)open(picked)}
- return {dispose(){ro.disconnect();cancelAnimationFrame(glide);document.removeEventListener('keydown',onKey);document.body.classList.remove('map-full')},open(id){const p=position.find(x=>x.id===id);if(p)open(p)},close}
+ return {dispose(){panelGesture.dispose();ro.disconnect();cancelAnimationFrame(glide);document.removeEventListener('keydown',onKey);document.body.classList.remove('map-full')},open(id){const p=position.find(x=>x.id===id);if(p)open(p)},close}
 }
