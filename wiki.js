@@ -71,7 +71,7 @@ const spellById=id=>current.skills.find(x=>x.id===id)
 function grid(){
  const total=classes.reduce((n,c)=>n+c.skills.length,0);$('#roster-kpi').textContent=classes.length+' classes · '+total+' habilidades';
  $('#classes').innerHTML=classes.map(c=>'<a href="'+route(c.id,'kit')+'" style="--tile:'+guides[c.id].accent+'"><img src="'+esc(c.art)+'" alt=""><span>'+esc(c.name)+'</span><small>'+esc(c.role||guides[c.id].tags[0])+'</small><span class="roster-action">Ver habilidades <span aria-hidden="true">›</span></span></a>').join('');
- $('#class-select').innerHTML='<option value="">Todas as classes</option>'+classes.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('');
+ updateClassTrigger(current);
 }
 function goTop(){window.scrollTo({top:0,behavior:'instant'})}
 const positions=new Map();let lastHash='',skillOrigin='',closingSkill=false;
@@ -113,7 +113,151 @@ const navIcons={
  combos:'<path d="M5 4v16M5 5h9l4 4-4 4H5M5 17h13m-3-3 3 3-3 3"/>'
 }
 const navIcon=k=>'<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">'+navIcons[k]+'</svg>'
-function tabbar(){ $('#tabs').innerHTML=Object.entries(tiers).filter(([k])=>k!=='mutacao'||current.tree.length).map(([k,v])=>'<a href="'+route(current.id,k)+'"'+(state.section===k?' aria-current="page"':'')+'>'+navIcon(k)+'<span class="tab-long">'+v+'</span><span class="tab-short" aria-hidden="true">'+tierShort[k]+'</span></a>').join('') }
+
+/* Motion in the functional glass layer only. Never animate blur or paint the
+   underlying data pages; the indicator uses FLIP and the light follows a single
+   touched/hovered control at most once per animation frame. */
+const motionReduced=matchMedia('(prefers-reduced-motion: reduce)');
+const transparencyReduced=matchMedia('(prefers-reduced-transparency: reduce)');
+const contrastIncreased=matchMedia('(prefers-contrast: more)');
+const motionAllowed=()=>!motionReduced.matches;
+const lightAllowed=()=>!transparencyReduced.matches&&!contrastIncreased.matches;
+let indicatorAnimation=null,indicatorTarget='';
+function positionTabIndicator(animate=false){
+ const bar=$('#tabs'),indicator=bar.querySelector('.tab-indicator'),active=bar.querySelector('a[aria-current]');
+ if(!indicator||!active||bar.hidden)return;
+ const b=bar.getBoundingClientRect(),a=active.getBoundingClientRect();
+ if(!b.width||!a.width)return;
+ const x=a.left-b.left-bar.clientLeft,y=a.top-b.top-bar.clientTop,w=a.width,h=a.height;
+ const target=[x,y,w,h].map(v=>Math.round(v*10)/10).join('/');
+ if(target===indicatorTarget&&!indicator.hidden)return;
+ const prev=indicator.hidden?null:indicator.getBoundingClientRect();
+ indicatorAnimation?.cancel();indicatorAnimation=null;
+ indicator.style.width=w+'px';indicator.style.height=h+'px';
+ const end='translate3d('+x+'px,'+y+'px,0)';
+ indicator.style.transform=end;indicator.hidden=false;indicatorTarget=target;
+ if(animate&&prev?.width&&motionAllowed()&&lightAllowed()&&typeof indicator.animate==='function'){
+  const oldX=prev.left-b.left-bar.clientLeft,oldY=prev.top-b.top-bar.clientTop;
+  indicatorAnimation=indicator.animate([{transform:'translate3d('+oldX+'px,'+oldY+'px,0) scale('+prev.width/w+','+prev.height/h+')'}, {transform:end}],{duration:360,easing:'cubic-bezier(.19,.8,.22,1)'});
+ }
+}
+const tabSizeObserver=new ResizeObserver(()=>positionTabIndicator());
+tabSizeObserver.observe($('#tabs'));
+function tabbar(){
+ const bar=$('#tabs'),entries=Object.entries(tiers).filter(([k])=>k!=='mutacao'||current.tree.length);
+ let indicator=bar.querySelector('.tab-indicator');
+ if(!indicator){indicator=document.createElement('span');indicator.className='tab-indicator';indicator.hidden=true;indicator.setAttribute('aria-hidden','true');bar.prepend(indicator);indicatorTarget='';}
+ const oldLinks=new Map([...bar.querySelectorAll('a')].map(a=>[a.dataset.tab,a]));
+ for(const [k,v] of entries){
+  let a=oldLinks.get(k);
+  if(!a){a=document.createElement('a');a.dataset.tab=k;a.innerHTML=navIcon(k)+'<span class="tab-long">'+v+'</span><span class="tab-short" aria-hidden="true">'+tierShort[k]+'</span>';}
+  oldLinks.delete(k); a.href=route(current.id,k);
+  if(state.section===k)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  // Append existing anchors, preserving identity/focus when the available tabs change.
+  if(a.parentNode!==bar)bar.append(a);
+  else if(a!==bar.children[entries.findIndex(e=>e[0]===k)+1])bar.insertBefore(a,bar.children[entries.findIndex(e=>e[0]===k)+1]||null);
+ }
+ for(const a of oldLinks.values())a.remove();
+ requestAnimationFrame(()=>positionTabIndicator(true));
+}
+// Directional light spot: one tiny radial paint per frame, no dynamic blur,
+// no animation loop while idle and no dependence on a GPU shader.
+const glassControls='.header-row,.class-trigger,.draft-link,.tabbar a,.map-buttons .btn,.mutation-modes button,.dialog-tabs button,.dialog-title .close,.state-popup-close,.map-close,.class-picker-close,.class-picker-all,.class-option';
+let lit=null,lightFrame=0,lightPoint=null,lightRelease=0;
+function clearGlassLight(){if(lit)lit.classList.remove('glass-lit');lit=null;lightPoint=null;cancelAnimationFrame(lightFrame);lightFrame=0;clearTimeout(lightRelease);}
+function updateGlassLight(e){
+ if(!lightAllowed())return;
+ const target=e.target.closest?.(glassControls);if(!target){clearGlassLight();return;}
+ if(target!==lit){clearGlassLight();lit=target;lit.classList.add('glass-lit')}
+ lightPoint={x:e.clientX,y:e.clientY};
+ if(lightFrame)return;
+ lightFrame=requestAnimationFrame(()=>{
+  lightFrame=0;if(!lit||!lightPoint)return;const r=lit.getBoundingClientRect();
+  lit.style.setProperty('--light-x',Math.max(0,Math.min(r.width,lightPoint.x-r.left))+'px');
+  lit.style.setProperty('--light-y',Math.max(0,Math.min(r.height,lightPoint.y-r.top))+'px');
+ });
+}
+document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)updateGlassLight(e)},{passive:true});
+document.addEventListener('pointerdown',updateGlassLight,{passive:true});
+document.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'){clearTimeout(lightRelease);lightRelease=setTimeout(clearGlassLight,180)}},{passive:true});
+document.addEventListener('pointercancel',clearGlassLight,{passive:true});
+document.addEventListener('pointerout',e=>{if(e.pointerType==='mouse'&&lit&&!lit.contains(e.relatedTarget)&&!e.relatedTarget?.closest?.(glassControls))clearGlassLight()},{passive:true});
+transparencyReduced.addEventListener('change',clearGlassLight);contrastIncreased.addEventListener('change',clearGlassLight);
+
+/* Custom class chooser. Native dialog provides a focus trap; a history entry
+   at the same URL lets Android/browser Back dismiss the sheet without changing
+   the class or search route. Selecting a different class replaces that entry. */
+const picker=$('#class-picker'),classTrigger=$('#class-trigger'),pickerGrid=$('#class-picker-grid');
+const chooserMarker='brtClassPicker';
+const gridGlyph='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>';
+const checkGlyph='<svg class="class-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12 4 4 8-8"/></svg>';
+function updateClassTrigger(c){
+ const portrait=classTrigger.querySelector('.trigger-visual');
+ portrait.innerHTML=c?'<img src="'+esc(c.art)+'" alt="">':gridGlyph;
+ classTrigger.querySelector('.trigger-name').textContent=c?.name||'Todas as classes';
+ classTrigger.setAttribute('aria-label',c?'Escolher classe: '+c.name:'Escolher classe');
+ classTrigger.style.setProperty('--tile',c?guides[c.id].accent:'var(--brand-hi)');
+}
+function fillPicker(){
+ pickerGrid.innerHTML=classes.map(c=>{
+  const active=c.id===state.id;
+  return '<button type="button" class="class-option" data-class-id="'+esc(c.id)+'" style="--tile:'+guides[c.id].accent+'"'+(active?' aria-current="true"':'')+'><span class="class-option-art"><img src="'+esc(c.art)+'" alt="" width="384" height="416"></span><span class="class-option-name">'+esc(c.name)+'</span>'+(active?checkGlyph:'')+'</button>';
+ }).join('');
+}
+function showPicker(pushEntry=true){
+ if(picker.open||!classes.length)return;
+ fillPicker();
+ if(pushEntry&&!history.state?.[chooserMarker])history.pushState({...history.state,[chooserMarker]:true},'',location.href);
+ picker.showModal();
+ document.documentElement.classList.add('class-picker-open');
+ classTrigger.setAttribute('aria-expanded','true');
+ pickerGrid.scrollTop=0;
+ const first=pickerGrid.querySelector('[aria-current=true]')||pickerGrid.querySelector('button');
+ // The visible close target is the initial focus; selected art remains visible.
+ picker.querySelector('.class-picker-close').focus({preventScroll:true});
+ first?.scrollIntoView({block:'nearest'});
+}
+let pickerClosing=false;
+function hidePicker(restore=true){
+ if(!picker.open)return;
+ picker.close();
+ document.documentElement.classList.remove('class-picker-open');
+ classTrigger.setAttribute('aria-expanded','false');
+ if(restore)classTrigger.focus({preventScroll:true});
+ clearGlassLight();
+}
+function dismissPicker(){
+ if(pickerClosing)return;
+ pickerClosing=true;hidePicker();
+ if(history.state?.[chooserMarker])history.back();else pickerClosing=false;
+}
+function choosePicker(id){
+ if(pickerClosing)return;
+ const c=classById(id);
+ const next=c&&Object.hasOwn(tiers,state.section)&&!(state.section==='mutacao'&&!c.tree.length)?state.section:'kit';
+ const dest=c?route(c.id,next):'#/classes';
+ // Clicking the already selected class is a dismissal, not a new navigation.
+ if(dest===location.hash||(c&&c.id===state.id)){dismissPicker();return}
+ const hadEntry=history.state?.[chooserMarker];
+ hidePicker(false);
+ if(hadEntry)history.replaceState(null,'',dest);else history.pushState(null,'',dest);
+ update();classTrigger.focus({preventScroll:true});
+}
+classTrigger.addEventListener('click',()=>showPicker());
+picker.addEventListener('cancel',e=>{e.preventDefault();dismissPicker()});
+picker.addEventListener('click',e=>{
+ const choice=e.target.closest('[data-class-id]');
+ if(choice){choosePicker(choice.dataset.classId);return}
+ if(e.target.closest('.class-picker-all')){choosePicker('');return}
+ if(e.target.closest('.class-picker-close')||e.target===picker)dismissPicker();
+});
+window.addEventListener('popstate',()=>{
+ pickerClosing=false;
+ if(history.state?.[chooserMarker])showPicker(false);else hidePicker();
+});
+window.addEventListener('hashchange',()=>{if(picker.open&&!history.state?.[chooserMarker])hidePicker(false)});
+
+
 function markOpenSkill(){for(const a of document.querySelectorAll('#spell-grid .spell')){if(a.dataset.skill===state.skill&&dlg.open)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')}}
 function openSkill(){
  const modal=!wide.matches
@@ -206,7 +350,7 @@ function update(){
  function closeSkillForRoute(){state.skill='';if(dlg.open){closingSkill=true;dlg.close()}}
  function common(showRoster,showTabs,showHero){$('.roster').hidden=!showRoster;$('#tabs').hidden=!showTabs;$('#class-hero').hidden=!showHero;$('#state-nav').toggleAttribute('aria-current',isSearch);}
  if(isSearch||isHome){
-  closeSkillForRoute();mutationView?.dispose();mutationView=null;common(isHome,false,false);$('#class-select').value='';
+  closeSkillForRoute();mutationView?.dispose();mutationView=null;common(isHome,false,false);updateClassTrigger(null);
   state.section=isSearch?'buscar':'classes';state.id='';current=null;
   $('#section').innerHTML=isSearch?'<div id="global-state-content"></div>':'';
   if(isSearch){mountStateSearch($('#global-state-content'),stateIndex,{esc,route,classes,catalog:states,onQuery:hash=>{lastHash=hash}});document.title='Buscar | Dossiê de Classes';if(before!==hash)restoreScroll(hash)}
@@ -218,7 +362,7 @@ function update(){
  const h=c.skills.find(h=>h.id===parts[2]);
  const classChange=c.id!==priorId,nextSection=next!==priorSection;
  if(classChange){state.form='';state.filter='all';state.query='';state.resTab=0;document.documentElement.style.setProperty('--class',guides[c.id].accent)}
- current=c;state.id=c.id;state.section=next;common(false,true,next==='visao');$('#class-select').value=c.id;
+ current=c;state.id=c.id;state.section=next;common(false,true,next==='visao');updateClassTrigger(c);
  if(classChange||nextSection){
   if(next==='visao')hero();tabbar();mutationView?.dispose();mutationView=null;
   $('#section').innerHTML=({visao:overview,kit,mutacao:tree,combos})[next]();
@@ -240,7 +384,6 @@ function setLevel(input){
  layoutKit()
  if(state.skill){dialogContent(spellById(state.skill));dlg.querySelector('.dialog-level-input')?.focus()}
 }
-$('#class-select').addEventListener('change',e=>{const id=e.target.value;if(!id){location.hash='#/classes';return}const c=classById(id),next=Object.hasOwn(tiers,state.section)&&!(state.section==='mutacao'&&!c.tree.length)?state.section:'kit';location.hash=route(id,next)})
 $('#section').addEventListener('input',e=>{if(e.target.id==='search'){state.query=e.target.value;layoutKit()}})
 $('#section').addEventListener('change',e=>{if(e.target.id==='level')setLevel(e.target)})
 $('#section').addEventListener('click',e=>{if(e.target.closest('[data-clear-kit]')){state.query='';state.filter='all';$('#search').value='';layoutKit();$('#search').focus();return}const m=e.target.closest('[data-tree-mode]');if(m){setTreeMode(m.dataset.treeMode);return}const n=e.target.closest('[data-show-node]');if(n){setTreeMode('map');requestAnimationFrame(()=>mutationView?.open(n.dataset.showNode));$('.native-map').scrollIntoView({block:'nearest'});return}const t=e.target.closest('[data-res]');if(t){state.resTab=+t.dataset.res;paintResource();$('#res-tab-'+state.resTab)?.focus();return}const b=e.target.closest('[data-filter]');if(b){state.filter=b.dataset.filter;layoutKit();Array.from($('#filters').children).find(x=>x.dataset.filter===state.filter)?.focus()}})
@@ -248,7 +391,7 @@ $('#section').addEventListener('keydown',e=>{const t=e.target.closest('[data-res
 dlg.addEventListener('click',e=>{const step=e.target.closest('[data-skill-step]');if(step){const h=current.skills[current.skills.findIndex(x=>x.id===state.skill)+Number(step.dataset.skillStep)];if(h){history.replaceState(null,'',route(current.id,state.section,h.id));state.tab='efeitos';update();dlg.querySelector('.dialog-body').scrollTop=0;}return}const b=e.target.closest('[data-pane]');if(b)patchDialogTab(spellById(state.skill),b.dataset.pane);if(e.target.closest('.close')||(e.target===dlg&&dlg.matches(':modal')))dlg.close()})
 dlg.addEventListener('change',e=>{if(e.target.classList.contains('dialog-level-input'))setLevel(e.target)})
 dlg.addEventListener('close',()=>{document.body.classList.remove('panel-open');markOpenSkill();if(closingSkill){closingSkill=false;return}if(blockClose||!state.skill)return;const origin=skillOrigin;const back=document.querySelector('#spell-grid .spell[data-skill="'+CSS.escape(state.skill)+'"]');state.skill='';if(origin&&origin!==lastHash){history.back()}else{location.replace(route(current.id,state.section));back?.focus({preventScroll:true})}})
-document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;const sd=$('#state-dialog');if(sd.open&&!sd.matches(':modal')){sd.close();e.preventDefault()}else if(dlg.open&&!dlg.matches(':modal')){dlg.close();e.preventDefault()}})
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||picker.open)return;const sd=$('#state-dialog');if(sd.open&&!sd.matches(':modal')){sd.close();e.preventDefault()}else if(dlg.open&&!dlg.matches(':modal')){dlg.close();e.preventDefault()}})
 wide.addEventListener('change',()=>{if(dlg.open)openSkill()})
 window.addEventListener('hashchange',update)
 async function boot(){

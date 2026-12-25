@@ -745,3 +745,199 @@ h1,h2,h3{letter-spacing:-.025em}
 .roster-grid{grid-template-columns:repeat(8,minmax(0,1fr))}.roster-grid>a{grid-column:span 2}.roster-grid>a:nth-child(9):nth-last-child(3){grid-column:2/span 2}
 @media(max-width:840px){.roster-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.roster-grid>a:nth-child(9):nth-last-child(3){grid-column:span 2}.roster-grid>a:nth-child(10):nth-last-child(2){grid-column:2/span 2}.toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(83px,100px);gap:10px}.toolbar label{min-width:0}.toolbar input{min-width:0;width:100%;max-width:100%}.toolbar input.level{width:100%;max-width:100%}}
 @media(max-width:370px){.roster-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.roster-grid>a:nth-child(10):nth-last-child(2){grid-column:span 2}.roster-grid>a:last-child:nth-child(odd){grid-column:2/span 2}.toolbar{grid-template-columns:minmax(0,1fr) minmax(83px,90px);gap:10px}}
+/* Visual class chooser and reactive Liquid Glass. The card art comes directly
+   from the class catalogue; the rest of the page retains its reading surfaces. */
+.class-trigger{
+ position:relative;display:flex;align-items:center;gap:.50rem;min-width:0;width:100%;
+ min-height:46px;height:46px;padding:3px .60rem 3px 5px;
+ color:var(--ink);font:inherit;font-size:.94rem;font-weight:650;text-align:left;
+ background:var(--glass-fallback);border:1px solid var(--glass-rim);
+ box-shadow:var(--glass-lens);border-radius:999px;
+}
+.trigger-visual{
+ width:39px;height:38px;display:grid;place-items:center;flex:none;overflow:hidden;
+ border-radius:999px;
+ background:radial-gradient(ellipse at center,color-mix(in srgb,var(--tile,var(--brand-hi)) 22%,var(--surface2)),var(--surface));
+ border:1px solid color-mix(in srgb,var(--tile,var(--brand-hi)) 60%,var(--line));
+}
+.trigger-visual img{width:100%;height:36px;display:block;object-fit:contain;image-rendering:auto;transform:scale(2.05);transform-origin:50% 25%}
+.trigger-visual svg{width:19px;height:19px;fill:none;stroke:var(--brand-hi);stroke-width:1.5}
+.trigger-name{min-width:0;flex:1;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.trigger-chevron{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.19,.8,.22,1)}
+.class-trigger[aria-expanded=true] .trigger-chevron{transform:rotate(180deg)}
+.class-trigger:hover,.class-trigger[aria-expanded=true]{border-color:var(--tile,var(--brand-hi))}
+.class-picker-open,.class-picker-open body{overflow:hidden;overscroll-behavior:none}
+.class-picker{
+ position:fixed;inset:max(78px,env(safe-area-inset-top,0px)) 12px auto;
+ width:min(610px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 94px);margin:0 auto;
+ padding:0;border:1px solid var(--glass-rim);border-radius:30px;
+ background:var(--glass-fallback);box-shadow:var(--glass-lens),0 20px 64px #0007;
+ overflow:hidden;color:var(--ink);
+}
+.class-picker::backdrop{background:rgba(7,9,16,.52)}
+.class-picker-sheet{display:flex;flex-direction:column;min-height:0;max-height:inherit}
+.class-picker-head{
+ display:flex;justify-content:space-between;align-items:center;gap:10px;
+ color:var(--ink);padding:1rem 1.2rem .75rem;flex:none;
+}
+.class-picker-head h2{font-size:clamp(1.4rem,3vw,1.6rem);font-weight:650;line-height:1.15;margin:.18rem 0}
+.class-picker-head .eyebrow{font-size:.7rem;color:var(--brand-hi);margin:0}
+.class-picker-hint{font-size:.8rem;color:var(--muted);margin:.2rem 0 0}
+.class-picker-close,.class-picker-all{
+ background:var(--glass-fallback);border:1px solid var(--glass-rim);box-shadow:var(--glass-lens);
+ border-radius:999px;color:var(--ink);font:inherit;min-height:44px;cursor:pointer;
+}
+.class-picker-close{height:44px;width:44px;flex:none;font-size:1.5rem;line-height:1;display:grid;place-items:center;position:relative}
+.class-picker-grid{
+ display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-flow:row;
+ gap:9px;padding:5px 14px 9px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;
+}
+.class-option{
+ grid-column:span 2;position:relative;min-width:0;min-height:118px;
+ display:grid;grid-template-rows:82px auto;place-items:center;align-content:center;gap:3px;
+ border:1px solid var(--line);border-radius:19px;
+ color:var(--ink);font:inherit;font-size:.88rem;line-height:1.18;font-weight:600;
+ background:var(--surface);padding:6px 4px 9px;cursor:pointer;
+ transition:transform .24s cubic-bezier(.19,.8,.22,1),border-color .2s,background-color .2s;
+}
+.class-option:nth-child(9):nth-last-child(3){grid-column:2/span 2}
+.class-option-art{
+ width:100%;height:82px;min-width:0;display:grid;place-items:center;
+ background:radial-gradient(ellipse at center,color-mix(in srgb,var(--tile) 12%,transparent),transparent 70%);
+}
+.class-option img{width:100%;height:82px;object-fit:contain;image-rendering:auto;display:block}
+.class-option-name{min-width:0;max-width:100%;text-align:center;overflow-wrap:anywhere}
+.class-option:hover{border-color:var(--tile)}
+.class-option[aria-current=true]{
+ border-color:var(--tile);
+ background:color-mix(in srgb,var(--tile) 14%,var(--surface));
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tile) 62%,transparent),0 4px 12px #0002;
+}
+.class-check{
+ position:absolute;right:7px;top:7px;width:20px;height:20px;padding:2px;
+ stroke:#131620;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;fill:none;
+ background:var(--tile);border-radius:50%;
+}
+.class-picker-footer{display:flex;justify-content:center;flex:none;padding:8px 14px 14px;min-width:0}
+.class-picker-all{
+ width:100%;min-width:0;display:flex;align-items:center;justify-content:center;gap:9px;padding:8px 14px;
+ font-size:.87rem;font-weight:650;position:relative;
+}
+.class-picker-all svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7}
+.class-picker-all span{font-size:1.3rem;line-height:1;color:var(--muted);margin-left:auto}
+.class-picker-all:hover,.class-picker-close:hover{background:var(--glass-selected)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .class-trigger,.class-picker,.class-picker-close,.class-picker-all{
+  background-image:linear-gradient(140deg,var(--glass-dim),transparent 48%,rgba(123,74,192,.06));
+  background-color:var(--glass-tint);
+  -webkit-backdrop-filter:blur(24px) saturate(160%);
+  backdrop-filter:blur(24px) saturate(160%);
+ }
+}
+/* A single physical selection capsule travels between tabs. It is absolutely
+   positioned (never affects layout) and its transform is animated by FLIP. */
+.tabbar{position:sticky;isolation:isolate}
+.tabbar .tab-indicator{
+ position:absolute;top:0;left:0;z-index:0;pointer-events:none;
+ border-radius:999px;background:var(--glass-selected);
+ box-shadow:inset 0 1px 1px var(--glass-bright),inset 0 -2px 0 var(--class-fill),0 2px 6px #0002;
+ transform-origin:0 0;
+}
+.tabbar a{position:relative;z-index:1;transition:color .2s,transform .24s cubic-bezier(.19,.8,.22,1)}
+.tabbar [aria-current]{background:none;box-shadow:none}
+.tabbar:has(.tab-indicator[hidden]) [aria-current]{background:var(--glass-selected);box-shadow:inset 0 -2px 0 var(--class-fill)}
+/* Local, directional highlights on the touched control. Dim specular spot,
+   not a color animation nor a continuously moving background. */
+:is(.header-row,.class-trigger,.draft-link,.tabbar a,.map-buttons .btn,.mutation-modes button,.dialog-tabs button,.dialog-title .close,.state-popup-close,.map-close,.class-picker-close,.class-picker-all,.class-option){position:relative}
+:is(.header-row,.class-trigger,.draft-link,.tabbar a,.map-buttons .btn,.mutation-modes button,.dialog-tabs button,.dialog-title .close,.state-popup-close,.map-close,.class-picker-close,.class-picker-all,.class-option)::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(ellipse 88px 58px at var(--light-x,50%) var(--light-y,50%),rgba(255,255,255,.18),rgba(180,201,255,.05) 47%,transparent 78%);
+ opacity:0;transition:opacity .22s ease-out;
+}
+:is(.header-row,.class-trigger,.draft-link,.tabbar a,.map-buttons .btn,.mutation-modes button,.dialog-tabs button,.dialog-title .close,.state-popup-close,.map-close,.class-picker-close,.class-picker-all,.class-option).glass-lit::after{opacity:1}
+:is(.class-trigger,.draft-link,.map-buttons .btn,.mutation-modes button,.dialog-tabs button,.dialog-title .close,.state-popup-close,.map-close,.class-picker-close,.class-picker-all,.class-option){transition:transform .24s cubic-bezier(.19,.8,.22,1),border-color .2s,background-color .2s}
+:is(.class-trigger,.draft-link,.tabbar a,.map-buttons .btn,.mutation-modes button,.dialog-tabs button,.dialog-title .close,.state-popup-close,.map-close,.class-picker-close,.class-picker-all,.class-option):active{transform:scale(.965)}
+@media(prefers-color-scheme:light){
+ .class-picker-head .eyebrow{color:#6840a4}
+ .trigger-visual svg{stroke:#6840a4}
+ .class-check{stroke:#192031}
+ :is(.header-row,.class-trigger,.draft-link,.tabbar a,.map-buttons .btn,.mutation-modes button,.dialog-tabs button,.dialog-title .close,.state-popup-close,.map-close,.class-picker-close,.class-picker-all,.class-option)::after{
+ background:radial-gradient(ellipse 88px 58px at var(--light-x,50%) var(--light-y,50%),rgba(255,255,255,.78),rgba(255,255,255,.15) 45%,transparent 78%)}
+}
+@keyframes chooser-enter{from{opacity:0;transform:translate3d(0,-9px,0) scale(.97)}to{opacity:1;transform:none}}
+@keyframes chooser-sheet-enter{from{opacity:0;transform:translate3d(0,45px,0) scale(.985)}to{opacity:1;transform:none}}
+.class-picker[open]{animation:chooser-enter .36s cubic-bezier(.19,.8,.22,1)}
+/* The browser handles the actual modal focus/close; modern engines support
+   the discrete top-layer transitions below, while older ones retain entry. */
+#skill-dialog[open],#state-dialog[open]{animation:chooser-enter .28s cubic-bezier(.19,.8,.22,1)}
+@supports (transition-behavior:allow-discrete){
+ :is(#class-picker,#skill-dialog,#state-dialog){
+   opacity:0;transform:translate3d(0,-9px,0) scale(.975);animation:none!important;
+   transition:opacity .2s ease-out,transform .32s cubic-bezier(.19,.8,.22,1),display .32s allow-discrete,overlay .32s allow-discrete;
+ }
+ :is(#class-picker,#skill-dialog,#state-dialog)[open]{opacity:1;transform:none}
+ @starting-style{
+  :is(#class-picker,#skill-dialog,#state-dialog)[open]{opacity:0;transform:translate3d(0,-9px,0) scale(.975)}
+ }
+}
+@media(max-width:840px){
+ .tabbar{position:fixed}
+ .class-trigger{height:46px;padding:3px 8px 3px 4px;font-size:.9rem;gap:7px}
+ .trigger-visual{width:37px;height:37px}
+ .trigger-visual img{height:35px}
+ .class-picker{
+  inset:auto max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));
+  margin:0;width:auto;max-height:calc(100dvh - 40px - env(safe-area-inset-bottom,0px));border-radius:29px;
+ }
+ .class-picker-head{padding:1.10rem 1rem .55rem}
+ .class-picker-head::before{content:"";height:4px;width:35px;position:absolute;top:7px;left:50%;translate:-50% 0;background:var(--faint);opacity:.65;border-radius:4px}
+ .class-picker-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;padding:5px 10px 8px}
+ .class-option{min-height:116px;grid-template-rows:82px auto;font-size:.80rem;padding:4px 3px 8px;border-radius:16px}
+ .class-option-art,.class-option img{height:82px}
+ .class-option:nth-child(9):nth-last-child(3){grid-column:span 2}
+ .class-option:nth-child(10):nth-last-child(2){grid-column:2/span 2}
+ .class-picker-footer{padding:5px 10px 12px}
+ .class-check{width:18px;height:18px;top:5px;right:5px}
+ .class-picker[open],#skill-dialog[open],#state-dialog[open]{animation:chooser-sheet-enter .34s cubic-bezier(.19,.8,.22,1)}
+ @supports (transition-behavior:allow-discrete){
+  :is(#class-picker,#skill-dialog,#state-dialog){transform:translate3d(0,45px,0) scale(.985)}
+  :is(#class-picker,#skill-dialog,#state-dialog)[open]{transform:none}
+  @starting-style{
+   :is(#class-picker,#skill-dialog,#state-dialog)[open]{opacity:0;transform:translate3d(0,45px,0) scale(.985)}
+  }
+ }
+}
+@media(max-width:350px){
+ .class-trigger{font-size:.8rem;gap:5px;padding-inline:3px 6px}
+ .trigger-visual{width:34px;height:34px}
+ .trigger-visual img{height:32px}
+ .trigger-chevron{width:15px;height:15px}
+ .class-picker-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding-inline:8px}
+ .class-option{min-height:98px;grid-template-rows:69px auto;font-size:.73rem;padding-inline:2px}
+ .class-option-art,.class-option img{height:69px}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ .class-trigger,.class-picker,.class-picker-close,.class-picker-all{
+  background:var(--glass-fallback)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border-color:var(--line-strong)!important
+ }
+ .tabbar .tab-indicator{display:none!important}
+ .tabbar [aria-current]{background:var(--surface2)!important;outline:2px solid var(--class-fill);outline-offset:-2px}
+ .glass-lit::after{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+ :is(#class-picker,#skill-dialog,#state-dialog),.class-trigger,.tabbar a,.tab-indicator,.trigger-chevron{
+  animation:none!important;transition:none!important
+ }
+}
+@media(forced-colors:active){
+ .class-option[aria-current=true],.class-trigger[aria-expanded=true]{outline:2px solid Highlight;outline-offset:-2px}
+ .class-check{background:Highlight;stroke:HighlightText}
+}
+
+@supports (transition-behavior:allow-discrete){
+ #class-picker::backdrop{background-color:transparent;transition:background-color .28s ease-out,display .28s allow-discrete,overlay .28s allow-discrete}
+ #class-picker[open]::backdrop{background-color:rgba(7,9,16,.52)}
+ @starting-style{#class-picker[open]::backdrop{background-color:transparent}}
+}
+@media(prefers-reduced-motion:reduce){#class-picker::backdrop{transition:none!important}}
