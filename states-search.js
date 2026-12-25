@@ -121,28 +121,36 @@ function rememberQuery(q){
 }
 function clearRecent(){try{localStorage.removeItem(recentKey)}catch{}}
 export function mountStateSearch(root,list,deps){
- const {esc,route,classes=[],catalog={},onQuery,inlineInput,onState}=deps
+ const {esc,route,classes=[],catalog={},onQuery,inlineInput,onState,worldEntries=[]}=deps
  const {index,nameList}=list
- const examples=['Exposição','Supressão','Inflamado','Biotoxina','Ressonância','Marca de Foco'];let filter=inlineInput?'all':history.state?.brtSearch?.filter||'all',relation=inlineInput?'all':history.state?.brtSearch?.relation||'all';let term;
+ // A world entry is a direct link; it never becomes a spell or a state.
+ // Allow a live array (or callback) so the encyclopedia may lazy-load.
+ const getWorld=()=>{const raw=typeof worldEntries==='function'?worldEntries():worldEntries;return (Array.isArray(raw)?raw:[]).filter(z=>z&&typeof z.name==='string'&&z.name.trim()&&typeof z.href==='string'&&(z.href==='#/jogo'||z.href.startsWith('#/jogo/'))).map(z=>({...z,aliases:Array.isArray(z.aliases)?z.aliases.filter(a=>typeof a==='string'):[]}))};
+ const worldHint=()=>getWorld().length?' e conteúdo do jogo':'';
+ function exampleNames(){const base=['Exposição','Supressão','Inflamado','Biotoxina','Ressonância','Marca de Foco'];const added=[],groups=new Set();for(const z of getWorld()){const g=z.group||'Jogo';if(groups.has(g))continue;groups.add(g);added.push(z.name);if(added.length===2)break}return [...base,...added]}
+ function worldRank(z,q){const title=Math.max(titleRank(z.name,q),...z.aliases.map(x=>titleRank(x,q)));if(title)return title;const n=norm(q);if(n.length<3)return 0;const desc=plain(String(z.description??''));if(findTerm(desc,n)>=0)return 42;const matched=coverage(important(n),words(desc));return matched?30+matched:0}
+ const examples=exampleNames();let filter=inlineInput?'all':history.state?.brtSearch?.filter||'all',relation=inlineInput?'all':history.state?.brtSearch?.relation||'all';let term;
  try{term=decodeURIComponent(location.hash.startsWith('#/buscar/')?location.hash.slice(9):'')}catch{term=''}
  const examplesMarkup='<div class="state-examples search-start" aria-label="Sugestões de busca"><div class="recent-queries"></div><h3>Experimente buscar</h3><div class="pillset search-suggestions">'+examples.map(x=>'<button type="button" data-example="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div></div>'
  const resultsMarkup='<p class="sr-only search-live" role="status" aria-live="polite"></p><div id="state-results" class="state-results"></div>'
- root.innerHTML=inlineInput?'<p class="eyebrow header-search-caption">Buscar em toda a wiki</p>'+examplesMarkup+resultsMarkup:'<div class="search-head"><p class="eyebrow">Consulta rápida</p><h2>Buscar na wiki</h2><p class="lede compact">Classes, habilidades, mutações e estados.</p><form id="global-search"><label for="state-query" class="sr-only">O que você procura?</label><div class="search-fields"><input id="state-query" type="search" autocomplete="off" maxlength="85" placeholder="Ex.: Especialista, Toque, Exposição" value="'+esc(term)+'"><button type="submit" class="btn">Buscar</button></div></form>'+examplesMarkup+'</div>'+resultsMarkup
+ root.innerHTML=inlineInput?'<p class="eyebrow header-search-caption">Buscar em toda a wiki</p>'+examplesMarkup+resultsMarkup:'<div class="search-head"><p class="eyebrow">Consulta rápida</p><h2>Buscar na wiki</h2><p class="lede compact">Classes, habilidades, mutações e estados'+worldHint()+'.</p><form id="global-search"><label for="state-query" class="sr-only">O que você procura?</label><div class="search-fields"><input id="state-query" type="search" autocomplete="off" maxlength="85" placeholder="Ex.: Especialista, Toque, Exposição" value="'+esc(term)+'"><button type="submit" class="btn">Buscar</button></div></form>'+examplesMarkup+'</div>'+resultsMarkup
  const input=inlineInput||root.querySelector('#state-query'),res=root.querySelector('#state-results'),live=root.querySelector('.search-live'),examplesEl=root.querySelector('.state-examples');
  const order=(a,b)=>b.rank-a.rank||a.name.localeCompare(b.name,'pt-BR')
- const candidateNames=unique([...classes.map(c=>c.name),...index.map(z=>z.name),...Object.values(catalog).flatMap(d=>[d.name,...(d.aliases??[])]),...nameList]).filter(Boolean)
+ const candidateNames=()=>unique([...classes.map(c=>c.name),...index.map(z=>z.name),...Object.values(catalog).flatMap(d=>[d.name,...(d.aliases??[])]),...nameList,...getWorld().flatMap(z=>[z.name,...z.aliases])]).filter(Boolean)
  function markupResult(z){const href=route(z.cid,z.area,z.id);return '<a class="search-result" href="'+href+'">'+(z.icon?'<img src="'+esc(z.icon)+'" width="48" height="48" alt="">':'<span class="search-icon" aria-hidden="true">'+esc(z.klass[0])+'</span>')+'<div><small>'+esc(z.klass)+' · '+esc(z.group==='Ativas'?'Habilidade':z.group)+'</small><strong>'+esc(z.name)+'</strong>'+(z.snippet?'<p>'+esc(z.snippet)+'</p>':'')+'</div>'+(z.kind?'<span class="result-kind '+z.kind+'">'+(z.kind==='apply'?'Aplica / concede':'Interage')+'</span>':'<span class="result-arrow" aria-hidden="true">›</span>')+'</a>'}
  function classResult(c){return '<a class="search-result" href="'+route(c.id,'kit')+'"><img src="'+esc(c.art)+'" alt="" width="48" height="48"><div><strong>'+esc(c.name)+'</strong><small>'+esc(c.role)+'</small></div><span class="result-arrow" aria-hidden="true">›</span></a>'}
  function stateResult(d){return '<button class="search-result state-ref state-definition" type="button" data-state="'+esc(d.id)+'" aria-haspopup="dialog" aria-controls="state-dialog" aria-expanded="false">'+(d.icon?'<img src="'+esc(d.icon)+'" width="48" height="48" alt="">':'<span class="search-icon" aria-hidden="true">◇</span>')+'<div><strong>'+esc(d.name)+'</strong><small>'+esc(d.stateType||'Estado')+'</small></div><span class="result-arrow" aria-hidden="true">›</span></button>'}
+ function worldResult(z){const desc=plain(String(z.description??'')),short=desc.length>190?desc.slice(0,185).replace(/ +[^ ]*$/,'')+'…':desc;return '<a class="search-result world-result" href="'+esc(z.href)+'">'+(z.icon?'<img src="'+esc(z.icon)+'" width="48" height="48" alt="">':'<span class="search-icon" aria-hidden="true">◇</span>')+'<div><small>'+esc(z.group||'Jogo')+'</small><strong>'+esc(z.name)+'</strong>'+(short?'<p>'+esc(short)+'</p>':'')+'</div><span class="result-arrow" aria-hidden="true">›</span></a>'}
  function group(title,rows,cls=''){return rows.length?'<section class="search-group '+cls+'"><h3>'+title+' <small>'+rows.length+'</small></h3><div class="result-list">'+rows.join('')+'</div></section>':''}
  function paintRecent(){
   const host=root.querySelector('.recent-queries'),recent=recentQueries();
   host.innerHTML=recent.length?'<div class="search-recent-head"><h3>Buscas recentes</h3><button type="button" data-clear-recent aria-label="Limpar buscas recentes">Limpar</button></div><div class="search-recent-list">'+recent.map(x=>'<button type="button" data-example="'+esc(x)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>'+esc(x)+'</span><span aria-hidden="true">›</span></button>').join('')+'</div>':'';
  }
- const filterKeys=['all','classes','skills','mutations','states'],relations=['all','apply','mentions'];
+ const filterKeys=['all','classes','skills','mutations','states','world'],relations=['all','apply','mentions'];
  function update(){
   const q=input.value.trim(),valid=norm(q).length>=2;examplesEl.hidden=valid;
-  if(!valid){paintRecent();res.innerHTML='<p class="soft state-empty">Digite o nome de uma classe, habilidade, mutação ou estado.</p>';live.textContent='';return}
+  if(!valid){root.querySelector('.search-start .search-suggestions').innerHTML=exampleNames().map(x=>'<button type="button" data-example="'+esc(x)+'">'+esc(x)+'</button>').join('');paintRecent();res.innerHTML='<p class="soft state-empty">'+(worldHint()?'Digite o nome de uma classe, habilidade, mutação, estado ou conteúdo do jogo.':'Digite o nome de uma classe, habilidade, mutação ou estado.')+'</p>';live.textContent='';return}
+  const worldHits=getWorld().map(z=>({...z,type:'world',rank:worldRank(z,q)})).filter(z=>z.rank).sort(order);
   const classHits=classes.map(c=>({...c,rank:titleRank(c.name,q),type:'classes'})).filter(c=>c.rank).sort(order);
   const named=index.map(z=>({...z,rank:titleRank(z.name,q),type:z.area==='mutacao'?'mutations':'skills'})).filter(z=>z.rank).sort(order);
   const skillHits=named.filter(z=>z.type==='skills'),mutHits=named.filter(z=>z.type==='mutations');
@@ -159,29 +167,30 @@ export function mountStateSearch(root,list,deps){
   const related=[...seenRelated.values()].sort((a,b)=>b.score-a.score||a.klass.localeCompare(b.klass,'pt-BR')||a.name.localeCompare(b.name,'pt-BR'));
   const namedKeys=new Set(named.map(z=>z.cid+'/'+z.id)),dedupRelated=related.filter(z=>!namedKeys.has(z.cid+'/'+z.id));
   const visibleRelated=filter==='states'?related:dedupRelated;
-  const options=[['all','Tudo',classHits.length+skillHits.length+mutHits.length+defs.length+dedupRelated.length],['classes','Classes',classHits.length],['skills','Habilidades',skillHits.length],['mutations','Mutações',mutHits.length],['states','Estados',defs.length+related.length]];
+  const options=[['all','Tudo',classHits.length+skillHits.length+mutHits.length+defs.length+dedupRelated.length+worldHits.length],['classes','Classes',classHits.length],['skills','Habilidades',skillHits.length],['mutations','Mutações',mutHits.length],['states','Estados',defs.length+related.length],['world','Conteúdo do jogo',worldHits.length]];
   const count=options.find(x=>x[0]===filter)?.[2]||0;
   live.textContent=count+' '+(count===1?'resultado':'resultados');
   let html='<div class="results-top"><div class="pillset search-type-filters" aria-label="Tipo de consulta">'+options.filter(([k,_,n])=>k==='all'||k===filter||n>0).map(([k,label,n])=>'<button type="button" data-result-type="'+k+'" aria-pressed="'+(filter===k)+'">'+label+' · '+n+'</button>').join('')+'</div></div>';
   const yes=k=>filter==='all'||filter===k;
-  const typePriority={states:0,classes:1,skills:2,mutations:3};
-  const ranked=[...classHits,...named,...defs].sort((a,b)=>b.rank-a.rank||typePriority[a.type]-typePriority[b.type]||a.name.localeCompare(b.name,'pt-BR'));
+  const typePriority={states:0,classes:1,skills:2,mutations:3,world:4};
+  const ranked=[...classHits,...named,...defs,...worldHits].sort((a,b)=>b.rank-a.rank||typePriority[a.type]-typePriority[b.type]||a.name.localeCompare(b.name,'pt-BR'));
   // Promote the strongest title hit across entity types, rather than letting an
   // exact definition be buried below categories and relation results.
   const best=filter==='all'?ranked[0]:null;
-  const render=z=>z.type==='classes'?classResult(z):z.type==='states'?stateResult(z):markupResult(z);
+  const render=z=>z.type==='classes'?classResult(z):z.type==='states'?stateResult(z):z.type==='world'?worldResult(z):markupResult(z);
   if(best)html+=group('Melhor resultado',[render(best)],'best-search-group');
   const withoutBest=arr=>arr.filter(z=>z!==best);
   if(yes('classes'))html+=group('Classes',withoutBest(classHits).map(classResult));
   if(yes('skills'))html+=group('Habilidades e reações',withoutBest(skillHits).map(markupResult));
   if(yes('mutations'))html+=group('Mutações',withoutBest(mutHits).map(markupResult));
+  if(yes('world'))html+=group('Conteúdo do jogo',withoutBest(worldHits).map(worldResult));
   if(yes('states')){
    html+=group('Definições de estados',withoutBest(defs).map(stateResult));
    if(visibleRelated.length){const applied=visibleRelated.filter(z=>z.kind==='apply').length;html+='<section class="search-group"><h3>Onde aparece <small>'+visibleRelated.length+'</small></h3><div class="pillset search-relation-filters" aria-label="Interações do estado">'+[['all','Todas',visibleRelated.length],['apply','Aplica / concede',applied],['mentions','Interage',visibleRelated.length-applied]].map(([k,label,n])=>'<button type="button" data-relation="'+k+'" aria-pressed="'+(relation===k)+'">'+label+' · '+n+'</button>').join('')+'</div><div class="result-list">'+visibleRelated.filter(z=>relation==='all'||z.kind===relation).map(markupResult).join('')+'</div>'+(!visibleRelated.some(z=>relation==='all'||z.kind===relation)?'<p class="state-empty soft">Nenhuma relação deste tipo.</p>':'')+'</section>'}
   }
   if(!count){
-   const qt=important(q),suggestions=candidateNames.map(name=>({name,rank:Math.max(titleRank(name,q),...qt.map(t=>titleRank(name,t)))})).filter(x=>x.rank&&norm(x.name)!==norm(q)).sort(order).slice(0,4);
-   html+='<div class="search-no-results"><p class="state-empty">Nenhum resultado '+(filter==='all'?'para “'+esc(q)+'”':'neste filtro')+'.</p><p class="soft">Tente outra palavra, o nome da classe ou volte para Tudo.</p>'+(suggestions.length?'<h3>Talvez você procure</h3><div class="pillset search-suggestions">'+suggestions.map(x=>'<button type="button" data-example="'+esc(x.name)+'">'+esc(x.name)+'</button>').join('')+'</div>':'')+'</div>';
+   const qt=important(q),suggestions=candidateNames().map(name=>({name,rank:Math.max(titleRank(name,q),...qt.map(t=>titleRank(name,t)))})).filter(x=>x.rank&&norm(x.name)!==norm(q)).sort(order).slice(0,4);
+   html+='<div class="search-no-results"><p class="state-empty">Nenhum resultado '+(filter==='all'?'para “'+esc(q)+'”':'neste filtro')+'.</p><p class="soft">Tente outra palavra, um nome conhecido ou volte para Tudo.</p>'+(suggestions.length?'<h3>Talvez você procure</h3><div class="pillset search-suggestions">'+suggestions.map(x=>'<button type="button" data-example="'+esc(x.name)+'">'+esc(x.name)+'</button>').join('')+'</div>':'')+'</div>';
   }
   res.innerHTML=html;
  }

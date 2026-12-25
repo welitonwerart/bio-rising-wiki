@@ -31,7 +31,7 @@ export function createStatePopovers(catalog,{esc,textMarkup}){
  let anchor=null, moveRequest=0
  const wide=matchMedia('(min-width: 841px)')
  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
- let drag=null,settleTimer=0,suppressClickUntil=0
+ let drag=null,settleTimer=0,suppressClickUntil=0,lastSwipe=0,reopenTap=null,reopenTimer=0
  function resetSwipe(){
   clearTimeout(settleTimer);settleTimer=0;drag=null;suppressClickUntil=0
   dialog.classList.remove('state-dragging','state-settling','state-swipe-closing')
@@ -48,6 +48,7 @@ export function createStatePopovers(catalog,{esc,textMarkup}){
   dialog.classList.remove('state-dragging')
   dialog.classList.add('state-settling')
   if(dismiss){
+   lastSwipe=performance.now();
    dragPosition(dialog.offsetHeight+Math.max(16,innerHeight-dialog.getBoundingClientRect().bottom+16))
    const close=()=>{dialog.classList.add('state-swipe-closing');if(dialog.open)dialog.close()}
    settleTimer=setTimeout(close,reduceMotion.matches?80:235)
@@ -139,13 +140,25 @@ export function createStatePopovers(catalog,{esc,textMarkup}){
   dialog.querySelector(wide.matches?'.state-popup-close':'.state-sheet-handle')?.focus({preventScroll:true})
   position()
  }
- document.addEventListener('click',e=>{const button=e.target.closest?.('.state-ref');if(button){open(button);return}if(dialog.open&&!dialog.matches(':modal')&&!dialog.contains(e.target))dialog.close()})
+ // On touch Chromium can suppress the first synthesized click immediately after a swipe.
+ // Recover only a verified stationary primary tap on a state reference, never a scroll.
+ document.addEventListener('pointerdown',e=>{
+  const btn=e.target.closest?.('.state-ref');
+  reopenTap=!dialog.open&&e.pointerType==='touch'&&e.isPrimary&&btn&&lastSwipe>0&&performance.now()-lastSwipe<600?{btn,id:e.pointerId,x:e.clientX,y:e.clientY,hash:location.hash}:null;
+ },{passive:true});
+ document.addEventListener('pointermove',e=>{if(reopenTap?.id===e.pointerId&&Math.hypot(e.clientX-reopenTap.x,e.clientY-reopenTap.y)>8)reopenTap=null},{passive:true});
+ document.addEventListener('pointercancel',()=>{reopenTap=null},{passive:true});
+ document.addEventListener('pointerup',e=>{
+  const tap=reopenTap;reopenTap=null;if(!tap||tap.id!==e.pointerId||e.target.closest?.('.state-ref')!==tap.btn)return;
+  clearTimeout(reopenTimer);reopenTimer=setTimeout(()=>{if(!dialog.open&&tap.btn.isConnected&&location.hash===tap.hash)open(tap.btn)},75);
+ },{passive:true});
+ document.addEventListener('click',e=>{const button=e.target.closest?.('.state-ref');if(button){clearTimeout(reopenTimer);open(button);return}if(dialog.open&&!dialog.matches(':modal')&&!dialog.contains(e.target))dialog.close()})
  dialog.addEventListener('click',e=>{
   if(e.target.closest('.state-popup-close,.state-sheet-handle'))dialog.close()
   else if(e.target===dialog){const p=dialog.getBoundingClientRect();if(e.clientX<p.left||e.clientX>p.right||e.clientY<p.top||e.clientY>p.bottom)dialog.close()}
  })
  dialog.addEventListener('close',()=>{
-  if(!dialog.classList.contains('state-swipe-closing'))resetSwipe();else{clearTimeout(settleTimer);drag=null}
+  if(dialog.open)return;resetSwipe();
   anchor?.setAttribute('aria-expanded','false')
   if(anchor?.isConnected)anchor.focus({preventScroll:true});anchor=null
  })

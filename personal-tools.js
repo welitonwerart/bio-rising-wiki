@@ -37,6 +37,7 @@ export function initPersonalTools(deps){
  }
  function routeInfo(hash){
   if(typeof hash!=='string')return null;
+  if(hash.startsWith('#/jogo/')){const info=deps.worldEntries?.find(x=>x.href===hash);return info?{name:info.name,sub:info.group||'Conteúdo do jogo',art:info.icon,href:info.href}:null;}
   const p=hash.replace(/^#\/?/,'').split('/');const c=classById(p[0]);const section=p[1];
   if(!c||!Object.hasOwn(sectionLabels,section))return null;
   if(section==='mutacao'&&!c.tree.length)return null;

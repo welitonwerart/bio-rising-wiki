@@ -1,10 +1,11 @@
 import {bindSheetGesture,sheetHandle} from './sheet-gesture.js?v=1'
-import {createStatePopovers} from './state-popovers.js?v=9'
+import {createStatePopovers} from './state-popovers.js?v=10'
 import {mountMutation} from './mutation-map.js?v=10'
-import {buildStateIndex} from './states-search.js?v=8'
-import {initHeaderSearch} from './header-search.js?v=2'
-import {initPersonalTools} from './personal-tools.js?v=1'
+import {buildStateIndex} from './states-search.js?v=9'
+import {initHeaderSearch} from './header-search.js?v=3'
+import {initPersonalTools} from './personal-tools.js?v=2'
 import {initGlossary,relatedMutations,relatedResourceMutations} from './glossary.js?v=1'
+import {mountWorld,worldLeave,worldRoute,validWorldSection,worldTitle,worldSelected} from './world-shell.js?v=1'
 const $=s=>document.querySelector(s)
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
 const fold=s=>String(s??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase()
@@ -67,7 +68,7 @@ const routes={vigia:{i:'Mira Paciente',ii:'Patrulha Móvel'},corruptor:{i:'Epide
 const state={level:100,filter:'all',query:'',tab:'efeitos',form:'',id:'',section:'',skill:'',resTab:0}; try{const l=Number(localStorage.getItem('brt-level'));if(l>=1&&l<=100)state.level=Math.round(l)}catch{}
 const dlg=$('#skill-dialog')
 const skillGesture=bindSheetGesture(dlg,{dragSelector:'.dialog-title',close:()=>dlg.close()})
-let classes=[], guides={}, maps={}, states={}, current, mutationView=null, stateIndex=null, statusUI=null, headerSearch=null
+let classes=[], guides={}, maps={}, states={}, current, mutationView=null, stateIndex=null, statusUI=null, headerSearch=null,worldEntries=[]
 let blockClose=false,personal=null,glossary=null,visibleSkills=[],skillSequence=[],pendingSequence=null;
 const localGet=(key,def)=>{try{return JSON.parse(localStorage.getItem(key))??def}catch{return def}};
 const localSet=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{}};
@@ -126,6 +127,10 @@ function hero(){
 }
 // Original vector affordances: kept separate from gameplay and state icon assets.
 const navIcons={
+ worldhome:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+ worldbeast:'<path d="m7 5-3-2 1 7-2 4 4 6h10l4-6-2-4 1-7-3 2M7 12h2m6 0h2m-6 5h2"/>',
+ worldmode:'<circle cx="12" cy="12" r="9"/><path d="m15 9-2 4-4 2 2-4 4-2z"/>',
+ worldgenome:'<path d="M6 3c0 5 12 6 12 11s-4 7-6 7M18 3c0 5-12 6-12 11s4 7 6 7M8 7h8M8 17h8M8 12h8"/>',
  visao:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 10v9"/>',
  kit:'<path d="m12 2-8 12h7l-1 8 10-13h-8z"/>',
  mutacao:'<circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m11 7.5-4 9M13 7.5l4 9M9 19h6"/>',
@@ -162,22 +167,28 @@ function positionTabIndicator(animate=false){
 }
 const tabSizeObserver=new ResizeObserver(()=>positionTabIndicator());
 tabSizeObserver.observe($('#tabs'));
-function tabbar(){
- const bar=$('#tabs'),entries=Object.entries(tiers);
+function renderTabs(entries,active){
+ const bar=$('#tabs');
  let indicator=bar.querySelector('.tab-indicator');
  if(!indicator){indicator=document.createElement('span');indicator.className='tab-indicator';indicator.hidden=true;indicator.setAttribute('aria-hidden','true');bar.prepend(indicator);indicatorTarget='';}
  const oldLinks=new Map([...bar.querySelectorAll('a')].map(a=>[a.dataset.tab,a]));
- for(const [k,v] of entries){
-  let a=oldLinks.get(k);
-  if(!a){a=document.createElement('a');a.dataset.tab=k;a.innerHTML=navIcon(k)+'<span class="tab-long">'+v+'</span><span class="tab-short" aria-hidden="true">'+tierShort[k]+'</span>';}
-  oldLinks.delete(k); a.href=route(current.id,k);
-  if(state.section===k)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
-  // Append existing anchors, preserving identity/focus when the available tabs change.
-  if(a.parentNode!==bar)bar.append(a);
-  else if(a!==bar.children[entries.findIndex(e=>e[0]===k)+1])bar.insertBefore(a,bar.children[entries.findIndex(e=>e[0]===k)+1]||null);
+ for(const [k,label,short,iconKey,href] of entries){
+  let a=oldLinks.get(k);if(!a){a=document.createElement('a');a.dataset.tab=k;a.innerHTML=navIcon(iconKey)+'<span class="tab-long">'+label+'</span><span class="tab-short" aria-hidden="true">'+short+'</span>';}
+  oldLinks.delete(k);a.href=href;if(active===k)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  const i=entries.findIndex(e=>e[0]===k)+1;
+  if(a.parentNode!==bar)bar.append(a);else if(a!==bar.children[i])bar.insertBefore(a,bar.children[i]||null);
  }
  for(const a of oldLinks.values())a.remove();
  requestAnimationFrame(()=>positionTabIndicator(true));
+}
+function tabbar(){ $('#tabs').setAttribute('aria-label','Áreas da classe');renderTabs(Object.entries(tiers).map(([k,v])=>[k,v,tierShort[k],k,route(current.id,k)]),state.section); }
+function worldTabs(section){
+ $('#tabs').setAttribute('aria-label','Conteúdo do jogo');
+ renderTabs([['world-inicio','Conteúdo','Conteúdo','worldhome',worldRoute()],['world-bestiario','Bestiário','Monstros','worldbeast',worldRoute('bestiario')],['world-modos','Modos de jogo','Modos','worldmode',worldRoute('modos')],['world-genomas','Genomas','Genomas','worldgenome',worldRoute('genomas')]],'world-'+worldSelected(section));
+}
+function destinations(where){
+ const nav=$('#wiki-destinations');nav.hidden=!where;
+ for(const a of nav.querySelectorAll('a')){if(a.dataset.destination===where)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
 }
 // Directional light spot: one tiny radial paint per frame, no dynamic blur,
 // no animation loop while idle and no dependence on a GPU shader.
@@ -269,6 +280,10 @@ picker.addEventListener('click',e=>{
  const choice=e.target.closest('[data-class-id]');
  if(choice){choosePicker(choice.dataset.classId);return}
  if(e.target.closest('.class-picker-all')){choosePicker('');return}
+ if(e.target.closest('.class-picker-world')){
+  const dest=worldRoute();if(dest===location.hash){dismissPicker();return}
+  const had=history.state?.[chooserMarker];hidePicker(false);if(had)history.replaceState(null,'',dest);else history.pushState(null,'',dest);update();classTrigger.focus({preventScroll:true});return
+ }
  if(e.target.closest('.class-picker-close')||e.target===picker)dismissPicker();
 });
 window.addEventListener('popstate',()=>{
@@ -381,15 +396,28 @@ function patchDialogTab(h,tab){
 }
 function update(){
  const hash=location.hash||'#/classes',parts=hash.replace(/^#\/?/,'').split('/');
- const isSearch=parts[0]==='buscar',isHome=!parts[0]||parts[0]==='classes';
+ const isSearch=parts[0]==='buscar',isHome=!parts[0]||parts[0]==='classes',isWorld=parts[0]==='jogo';
  if(isSearch){if(!headerSearch)return;let q='';try{q=decodeURIComponent(parts.slice(1).join('/'))}catch{}history.replaceState(null,'','#/classes');update();headerSearch.openLegacy(q);return}
  const before=lastHash,priorSkill=state.skill,priorSection=state.section,priorId=state.id;
  if(before!==hash){rememberScroll();savePref()}
  function closeSkillForRoute(){state.skill='';if(dlg.open){closingSkill=true;dlg.close()}}
  function common(showRoster,showTabs,showHero){$('.roster').hidden=!showRoster;$('#tabs').hidden=!showTabs;$('#class-hero').hidden=!showHero;}
+ if(isWorld){
+  const section=validWorldSection(parts[1])?parts[1]:'inicio';let detail='';try{detail=decodeURIComponent(parts[2]||'')}catch{}
+  closeSkillForRoute();mutationView?.dispose();mutationView=null;common(false,true,false);$('#personal-home').hidden=true;
+  state.section='world';state.id='';current=null;document.documentElement.dataset.route='world';document.documentElement.style.setProperty('--class','#B27EEA');
+  updateClassTrigger(null);classTrigger.querySelector('.trigger-name').textContent='Jogo';classTrigger.setAttribute('aria-label','Escolher classe ou voltar ao conteúdo do jogo');
+  destinations(section==='inicio'?'world':null);worldTabs(section);
+  document.title=worldTitle(section)+' | Bio Rising Tactics';lastHash=hash;
+  personal?.recordRoute(hash);
+  mountWorld($('#section'),section,detail,{esc,route,textMarkup,decorate:(root,selector)=>statusUI.decorate(root,selector),getLevel:()=>state.level,setLevel:v=>{state.level=Math.max(1,Math.min(100,Math.round(Number(v)||100)));localSet('brt-level',state.level)}}).then(()=>{if(location.hash===hash){restoreScroll(hash);pageMotion()}});
+  return
+ }
+ if(priorSection==='world')worldLeave();
  if(isHome){
+  destinations('classes');
   closeSkillForRoute();mutationView?.dispose();mutationView=null;common(isHome,false,false);updateClassTrigger(null);
-  state.section='classes';state.id='';current=null;document.documentElement.dataset.route='classes';document.documentElement.style.removeProperty('--class');
+  state.section='classes';state.id='';current=null;document.documentElement.dataset.route='classes';document.documentElement.style.setProperty('--class','#B27EEA');
   $('#personal-home').hidden=false;personal?.mountHome($('#personal-home'));$('#section').innerHTML='';document.title='Classes | Dossiê de Classes';if(before!==hash)restoreScroll(hash);
   lastHash=hash;return;
  }
@@ -398,7 +426,7 @@ function update(){
  const h=c.skills.find(h=>h.id===parts[2]);
  const classChange=c.id!==priorId,nextSection=next!==priorSection;
  if(classChange){const pref=getPref(c.id);state.form='';state.filter=typeof pref.filter==='string'?pref.filter:'all';state.query=typeof pref.query==='string'?pref.query:'';state.resTab=Number.isInteger(pref.resTab)?pref.resTab:0;document.documentElement.style.setProperty('--class',guides[c.id].accent)}
- current=c;state.id=c.id;state.section=next;document.documentElement.dataset.route=next;$('#personal-home').hidden=true;common(false,true,next==='visao');updateClassTrigger(c);
+ current=c;state.id=c.id;state.section=next;destinations(null);document.documentElement.dataset.route=next;$('#personal-home').hidden=true;common(false,true,next==='visao');updateClassTrigger(c);
  if(classChange||nextSection){
   if(next==='visao')hero();tabbar();mutationView?.dispose();mutationView=null;
   $('#section').innerHTML=({visao:overview,kit,mutacao:tree,combos})[next]();
@@ -432,13 +460,14 @@ wide.addEventListener('change',()=>{if(dlg.open)openSkill()})
 document.addEventListener('mutation-node-open',e=>{if(!e.detail?.restored&&e.detail?.nodeId)personal?.recordRoute(route(e.detail.classId,'mutacao',e.detail.nodeId))});window.addEventListener('hashchange',update);window.addEventListener('pagehide',()=>{rememberScroll();savePref()});
 async function boot(){
  const searchTrigger=$('#state-nav');searchTrigger.setAttribute('aria-disabled','true');
+ const extraIndex=fetch('world-index.json?v=1',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('world-index');return r.json()}).catch(()=>[]);
  const data=await Promise.all(['kit.json','guias.json','mapas.json','estados-detalhes.json'].map(async p=>{const r=await fetch(p+new URL(import.meta.url).search,{cache:'no-cache'});if(!r.ok)throw Error(p);return r.json()}));
- [classes,guides,maps,states]=data;statusUI=createStatePopovers(data[3],{esc,textMarkup});classes.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
- personal=initPersonalTools({classes,guides,route,esc,snapshot,getContext:()=>({classId:state.id,section:state.section,skillId:state.skill,level:state.level}),decorateStates:container=>statusUI.decorate(container,'.personal-effect-text'),renderArea:areaGrid,textMarkup});
+ [classes,guides,maps,states]=data;worldEntries=await extraIndex;statusUI=createStatePopovers(data[3],{esc,textMarkup});classes.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+ personal=initPersonalTools({classes,guides,route,esc,worldEntries,snapshot,getContext:()=>({classId:state.id,section:state.section,skillId:state.skill,level:state.level}),decorateStates:container=>statusUI.decorate(container,'.personal-effect-text'),renderArea:areaGrid,textMarkup});
  glossary=initGlossary({classes,guides,states,esc,route});
  grid();
  let searchReady=false;
- const prepareSearch=()=>{if(searchReady)return;searchReady=true;stateIndex=buildStateIndex(classes,maps.states,guides);headerSearch=initHeaderSearch(stateIndex,{esc,route,classes,catalog:states});searchTrigger.removeAttribute('aria-disabled');};
+ const prepareSearch=()=>{if(searchReady)return;searchReady=true;stateIndex=buildStateIndex(classes,maps.states,guides);headerSearch=initHeaderSearch(stateIndex,{esc,route,classes,catalog:states,worldEntries});searchTrigger.removeAttribute('aria-disabled');};
  const directSearch=location.hash.startsWith('#/buscar');if(directSearch)prepareSearch();
  update();document.documentElement.classList.remove('is-loading');
  if(!searchReady){

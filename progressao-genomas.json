@@ -1,0 +1,4117 @@
+{
+  "schema": 1,
+  "notes": {
+    "xp": "A tabela de XP do personagem é a CSV vigente, não a versão v2. XP de monstro é valor base antes de tipo, diferença de nível, modo e EVO. Vitória concede XP; derrota e abandono não.",
+    "genomas": "Catálogo de quatro slots por raridade ativo em combate, independente da nova Matriz visual. Todos estão no nível 100 para ordenação, valor provisório. Família é origem temática: o pool de saque é global por raridade, não restrito à família. Efeitos e descrições são os do GenomaData; não estimar dano final.",
+    "atributos": "Rede cinco grupos para as seis classes com Mutação implementada (Vigia, Corruptor, Reverente, Luminar, Predador, Especialista); não confundir com distribuição legada para classes sem essa rede. Ganhos abaixo são por nó (não acumulados); custo Barreira excepcional: nº de cargas do passo. Selos/amplificadores são independentes da Especialidade.",
+    "inventario": "Três abas compartilhadas de 50 slots; travar pilha, mover, juntar/dividir e descartar são operacionais. Tipos adicionais são infra de armazenamento; não anunciam crafting, missões, consumíveis ou equipamentos ativados."
+  },
+  "genomas": [
+    {
+      "id": "genoma_01_vespa",
+      "nome": "Vespa",
+      "raridade": "prismatico",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "bacterias",
+      "etiquetas": [
+        "dano",
+        "debilitacao"
+      ],
+      "descricao": "O personagem realiza duas ferroadas em rápida sucessão, causando dano físico e provocando Sangramento.",
+      "efeito": {
+        "operacao": "dano_sequencial_estado",
+        "danos": [
+          35,
+          65
+        ],
+        "tipo": "fisico",
+        "estado": "sangramento",
+        "nivel": 1,
+        "duracao": 2
+      },
+      "source": "data/genomas/genoma_01_vespa.tres",
+      "icone": "art/genomas/prismatico.png",
+      "habilidade": {
+        "custo_pa": 3,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 1,
+        "alcance_max": 1,
+        "alcance_efeito": 0,
+        "fixo": true,
+        "requer_ldv": true,
+        "usos_por_turno": 1,
+        "usos_por_alvo": 0,
+        "recarga": 0,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 0,
+        "danos_sequenciais": [
+          35,
+          65
+        ],
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_01_vespa-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_02_louva_a_deus",
+      "nome": "Louva-a-deus",
+      "raridade": "lendario",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "bacterias",
+      "etiquetas": [
+        "dano"
+      ],
+      "descricao": "Desfere um corte extremamente preciso nas partes vitais do alvo.",
+      "efeito": {
+        "operacao": "dano",
+        "dano": 94,
+        "tipo": "fisico",
+        "adicional_costas": 40
+      },
+      "source": "data/genomas/genoma_02_louva_a_deus.tres",
+      "icone": "art/genomas/lendario.png",
+      "habilidade": {
+        "custo_pa": 4,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 1,
+        "alcance_max": 2,
+        "alcance_efeito": 0,
+        "fixo": false,
+        "requer_ldv": true,
+        "usos_por_turno": 0,
+        "usos_por_alvo": 0,
+        "recarga": 2,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 94,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_02_louva_a_deus-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_03_aranha",
+      "nome": "Aranha",
+      "raridade": "mitico",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "bacterias",
+      "etiquetas": [
+        "dano",
+        "debilitacao"
+      ],
+      "descricao": "Lança uma teia espessa que prende os movimentos do inimigo.",
+      "efeito": {
+        "operacao": "dano_estado",
+        "dano": 40,
+        "tipo": "fisico",
+        "estado": "remove_pm",
+        "nivel": 2
+      },
+      "source": "data/genomas/genoma_03_aranha.tres",
+      "icone": "art/genomas/mitico.png",
+      "habilidade": {
+        "custo_pa": 2,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 2,
+        "alcance_max": 4,
+        "alcance_efeito": 0,
+        "fixo": false,
+        "requer_ldv": true,
+        "usos_por_turno": 2,
+        "usos_por_alvo": 2,
+        "recarga": 0,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 40,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_03_aranha-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_04_polvo",
+      "nome": "Polvo",
+      "raridade": "mitico",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "protistas",
+      "etiquetas": [
+        "dano",
+        "debilitacao"
+      ],
+      "descricao": "Libera uma nuvem de tinta que dificulta a visão dos inimigos.",
+      "efeito": {
+        "operacao": "area_dano_estado",
+        "area": "cruz",
+        "raio": 1,
+        "dano": 70,
+        "tipo": "magico",
+        "estado": "cegueira",
+        "nivel": 2,
+        "duracao": 1
+      },
+      "source": "data/genomas/genoma_04_polvo.tres",
+      "icone": "art/genomas/mitico.png",
+      "habilidade": {
+        "custo_pa": 4,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 3,
+        "alcance_max": 3,
+        "alcance_efeito": 0,
+        "fixo": true,
+        "requer_ldv": true,
+        "usos_por_turno": 0,
+        "usos_por_alvo": 0,
+        "recarga": 3,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 70,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_04_polvo-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_05_besouro_rinoceronte",
+      "nome": "Besouro-Rinoceronte",
+      "raridade": "exaltado",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "bacterias",
+      "etiquetas": [
+        "dano",
+        "movimento"
+      ],
+      "descricao": "Investe violentamente contra o alvo usando toda sua força.",
+      "efeito": {
+        "operacao": "dano_empurrao",
+        "dano": 95,
+        "tipo": "fisico",
+        "celulas": 2
+      },
+      "source": "data/genomas/genoma_05_besouro_rinoceronte.tres",
+      "icone": "art/genomas/exaltado.png",
+      "habilidade": {
+        "custo_pa": 4,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 1,
+        "alcance_max": 1,
+        "alcance_efeito": 0,
+        "fixo": true,
+        "requer_ldv": true,
+        "usos_por_turno": 2,
+        "usos_por_alvo": 0,
+        "recarga": 0,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 95,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_05_besouro_rinoceronte-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_06_agua_viva",
+      "nome": "Água-viva",
+      "raridade": "lendario",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "protistas",
+      "etiquetas": [
+        "dano",
+        "debilitacao"
+      ],
+      "descricao": "Dispara uma descarga elétrica que percorre o corpo do inimigo.",
+      "efeito": {
+        "operacao": "dano_estado",
+        "dano": 75,
+        "tipo": "magico",
+        "estado": "choque",
+        "nivel": 1,
+        "duracao": 1
+      },
+      "source": "data/genomas/genoma_06_agua_viva.tres",
+      "icone": "art/genomas/lendario.png",
+      "habilidade": {
+        "custo_pa": 3,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 1,
+        "alcance_max": 4,
+        "alcance_efeito": 0,
+        "fixo": false,
+        "requer_ldv": true,
+        "usos_por_turno": 0,
+        "usos_por_alvo": 2,
+        "recarga": 2,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 75,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_06_agua_viva-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_07_camaleao",
+      "nome": "Camaleão",
+      "raridade": "mitico",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "fungica",
+      "etiquetas": [
+        "percepcao",
+        "defesa"
+      ],
+      "descricao": "Adapta sua coloração ao ambiente, tornando-se praticamente invisível.",
+      "efeito": {
+        "operacao": "buff",
+        "estado": "camuflado",
+        "nivel": 1,
+        "duracao": 1
+      },
+      "source": "data/genomas/genoma_07_camaleao.tres",
+      "icone": "art/genomas/mitico.png",
+      "habilidade": {
+        "custo_pa": 2,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 0,
+        "alcance_max": 0,
+        "alcance_efeito": 0,
+        "fixo": true,
+        "requer_ldv": false,
+        "usos_por_turno": 3,
+        "usos_por_alvo": 0,
+        "recarga": 3,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 0,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_07_camaleao-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_08_formiga",
+      "nome": "Formiga",
+      "raridade": "lendario",
+      "tipo": "passivo",
+      "nivel": 100,
+      "familia": "fungica",
+      "etiquetas": [
+        "dano"
+      ],
+      "descricao": "A cooperação fortalece o organismo.",
+      "efeito": {
+        "passiva": "formiga_cooperacao",
+        "bonus": 0.08
+      },
+      "source": "data/genomas/genoma_08_formiga.tres",
+      "icone": "art/genomas/lendario.png"
+    },
+    {
+      "id": "genoma_09_tartaruga",
+      "nome": "Tartaruga",
+      "raridade": "lendario",
+      "tipo": "passivo",
+      "nivel": 100,
+      "familia": "plantae",
+      "etiquetas": [
+        "defesa"
+      ],
+      "descricao": "Uma carapaça extremamente resistente absorve parte dos impactos.",
+      "efeito": {
+        "passiva": "tartaruga_pm_restante",
+        "reducao": 0.15
+      },
+      "source": "data/genomas/genoma_09_tartaruga.tres",
+      "icone": "art/genomas/lendario.png"
+    },
+    {
+      "id": "genoma_10_morcego",
+      "nome": "Morcego",
+      "raridade": "mitico",
+      "tipo": "passivo",
+      "nivel": 100,
+      "familia": "plantae",
+      "etiquetas": [
+        "percepcao"
+      ],
+      "descricao": "A ecolocalização permite perceber movimentos mesmo sem enxergar.",
+      "efeito": {
+        "passiva": "morcego_revelacao",
+        "raio": 3
+      },
+      "source": "data/genomas/genoma_10_morcego.tres",
+      "icone": "art/genomas/mitico.png"
+    },
+    {
+      "id": "genoma_11_escorpiao",
+      "nome": "Escorpião",
+      "raridade": "lendario",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "bacterias",
+      "etiquetas": [
+        "dano",
+        "debilitacao"
+      ],
+      "descricao": "Perfura o alvo com um ferrão venenoso capaz de enfraquecê-lo gradativamente.",
+      "efeito": {
+        "operacao": "dano_estado",
+        "dano": 80,
+        "tipo": "magico",
+        "estado": "biotoxina",
+        "nivel": 1,
+        "duracao": 2
+      },
+      "source": "data/genomas/genoma_11_escorpiao.tres",
+      "icone": "art/genomas/lendario.png",
+      "habilidade": {
+        "custo_pa": 3,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 1,
+        "alcance_max": 3,
+        "alcance_efeito": 0,
+        "fixo": false,
+        "requer_ldv": true,
+        "usos_por_turno": 2,
+        "usos_por_alvo": 2,
+        "recarga": 0,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 80,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_11_escorpiao-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_12_ra",
+      "nome": "Rã",
+      "raridade": "mitico",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "bacterias",
+      "etiquetas": [
+        "dano",
+        "movimento"
+      ],
+      "descricao": "Salta rapidamente até uma posição próxima e desfere um poderoso golpe.",
+      "efeito": {
+        "operacao": "dano",
+        "dano": 100,
+        "tipo": "fisico",
+        "teleporte_adjacente": true
+      },
+      "source": "data/genomas/genoma_12_ra.tres",
+      "icone": "art/genomas/mitico.png",
+      "habilidade": {
+        "custo_pa": 4,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 2,
+        "alcance_max": 4,
+        "alcance_efeito": 0,
+        "fixo": false,
+        "requer_ldv": true,
+        "usos_por_turno": 0,
+        "usos_por_alvo": 0,
+        "recarga": 2,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 100,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_12_ra-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_13_cavalo_marinho",
+      "nome": "Cavalo-marinho",
+      "raridade": "exaltado",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "protistas",
+      "etiquetas": [
+        "suporte"
+      ],
+      "descricao": "Libera partículas regenerativas que aceleram a recuperação de um aliado.",
+      "efeito": {
+        "operacao": "cura_remocao",
+        "cura": 90
+      },
+      "source": "data/genomas/genoma_13_cavalo_marinho.tres",
+      "icone": "art/genomas/exaltado.png",
+      "habilidade": {
+        "custo_pa": 3,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 1,
+        "alcance_max": 5,
+        "alcance_efeito": 0,
+        "fixo": false,
+        "requer_ldv": true,
+        "usos_por_turno": 2,
+        "usos_por_alvo": 0,
+        "recarga": 0,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 0,
+        "cura_base": 90,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_13_cavalo_marinho-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_14_tamandua",
+      "nome": "Tamanduá",
+      "raridade": "exaltado",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "fungica",
+      "etiquetas": [
+        "dano",
+        "movimento"
+      ],
+      "descricao": "Estende sua língua para capturar o inimigo e puxá-lo.",
+      "efeito": {
+        "operacao": "dano_puxao",
+        "dano": 55,
+        "tipo": "fisico",
+        "celulas": 2
+      },
+      "source": "data/genomas/genoma_14_tamandua.tres",
+      "icone": "art/genomas/exaltado.png",
+      "habilidade": {
+        "custo_pa": 3,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 4,
+        "alcance_max": 4,
+        "alcance_efeito": 0,
+        "fixo": true,
+        "requer_ldv": true,
+        "usos_por_turno": 2,
+        "usos_por_alvo": 0,
+        "recarga": 0,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 55,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_14_tamandua-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_15_camarao_pistola",
+      "nome": "Camarão-Pistola",
+      "raridade": "exaltado",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "plantae",
+      "etiquetas": [
+        "dano",
+        "movimento"
+      ],
+      "descricao": "Produz uma poderosa onda de choque por cavitação.",
+      "efeito": {
+        "operacao": "dano_empurrao",
+        "dano": 140,
+        "tipo": "magico",
+        "celulas": 3
+      },
+      "source": "data/genomas/genoma_15_camarao_pistola.tres",
+      "icone": "art/genomas/exaltado.png",
+      "habilidade": {
+        "custo_pa": 5,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 2,
+        "alcance_max": 5,
+        "alcance_efeito": 0,
+        "fixo": false,
+        "requer_ldv": true,
+        "usos_por_turno": 0,
+        "usos_por_alvo": 0,
+        "recarga": 3,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 140,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_15_camarao_pistola-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_16_porco_espinho",
+      "nome": "Porco-Espinho",
+      "raridade": "mitico",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "protistas",
+      "etiquetas": [
+        "dano",
+        "defesa"
+      ],
+      "descricao": "Ergue seus espinhos para punir qualquer aproximação.",
+      "efeito": {
+        "operacao": "buff",
+        "estado": "espinhos",
+        "nivel": 1,
+        "duracao": 2,
+        "dano_reflexo": 45
+      },
+      "source": "data/genomas/genoma_16_porco_espinho.tres",
+      "icone": "art/genomas/mitico.png",
+      "habilidade": {
+        "custo_pa": 2,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 0,
+        "alcance_max": 0,
+        "alcance_efeito": 0,
+        "fixo": true,
+        "requer_ldv": false,
+        "usos_por_turno": 0,
+        "usos_por_alvo": 0,
+        "recarga": 3,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 0,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_16_porco_espinho-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_17_aguia",
+      "nome": "Águia",
+      "raridade": "exaltado",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "bacterias",
+      "etiquetas": [
+        "dano"
+      ],
+      "descricao": "Observa o campo de batalha antes de realizar um ataque certeiro.",
+      "efeito": {
+        "operacao": "dano",
+        "dano": 82,
+        "tipo": "fisico",
+        "ignora_armadura": true
+      },
+      "source": "data/genomas/genoma_17_aguia.tres",
+      "icone": "art/genomas/exaltado.png",
+      "habilidade": {
+        "custo_pa": 4,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 4,
+        "alcance_max": 7,
+        "alcance_efeito": 0,
+        "fixo": false,
+        "requer_ldv": true,
+        "usos_por_turno": 2,
+        "usos_por_alvo": 0,
+        "recarga": 0,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 82,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_17_aguia-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_18_axolote",
+      "nome": "Axolote",
+      "raridade": "lendario",
+      "tipo": "passivo",
+      "nivel": 100,
+      "familia": "protistas",
+      "etiquetas": [
+        "defesa"
+      ],
+      "descricao": "A incrível capacidade regenerativa permite recuperar-se após sofrer ferimentos.",
+      "efeito": {
+        "passiva": "axolote_regeneracao",
+        "gatilho_pct": 0.2,
+        "cura_pct": 0.04
+      },
+      "source": "data/genomas/genoma_18_axolote.tres",
+      "icone": "art/genomas/lendario.png"
+    },
+    {
+      "id": "genoma_19_castor",
+      "nome": "Castor",
+      "raridade": "lendario",
+      "tipo": "passivo",
+      "nivel": 100,
+      "familia": "fungica",
+      "etiquetas": [
+        "defesa"
+      ],
+      "descricao": "O organismo adapta-se para utilizar obstáculos naturais como proteção.",
+      "efeito": {
+        "passiva": "castor_obstaculo",
+        "reducao": 0.1,
+        "pm": 1
+      },
+      "source": "data/genomas/genoma_19_castor.tres",
+      "icone": "art/genomas/lendario.png"
+    },
+    {
+      "id": "genoma_20_tardigrado",
+      "nome": "Tardígrado",
+      "raridade": "prismatico",
+      "tipo": "passivo",
+      "nivel": 100,
+      "familia": "protistas",
+      "etiquetas": [
+        "defesa"
+      ],
+      "descricao": "Um organismo extremamente resistente às condições mais hostis.",
+      "efeito": {
+        "passiva": "tardigrado_sobrevida",
+        "hp": 1
+      },
+      "source": "data/genomas/genoma_20_tardigrado.tres",
+      "icone": "art/genomas/prismatico.png"
+    },
+    {
+      "id": "genoma_21_louva_a_deus_marinho",
+      "nome": "Louva-a-deus-marinho",
+      "raridade": "prismatico",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "fungica",
+      "etiquetas": [
+        "dano",
+        "debilitacao"
+      ],
+      "descricao": "Desfere um golpe relâmpago com força explosiva, capaz de romper as defesas do alvo.",
+      "efeito": {
+        "operacao": "dano_estado",
+        "dano": 50,
+        "tipo": "magico",
+        "estado": "exposicao",
+        "nivel": 5,
+        "duracao": 1
+      },
+      "source": "data/genomas/genoma_21_louva_a_deus_marinho.tres",
+      "icone": "art/genomas/prismatico.png",
+      "habilidade": {
+        "custo_pa": 4,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 1,
+        "alcance_max": 1,
+        "alcance_efeito": 0,
+        "fixo": true,
+        "requer_ldv": true,
+        "usos_por_turno": 0,
+        "usos_por_alvo": 0,
+        "recarga": 2,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 50,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_21_louva_a_deus_marinho-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_22_polvo_mimico",
+      "nome": "Polvo-Mímico",
+      "raridade": "mitico",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "fungica",
+      "etiquetas": [
+        "suporte"
+      ],
+      "descricao": "Imita temporariamente a adaptação de outro organismo.",
+      "efeito": {
+        "operacao": "buff_meta",
+        "meta": "proximo_genoma",
+        "bonus": 0.25
+      },
+      "source": "data/genomas/genoma_22_polvo_mimico.tres",
+      "icone": "art/genomas/mitico.png",
+      "habilidade": {
+        "custo_pa": 2,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 0,
+        "alcance_max": 0,
+        "alcance_efeito": 0,
+        "fixo": true,
+        "requer_ldv": false,
+        "usos_por_turno": 0,
+        "usos_por_alvo": 0,
+        "recarga": 4,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 0,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_22_polvo_mimico-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_23_enguia_eletrica",
+      "nome": "Enguia-Elétrica",
+      "raridade": "prismatico",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "plantae",
+      "etiquetas": [
+        "dano"
+      ],
+      "descricao": "Libera uma descarga elétrica que percorre organismos próximos.",
+      "efeito": {
+        "operacao": "dano_cadeia",
+        "dano": 90,
+        "tipo": "magico",
+        "limite": 3,
+        "raio": 2
+      },
+      "source": "data/genomas/genoma_23_enguia_eletrica.tres",
+      "icone": "art/genomas/prismatico.png",
+      "habilidade": {
+        "custo_pa": 5,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 1,
+        "alcance_max": 4,
+        "alcance_efeito": 0,
+        "fixo": false,
+        "requer_ldv": true,
+        "usos_por_turno": 0,
+        "usos_por_alvo": 0,
+        "recarga": 2,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 90,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_23_enguia_eletrica-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_24_pica_pau",
+      "nome": "Pica-Pau",
+      "raridade": "exaltado",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "protistas",
+      "etiquetas": [
+        "dano"
+      ],
+      "descricao": "Executa uma sequência extremamente rápida de impactos concentrados.",
+      "efeito": {
+        "operacao": "dano_multihit",
+        "danos": [
+          28,
+          28,
+          28,
+          28
+        ],
+        "tipo": "fisico"
+      },
+      "source": "data/genomas/genoma_24_pica_pau.tres",
+      "icone": "art/genomas/exaltado.png",
+      "habilidade": {
+        "custo_pa": 4,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 1,
+        "alcance_max": 4,
+        "alcance_efeito": 0,
+        "fixo": false,
+        "requer_ldv": true,
+        "usos_por_turno": 2,
+        "usos_por_alvo": 0,
+        "recarga": 0,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 0,
+        "danos_sequenciais": [
+          28,
+          28,
+          28,
+          28
+        ],
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_24_pica_pau-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_25_urtiga",
+      "nome": "Urtiga",
+      "raridade": "lendario",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "plantae",
+      "etiquetas": [
+        "dano",
+        "debilitacao"
+      ],
+      "descricao": "Espinhos microscópicos liberam substâncias altamente irritantes.",
+      "efeito": {
+        "operacao": "dano_estado",
+        "dano": 65,
+        "tipo": "magico",
+        "estado": "degeneracao",
+        "nivel": 3,
+        "duracao": 2
+      },
+      "source": "data/genomas/genoma_25_urtiga.tres",
+      "icone": "art/genomas/lendario.png",
+      "habilidade": {
+        "custo_pa": 3,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 3,
+        "alcance_max": 3,
+        "alcance_efeito": 0,
+        "fixo": true,
+        "requer_ldv": true,
+        "usos_por_turno": 0,
+        "usos_por_alvo": 0,
+        "recarga": 2,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 65,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_25_urtiga-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_26_baleia_jubarte",
+      "nome": "Baleia-Jubarte",
+      "raridade": "mitico",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "plantae",
+      "etiquetas": [
+        "suporte",
+        "movimento"
+      ],
+      "descricao": "Emite um poderoso canto que fortalece organismos aliados.",
+      "efeito": {
+        "operacao": "area_buff",
+        "estado": "amplificacao",
+        "nivel": 3,
+        "duracao": 2,
+        "pm": 1
+      },
+      "source": "data/genomas/genoma_26_baleia_jubarte.tres",
+      "icone": "art/genomas/mitico.png",
+      "habilidade": {
+        "custo_pa": 3,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 0,
+        "alcance_max": 0,
+        "alcance_efeito": 0,
+        "fixo": true,
+        "requer_ldv": false,
+        "usos_por_turno": 0,
+        "usos_por_alvo": 0,
+        "recarga": 3,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 0,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_26_baleia_jubarte-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_27_besouro_bombardeiro",
+      "nome": "Besouro-Bombardeiro",
+      "raridade": "exaltado",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "fungica",
+      "etiquetas": [
+        "dano",
+        "debilitacao"
+      ],
+      "descricao": "Expulsa uma reação química explosiva contra o inimigo.",
+      "efeito": {
+        "operacao": "area_dano_estado",
+        "area": "cruz",
+        "raio": 1,
+        "dano": 80,
+        "tipo": "magico",
+        "estado": "inflamado",
+        "nivel": 1,
+        "duracao": 2
+      },
+      "source": "data/genomas/genoma_27_besouro_bombardeiro.tres",
+      "icone": "art/genomas/exaltado.png",
+      "habilidade": {
+        "custo_pa": 5,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 2,
+        "alcance_max": 5,
+        "alcance_efeito": 0,
+        "fixo": false,
+        "requer_ldv": true,
+        "usos_por_turno": 0,
+        "usos_por_alvo": 0,
+        "recarga": 3,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 80,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_27_besouro_bombardeiro-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_28_coruja",
+      "nome": "Coruja",
+      "raridade": "mitico",
+      "tipo": "passivo",
+      "nivel": 100,
+      "familia": "bacterias",
+      "etiquetas": [
+        "dano"
+      ],
+      "descricao": "Sua percepção aguçada permite identificar pontos vulneráveis à distância.",
+      "efeito": {
+        "passiva": "coruja_dano_distancia",
+        "bonus": 0.1
+      },
+      "source": "data/genomas/genoma_28_coruja.tres",
+      "icone": "art/genomas/mitico.png"
+    },
+    {
+      "id": "genoma_29_arvore_baoba",
+      "nome": "Árvore-Baobá",
+      "raridade": "exaltado",
+      "tipo": "passivo",
+      "nivel": 100,
+      "familia": "plantae",
+      "etiquetas": [
+        "defesa"
+      ],
+      "descricao": "A robustez estrutural dificulta ser deslocado.",
+      "efeito": {
+        "passiva": "arvore_baoba_imunidade",
+        "reducao": 0.08
+      },
+      "source": "data/genomas/genoma_29_arvore_baoba.tres",
+      "icone": "art/genomas/exaltado.png"
+    },
+    {
+      "id": "genoma_30_lobo",
+      "nome": "Lobo",
+      "raridade": "lendario",
+      "tipo": "passivo",
+      "nivel": 100,
+      "familia": "bacterias",
+      "etiquetas": [
+        "dano"
+      ],
+      "descricao": "O instinto de caça em grupo aumenta a eficiência durante cercos.",
+      "efeito": {
+        "passiva": "lobo_cercado",
+        "bonus": 0.15
+      },
+      "source": "data/genomas/genoma_30_lobo.tres",
+      "icone": "art/genomas/lendario.png"
+    },
+    {
+      "id": "genoma_31_falcao",
+      "nome": "Falcão",
+      "raridade": "exaltado",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "bacterias",
+      "etiquetas": [
+        "dano"
+      ],
+      "descricao": "Ataca o alvo com velocidade impressionante, atingindo pontos vitais.",
+      "efeito": {
+        "operacao": "dano",
+        "dano": 70,
+        "tipo": "fisico",
+        "adicional_sem_adjacentes": 30
+      },
+      "source": "data/genomas/genoma_31_falcao.tres",
+      "icone": "art/genomas/exaltado.png",
+      "habilidade": {
+        "custo_pa": 4,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 2,
+        "alcance_max": 6,
+        "alcance_efeito": 0,
+        "fixo": false,
+        "requer_ldv": true,
+        "usos_por_turno": 2,
+        "usos_por_alvo": 0,
+        "recarga": 0,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 70,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_31_falcao-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_32_bico_de_jato",
+      "nome": "Bico-de-Jato",
+      "raridade": "exaltado",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "protistas",
+      "etiquetas": [
+        "dano",
+        "movimento"
+      ],
+      "descricao": "Dispara um poderoso jato d'água capaz de deslocar qualquer organismo.",
+      "efeito": {
+        "operacao": "dano_empurrao",
+        "dano": 70,
+        "tipo": "magico",
+        "celulas": 4
+      },
+      "source": "data/genomas/genoma_32_bico_de_jato.tres",
+      "icone": "art/genomas/exaltado.png",
+      "habilidade": {
+        "custo_pa": 3,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 1,
+        "alcance_max": 5,
+        "alcance_efeito": 0,
+        "fixo": false,
+        "requer_ldv": true,
+        "usos_por_turno": 2,
+        "usos_por_alvo": 0,
+        "recarga": 0,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 70,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_32_bico_de_jato-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_33_cigarra",
+      "nome": "Cigarra",
+      "raridade": "exaltado",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "fungica",
+      "etiquetas": [
+        "dano",
+        "debilitacao"
+      ],
+      "descricao": "Produz uma vibração estridente que desestabiliza os organismos próximos.",
+      "efeito": {
+        "operacao": "area_dano_estado",
+        "area": "circulo",
+        "raio": 2,
+        "dano": 75,
+        "tipo": "magico",
+        "estado": "contracao",
+        "nivel": 2,
+        "duracao": 2
+      },
+      "source": "data/genomas/genoma_33_cigarra.tres",
+      "icone": "art/genomas/exaltado.png",
+      "habilidade": {
+        "custo_pa": 4,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 0,
+        "alcance_max": 0,
+        "alcance_efeito": 0,
+        "fixo": true,
+        "requer_ldv": false,
+        "usos_por_turno": 0,
+        "usos_por_alvo": 0,
+        "recarga": 3,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 75,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_33_cigarra-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_34_abelha",
+      "nome": "Abelha",
+      "raridade": "lendario",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "protistas",
+      "etiquetas": [
+        "dano",
+        "debilitacao"
+      ],
+      "descricao": "Marca o alvo com feromônios, tornando-o mais vulnerável aos ataques.",
+      "efeito": {
+        "operacao": "dano_estado",
+        "dano": 40,
+        "tipo": "magico",
+        "estado": "exposicao",
+        "nivel": 5,
+        "duracao": 2
+      },
+      "source": "data/genomas/genoma_34_abelha.tres",
+      "icone": "art/genomas/lendario.png",
+      "habilidade": {
+        "custo_pa": 2,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 1,
+        "alcance_max": 4,
+        "alcance_efeito": 0,
+        "fixo": false,
+        "requer_ldv": true,
+        "usos_por_turno": 0,
+        "usos_por_alvo": 1,
+        "recarga": 0,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 40,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_34_abelha-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_35_lirio_da_paz",
+      "nome": "Lírio-da-Paz",
+      "raridade": "prismatico",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "bacterias",
+      "etiquetas": [
+        "suporte",
+        "defesa"
+      ],
+      "descricao": "Libera esporos calmantes que estabilizam organismos.",
+      "efeito": {
+        "operacao": "cura_armadura",
+        "cura": 85,
+        "armadura": 194
+      },
+      "source": "data/genomas/genoma_35_lirio_da_paz.tres",
+      "icone": "art/genomas/prismatico.png",
+      "habilidade": {
+        "custo_pa": 3,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 0,
+        "alcance_max": 4,
+        "alcance_efeito": 0,
+        "fixo": false,
+        "requer_ldv": true,
+        "usos_por_turno": 2,
+        "usos_por_alvo": 0,
+        "recarga": 0,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 0,
+        "cura_base": 85,
+        "armadura_base": 194,
+        "icone": "art/genomas/genoma_35_lirio_da_paz-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_36_fungo_cordyceps",
+      "nome": "Fungo-Cordyceps",
+      "raridade": "mitico",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "protistas",
+      "etiquetas": [
+        "dano",
+        "debilitacao"
+      ],
+      "descricao": "Infecta o organismo do alvo com esporos parasitas.",
+      "efeito": {
+        "operacao": "dano_estado",
+        "dano": 65,
+        "tipo": "fisico",
+        "estado": "ancorado",
+        "nivel": 1,
+        "duracao": 2
+      },
+      "source": "data/genomas/genoma_36_fungo_cordyceps.tres",
+      "icone": "art/genomas/mitico.png",
+      "habilidade": {
+        "custo_pa": 4,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 1,
+        "alcance_max": 4,
+        "alcance_efeito": 0,
+        "fixo": false,
+        "requer_ldv": true,
+        "usos_por_turno": 0,
+        "usos_por_alvo": 0,
+        "recarga": 2,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 65,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_36_fungo_cordyceps-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_37_estrela_do_mar",
+      "nome": "Estrela-do-Mar",
+      "raridade": "mitico",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "fungica",
+      "etiquetas": [
+        "suporte"
+      ],
+      "descricao": "Estimula uma rápida regeneração dos tecidos.",
+      "efeito": {
+        "operacao": "buff_cura_turno",
+        "estado": "estrela_regenerativa",
+        "cura": 40,
+        "duracao": 3
+      },
+      "source": "data/genomas/genoma_37_estrela_do_mar.tres",
+      "icone": "art/genomas/mitico.png",
+      "habilidade": {
+        "custo_pa": 2,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 0,
+        "alcance_max": 0,
+        "alcance_efeito": 0,
+        "fixo": true,
+        "requer_ldv": false,
+        "usos_por_turno": 0,
+        "usos_por_alvo": 0,
+        "recarga": 4,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 0,
+        "cura_base": 40,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_37_estrela_do_mar-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_38_camaleao_pantera",
+      "nome": "Camaleão-Pantera",
+      "raridade": "lendario",
+      "tipo": "passivo",
+      "nivel": 100,
+      "familia": "fungica",
+      "etiquetas": [
+        "defesa"
+      ],
+      "descricao": "Seu organismo adapta-se rapidamente ao ambiente após cada ataque.",
+      "efeito": {
+        "passiva": "camaleao_pantera_evasao",
+        "valor": 5,
+        "max": 20
+      },
+      "source": "data/genomas/genoma_38_camaleao_pantera.tres",
+      "icone": "art/genomas/lendario.png"
+    },
+    {
+      "id": "genoma_39_elefante",
+      "nome": "Elefante",
+      "raridade": "mitico",
+      "tipo": "passivo",
+      "nivel": 100,
+      "familia": "plantae",
+      "etiquetas": [
+        "defesa"
+      ],
+      "descricao": "Seu enorme porte torna extremamente difícil interromper seus movimentos.",
+      "efeito": {
+        "passiva": "elefante_deslocamento",
+        "reducao_celulas": 2
+      },
+      "source": "data/genomas/genoma_39_elefante.tres",
+      "icone": "art/genomas/mitico.png"
+    },
+    {
+      "id": "genoma_40_libelula",
+      "nome": "Libélula",
+      "raridade": "mitico",
+      "tipo": "passivo",
+      "nivel": 100,
+      "familia": "bacterias",
+      "etiquetas": [
+        "movimento"
+      ],
+      "descricao": "Reflexos extraordinários permitem mudanças bruscas de direção.",
+      "efeito": {
+        "passiva": "libelula_pm_genoma",
+        "pm": 1
+      },
+      "source": "data/genomas/genoma_40_libelula.tres",
+      "icone": "art/genomas/mitico.png"
+    },
+    {
+      "id": "genoma_41_dionaea",
+      "nome": "Dionaea",
+      "raridade": "mitico",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "protistas",
+      "etiquetas": [
+        "dano",
+        "debilitacao"
+      ],
+      "descricao": "Projeta folhas-armadilha que se fecham instantaneamente sobre o alvo.",
+      "efeito": {
+        "operacao": "dano_estado",
+        "dano": 75,
+        "tipo": "magico",
+        "estado": "remove_pm",
+        "nivel": 2
+      },
+      "source": "data/genomas/genoma_41_dionaea.tres",
+      "icone": "art/genomas/mitico.png",
+      "habilidade": {
+        "custo_pa": 4,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 2,
+        "alcance_max": 2,
+        "alcance_efeito": 0,
+        "fixo": true,
+        "requer_ldv": true,
+        "usos_por_turno": 2,
+        "usos_por_alvo": 2,
+        "recarga": 0,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 75,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_41_dionaea-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_42_mimosa_pudica",
+      "nome": "Mimosa Pudica",
+      "raridade": "exaltado",
+      "tipo": "passivo",
+      "nivel": 100,
+      "familia": "plantae",
+      "etiquetas": [
+        "defesa"
+      ],
+      "descricao": "Seu organismo reage imediatamente a qualquer agressão.",
+      "efeito": {
+        "passiva": "mimosa_postura",
+        "nivel": 4,
+        "duracao": 2
+      },
+      "source": "data/genomas/genoma_42_mimosa_pudica.tres",
+      "icone": "art/genomas/exaltado.png"
+    },
+    {
+      "id": "genoma_43_penicillium",
+      "nome": "Penicillium",
+      "raridade": "prismatico",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "protistas",
+      "etiquetas": [
+        "dano",
+        "debilitacao"
+      ],
+      "descricao": "Libera metabólitos que enfraquecem organismos próximos.",
+      "efeito": {
+        "operacao": "area_dano_estado",
+        "area": "cone_135",
+        "dano": 70,
+        "tipo": "magico",
+        "estado": "supressao",
+        "nivel": 2,
+        "duracao": 2
+      },
+      "source": "data/genomas/genoma_43_penicillium.tres",
+      "icone": "art/genomas/prismatico.png",
+      "habilidade": {
+        "custo_pa": 3,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 1,
+        "alcance_max": 4,
+        "alcance_efeito": 0,
+        "fixo": false,
+        "requer_ldv": true,
+        "usos_por_turno": 0,
+        "usos_por_alvo": 0,
+        "recarga": 2,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 70,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_43_penicillium-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_44_dente_de_leao",
+      "nome": "Dente-de-Leão",
+      "raridade": "prismatico",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "fungica",
+      "etiquetas": [
+        "suporte",
+        "defesa"
+      ],
+      "descricao": "Encobre os aliados com suas pétalas.",
+      "efeito": {
+        "operacao": "armadura_remocao",
+        "armadura": 370
+      },
+      "source": "data/genomas/genoma_44_dente_de_leao.tres",
+      "icone": "art/genomas/prismatico.png",
+      "habilidade": {
+        "custo_pa": 5,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 1,
+        "alcance_max": 3,
+        "alcance_efeito": 0,
+        "fixo": false,
+        "requer_ldv": true,
+        "usos_por_turno": 0,
+        "usos_por_alvo": 0,
+        "recarga": 3,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 0,
+        "cura_base": 0,
+        "armadura_base": 370,
+        "icone": "art/genomas/genoma_44_dente_de_leao-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_45_vitoria_regia",
+      "nome": "Vitória-Régia",
+      "raridade": "mitico",
+      "tipo": "passivo",
+      "nivel": 100,
+      "familia": "fungica",
+      "etiquetas": [
+        "defesa"
+      ],
+      "descricao": "Sua estrutura distribui impactos de maneira extremamente eficiente.",
+      "efeito": {
+        "passiva": "vitoria_regia_distancia",
+        "reducao": 0.12
+      },
+      "source": "data/genomas/genoma_45_vitoria_regia.tres",
+      "icone": "art/genomas/mitico.png"
+    },
+    {
+      "id": "genoma_46_deinococcus_radiodurans",
+      "nome": "Deinococcus Radiodurans",
+      "raridade": "mitico",
+      "tipo": "passivo",
+      "nivel": 100,
+      "familia": "plantae",
+      "etiquetas": [
+        "defesa"
+      ],
+      "descricao": "Um organismo extremamente resistente, capaz de reparar rapidamente seu próprio DNA.",
+      "efeito": {
+        "passiva": "deinococcus_remocao",
+        "chance": 0.3
+      },
+      "source": "data/genomas/genoma_46_deinococcus_radiodurans.tres",
+      "icone": "art/genomas/mitico.png"
+    },
+    {
+      "id": "genoma_47_dinoflagelado_bioluminescente",
+      "nome": "Dinoflagelado Bioluminescente",
+      "raridade": "lendario",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "plantae",
+      "etiquetas": [
+        "dano",
+        "percepcao"
+      ],
+      "descricao": "Libera um intenso clarão bioluminescente que revela organismos ocultos.",
+      "efeito": {
+        "operacao": "area_dano_revelar",
+        "dano": 60,
+        "tipo": "magico",
+        "raio": 3
+      },
+      "source": "data/genomas/genoma_47_dinoflagelado_bioluminescente.tres",
+      "icone": "art/genomas/lendario.png",
+      "habilidade": {
+        "custo_pa": 2,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 0,
+        "alcance_max": 0,
+        "alcance_efeito": 0,
+        "fixo": true,
+        "requer_ldv": false,
+        "usos_por_turno": 0,
+        "usos_por_alvo": 0,
+        "recarga": 2,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 60,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_47_dinoflagelado_bioluminescente-habilidade.png"
+      }
+    },
+    {
+      "id": "genoma_48_paramecio",
+      "nome": "Paramécio",
+      "raridade": "mitico",
+      "tipo": "passivo",
+      "nivel": 100,
+      "familia": "bacterias",
+      "etiquetas": [
+        "movimento"
+      ],
+      "descricao": "Milhares de cílios microscópicos impulsionam rapidamente o organismo.",
+      "efeito": {
+        "passiva": "paramecio_pm",
+        "pm": 1
+      },
+      "source": "data/genomas/genoma_48_paramecio.tres",
+      "icone": "art/genomas/mitico.png"
+    },
+    {
+      "id": "genoma_49_arqueia_hipertermofila",
+      "nome": "Arqueia Hipertermófila",
+      "raridade": "lendario",
+      "tipo": "passivo",
+      "nivel": 100,
+      "familia": "bacterias",
+      "etiquetas": [
+        "dano"
+      ],
+      "descricao": "Seu metabolismo prospera sob condições extremas.",
+      "efeito": {
+        "passiva": "arqueia_vida_baixa",
+        "bonus": 0.15
+      },
+      "source": "data/genomas/genoma_49_arqueia_hipertermofila.tres",
+      "icone": "art/genomas/lendario.png"
+    },
+    {
+      "id": "genoma_50_bacteriofago",
+      "nome": "Bacteriófago",
+      "raridade": "mitico",
+      "tipo": "ativo",
+      "nivel": 100,
+      "familia": "protistas",
+      "etiquetas": [
+        "dano"
+      ],
+      "descricao": "Injeta seu material genético em organismos enfraquecidos, explorando suas vulnerabilidades.",
+      "efeito": {
+        "operacao": "dano_condicional",
+        "dano": 67,
+        "tipo": "magico",
+        "adicional_debuff": 40
+      },
+      "source": "data/genomas/genoma_50_bacteriofago.tres",
+      "icone": "art/genomas/mitico.png",
+      "habilidade": {
+        "custo_pa": 4,
+        "custo_pe": 1,
+        "custo_hp_pct": 0.0,
+        "alcance_min": 4,
+        "alcance_max": 4,
+        "alcance_efeito": 0,
+        "fixo": true,
+        "requer_ldv": true,
+        "usos_por_turno": 0,
+        "usos_por_alvo": 1,
+        "recarga": 0,
+        "geometria_tipo_alvo": "padrao",
+        "geometria_forma": "padrao",
+        "dano_base": 67,
+        "cura_base": 0,
+        "armadura_base": 0,
+        "icone": "art/genomas/genoma_50_bacteriofago-habilidade.png"
+      }
+    }
+  ],
+  "progressao": {
+    "nivel_inicial_perfil": 6,
+    "nivel_maximo": 100,
+    "base_universal": {
+      "pv_base": 60,
+      "pv_por_nivel": 25,
+      "pa": 10,
+      "pm": 4,
+      "pe": 6
+    },
+    "xp": [
+      {
+        "nivel": 1,
+        "xp_piso": 0,
+        "xp_proximo": 102,
+        "xp_acumulada_proximo": 102,
+        "xp_monstro_base": 102,
+        "pv_base": 85
+      },
+      {
+        "nivel": 2,
+        "xp_piso": 102,
+        "xp_proximo": 360,
+        "xp_acumulada_proximo": 462,
+        "xp_monstro_base": 207,
+        "pv_base": 110
+      },
+      {
+        "nivel": 3,
+        "xp_piso": 462,
+        "xp_proximo": 763,
+        "xp_acumulada_proximo": 1225,
+        "xp_monstro_base": 317,
+        "pv_base": 135
+      },
+      {
+        "nivel": 4,
+        "xp_piso": 1225,
+        "xp_proximo": 1313,
+        "xp_acumulada_proximo": 2538,
+        "xp_monstro_base": 433,
+        "pv_base": 160
+      },
+      {
+        "nivel": 5,
+        "xp_piso": 2538,
+        "xp_proximo": 2008,
+        "xp_acumulada_proximo": 4546,
+        "xp_monstro_base": 554,
+        "pv_base": 185
+      },
+      {
+        "nivel": 6,
+        "xp_piso": 4546,
+        "xp_proximo": 2860,
+        "xp_acumulada_proximo": 7406,
+        "xp_monstro_base": 682,
+        "pv_base": 210
+      },
+      {
+        "nivel": 7,
+        "xp_piso": 7406,
+        "xp_proximo": 3880,
+        "xp_acumulada_proximo": 11286,
+        "xp_monstro_base": 818,
+        "pv_base": 235
+      },
+      {
+        "nivel": 8,
+        "xp_piso": 11286,
+        "xp_proximo": 5077,
+        "xp_acumulada_proximo": 16363,
+        "xp_monstro_base": 962,
+        "pv_base": 260
+      },
+      {
+        "nivel": 9,
+        "xp_piso": 16363,
+        "xp_proximo": 6461,
+        "xp_acumulada_proximo": 22824,
+        "xp_monstro_base": 1114,
+        "pv_base": 285
+      },
+      {
+        "nivel": 10,
+        "xp_piso": 22824,
+        "xp_proximo": 8057,
+        "xp_acumulada_proximo": 30881,
+        "xp_monstro_base": 1277,
+        "pv_base": 310
+      },
+      {
+        "nivel": 11,
+        "xp_piso": 30881,
+        "xp_proximo": 9881,
+        "xp_acumulada_proximo": 40762,
+        "xp_monstro_base": 1451,
+        "pv_base": 335
+      },
+      {
+        "nivel": 12,
+        "xp_piso": 40762,
+        "xp_proximo": 11951,
+        "xp_acumulada_proximo": 52713,
+        "xp_monstro_base": 1637,
+        "pv_base": 360
+      },
+      {
+        "nivel": 13,
+        "xp_piso": 52713,
+        "xp_proximo": 14290,
+        "xp_acumulada_proximo": 67003,
+        "xp_monstro_base": 1836,
+        "pv_base": 385
+      },
+      {
+        "nivel": 14,
+        "xp_piso": 67003,
+        "xp_proximo": 16930,
+        "xp_acumulada_proximo": 83933,
+        "xp_monstro_base": 2050,
+        "pv_base": 410
+      },
+      {
+        "nivel": 15,
+        "xp_piso": 83933,
+        "xp_proximo": 19889,
+        "xp_acumulada_proximo": 103822,
+        "xp_monstro_base": 2279,
+        "pv_base": 435
+      },
+      {
+        "nivel": 16,
+        "xp_piso": 103822,
+        "xp_proximo": 23222,
+        "xp_acumulada_proximo": 127044,
+        "xp_monstro_base": 2527,
+        "pv_base": 460
+      },
+      {
+        "nivel": 17,
+        "xp_piso": 127044,
+        "xp_proximo": 26942,
+        "xp_acumulada_proximo": 153986,
+        "xp_monstro_base": 2793,
+        "pv_base": 485
+      },
+      {
+        "nivel": 18,
+        "xp_piso": 153986,
+        "xp_proximo": 31101,
+        "xp_acumulada_proximo": 185087,
+        "xp_monstro_base": 3080,
+        "pv_base": 510
+      },
+      {
+        "nivel": 19,
+        "xp_piso": 185087,
+        "xp_proximo": 35733,
+        "xp_acumulada_proximo": 220820,
+        "xp_monstro_base": 3389,
+        "pv_base": 535
+      },
+      {
+        "nivel": 20,
+        "xp_piso": 220820,
+        "xp_proximo": 40888,
+        "xp_acumulada_proximo": 261708,
+        "xp_monstro_base": 3722,
+        "pv_base": 560
+      },
+      {
+        "nivel": 21,
+        "xp_piso": 261708,
+        "xp_proximo": 46628,
+        "xp_acumulada_proximo": 308336,
+        "xp_monstro_base": 4082,
+        "pv_base": 585
+      },
+      {
+        "nivel": 22,
+        "xp_piso": 308336,
+        "xp_proximo": 52996,
+        "xp_acumulada_proximo": 361332,
+        "xp_monstro_base": 4470,
+        "pv_base": 610
+      },
+      {
+        "nivel": 23,
+        "xp_piso": 361332,
+        "xp_proximo": 60038,
+        "xp_acumulada_proximo": 421370,
+        "xp_monstro_base": 4887,
+        "pv_base": 635
+      },
+      {
+        "nivel": 24,
+        "xp_piso": 421370,
+        "xp_proximo": 67850,
+        "xp_acumulada_proximo": 489220,
+        "xp_monstro_base": 5338,
+        "pv_base": 660
+      },
+      {
+        "nivel": 25,
+        "xp_piso": 489220,
+        "xp_proximo": 76471,
+        "xp_acumulada_proximo": 565691,
+        "xp_monstro_base": 5823,
+        "pv_base": 685
+      },
+      {
+        "nivel": 26,
+        "xp_piso": 565691,
+        "xp_proximo": 85983,
+        "xp_acumulada_proximo": 651674,
+        "xp_monstro_base": 6345,
+        "pv_base": 710
+      },
+      {
+        "nivel": 27,
+        "xp_piso": 651674,
+        "xp_proximo": 96453,
+        "xp_acumulada_proximo": 748127,
+        "xp_monstro_base": 6906,
+        "pv_base": 735
+      },
+      {
+        "nivel": 28,
+        "xp_piso": 748127,
+        "xp_proximo": 107986,
+        "xp_acumulada_proximo": 856113,
+        "xp_monstro_base": 7510,
+        "pv_base": 760
+      },
+      {
+        "nivel": 29,
+        "xp_piso": 856113,
+        "xp_proximo": 120658,
+        "xp_acumulada_proximo": 976771,
+        "xp_monstro_base": 8159,
+        "pv_base": 785
+      },
+      {
+        "nivel": 30,
+        "xp_piso": 976771,
+        "xp_proximo": 134551,
+        "xp_acumulada_proximo": 1111322,
+        "xp_monstro_base": 8855,
+        "pv_base": 810
+      },
+      {
+        "nivel": 31,
+        "xp_piso": 1111322,
+        "xp_proximo": 149763,
+        "xp_acumulada_proximo": 1261085,
+        "xp_monstro_base": 9601,
+        "pv_base": 835
+      },
+      {
+        "nivel": 32,
+        "xp_piso": 1261085,
+        "xp_proximo": 166416,
+        "xp_acumulada_proximo": 1427501,
+        "xp_monstro_base": 10401,
+        "pv_base": 860
+      },
+      {
+        "nivel": 33,
+        "xp_piso": 1427501,
+        "xp_proximo": 184601,
+        "xp_acumulada_proximo": 1612102,
+        "xp_monstro_base": 11257,
+        "pv_base": 885
+      },
+      {
+        "nivel": 34,
+        "xp_piso": 1612102,
+        "xp_proximo": 204430,
+        "xp_acumulada_proximo": 1816532,
+        "xp_monstro_base": 12172,
+        "pv_base": 910
+      },
+      {
+        "nivel": 35,
+        "xp_piso": 1816532,
+        "xp_proximo": 226037,
+        "xp_acumulada_proximo": 2042569,
+        "xp_monstro_base": 13150,
+        "pv_base": 935
+      },
+      {
+        "nivel": 36,
+        "xp_piso": 2042569,
+        "xp_proximo": 249544,
+        "xp_acumulada_proximo": 2292113,
+        "xp_monstro_base": 14194,
+        "pv_base": 960
+      },
+      {
+        "nivel": 37,
+        "xp_piso": 2292113,
+        "xp_proximo": 275093,
+        "xp_acumulada_proximo": 2567206,
+        "xp_monstro_base": 15308,
+        "pv_base": 985
+      },
+      {
+        "nivel": 38,
+        "xp_piso": 2567206,
+        "xp_proximo": 302798,
+        "xp_acumulada_proximo": 2870004,
+        "xp_monstro_base": 16494,
+        "pv_base": 1010
+      },
+      {
+        "nivel": 39,
+        "xp_piso": 2870004,
+        "xp_proximo": 332810,
+        "xp_acumulada_proximo": 3202814,
+        "xp_monstro_base": 17756,
+        "pv_base": 1035
+      },
+      {
+        "nivel": 40,
+        "xp_piso": 3202814,
+        "xp_proximo": 365308,
+        "xp_acumulada_proximo": 3568122,
+        "xp_monstro_base": 19099,
+        "pv_base": 1060
+      },
+      {
+        "nivel": 41,
+        "xp_piso": 3568122,
+        "xp_proximo": 400434,
+        "xp_acumulada_proximo": 3968556,
+        "xp_monstro_base": 20526,
+        "pv_base": 1085
+      },
+      {
+        "nivel": 42,
+        "xp_piso": 3968556,
+        "xp_proximo": 438340,
+        "xp_acumulada_proximo": 4406896,
+        "xp_monstro_base": 22040,
+        "pv_base": 1110
+      },
+      {
+        "nivel": 43,
+        "xp_piso": 4406896,
+        "xp_proximo": 479217,
+        "xp_acumulada_proximo": 4886113,
+        "xp_monstro_base": 23646,
+        "pv_base": 1135
+      },
+      {
+        "nivel": 44,
+        "xp_piso": 4886113,
+        "xp_proximo": 523246,
+        "xp_acumulada_proximo": 5409359,
+        "xp_monstro_base": 25348,
+        "pv_base": 1160
+      },
+      {
+        "nivel": 45,
+        "xp_piso": 5409359,
+        "xp_proximo": 570611,
+        "xp_acumulada_proximo": 5979970,
+        "xp_monstro_base": 27150,
+        "pv_base": 1185
+      },
+      {
+        "nivel": 46,
+        "xp_piso": 5979970,
+        "xp_proximo": 621501,
+        "xp_acumulada_proximo": 6601471,
+        "xp_monstro_base": 29056,
+        "pv_base": 1210
+      },
+      {
+        "nivel": 47,
+        "xp_piso": 6601471,
+        "xp_proximo": 676113,
+        "xp_acumulada_proximo": 7277584,
+        "xp_monstro_base": 31070,
+        "pv_base": 1235
+      },
+      {
+        "nivel": 48,
+        "xp_piso": 7277584,
+        "xp_proximo": 734691,
+        "xp_acumulada_proximo": 8012275,
+        "xp_monstro_base": 33198,
+        "pv_base": 1260
+      },
+      {
+        "nivel": 49,
+        "xp_piso": 8012275,
+        "xp_proximo": 797420,
+        "xp_acumulada_proximo": 8809695,
+        "xp_monstro_base": 35443,
+        "pv_base": 1285
+      },
+      {
+        "nivel": 50,
+        "xp_piso": 8809695,
+        "xp_proximo": 864535,
+        "xp_acumulada_proximo": 9674230,
+        "xp_monstro_base": 37810,
+        "pv_base": 1310
+      },
+      {
+        "nivel": 51,
+        "xp_piso": 9674230,
+        "xp_proximo": 907796,
+        "xp_acumulada_proximo": 10582026,
+        "xp_monstro_base": 39078,
+        "pv_base": 1335
+      },
+      {
+        "nivel": 52,
+        "xp_piso": 10582026,
+        "xp_proximo": 952964,
+        "xp_acumulada_proximo": 11534990,
+        "xp_monstro_base": 40390,
+        "pv_base": 1360
+      },
+      {
+        "nivel": 53,
+        "xp_piso": 11534990,
+        "xp_proximo": 1000058,
+        "xp_acumulada_proximo": 12535048,
+        "xp_monstro_base": 41745,
+        "pv_base": 1385
+      },
+      {
+        "nivel": 54,
+        "xp_piso": 12535048,
+        "xp_proximo": 1049193,
+        "xp_acumulada_proximo": 13584241,
+        "xp_monstro_base": 43146,
+        "pv_base": 1410
+      },
+      {
+        "nivel": 55,
+        "xp_piso": 13584241,
+        "xp_proximo": 1100441,
+        "xp_acumulada_proximo": 14684682,
+        "xp_monstro_base": 44594,
+        "pv_base": 1435
+      },
+      {
+        "nivel": 56,
+        "xp_piso": 14684682,
+        "xp_proximo": 1153871,
+        "xp_acumulada_proximo": 15838553,
+        "xp_monstro_base": 46090,
+        "pv_base": 1460
+      },
+      {
+        "nivel": 57,
+        "xp_piso": 15838553,
+        "xp_proximo": 1209607,
+        "xp_acumulada_proximo": 17048160,
+        "xp_monstro_base": 47637,
+        "pv_base": 1485
+      },
+      {
+        "nivel": 58,
+        "xp_piso": 17048160,
+        "xp_proximo": 1267725,
+        "xp_acumulada_proximo": 18315885,
+        "xp_monstro_base": 49236,
+        "pv_base": 1510
+      },
+      {
+        "nivel": 59,
+        "xp_piso": 18315885,
+        "xp_proximo": 1328303,
+        "xp_acumulada_proximo": 19644188,
+        "xp_monstro_base": 50888,
+        "pv_base": 1535
+      },
+      {
+        "nivel": 60,
+        "xp_piso": 19644188,
+        "xp_proximo": 1391470,
+        "xp_acumulada_proximo": 21035658,
+        "xp_monstro_base": 52596,
+        "pv_base": 1560
+      },
+      {
+        "nivel": 61,
+        "xp_piso": 21035658,
+        "xp_proximo": 1457308,
+        "xp_acumulada_proximo": 22492966,
+        "xp_monstro_base": 54361,
+        "pv_base": 1585
+      },
+      {
+        "nivel": 62,
+        "xp_piso": 22492966,
+        "xp_proximo": 1525927,
+        "xp_acumulada_proximo": 24018893,
+        "xp_monstro_base": 56185,
+        "pv_base": 1610
+      },
+      {
+        "nivel": 63,
+        "xp_piso": 24018893,
+        "xp_proximo": 1597439,
+        "xp_acumulada_proximo": 25616332,
+        "xp_monstro_base": 58070,
+        "pv_base": 1635
+      },
+      {
+        "nivel": 64,
+        "xp_piso": 25616332,
+        "xp_proximo": 1671986,
+        "xp_acumulada_proximo": 27288318,
+        "xp_monstro_base": 60019,
+        "pv_base": 1660
+      },
+      {
+        "nivel": 65,
+        "xp_piso": 27288318,
+        "xp_proximo": 1749659,
+        "xp_acumulada_proximo": 29037977,
+        "xp_monstro_base": 62033,
+        "pv_base": 1685
+      },
+      {
+        "nivel": 66,
+        "xp_piso": 29037977,
+        "xp_proximo": 1830606,
+        "xp_acumulada_proximo": 30868583,
+        "xp_monstro_base": 64115,
+        "pv_base": 1710
+      },
+      {
+        "nivel": 67,
+        "xp_piso": 30868583,
+        "xp_proximo": 1914920,
+        "xp_acumulada_proximo": 32783503,
+        "xp_monstro_base": 66266,
+        "pv_base": 1735
+      },
+      {
+        "nivel": 68,
+        "xp_piso": 32783503,
+        "xp_proximo": 2002785,
+        "xp_acumulada_proximo": 34786288,
+        "xp_monstro_base": 68490,
+        "pv_base": 1760
+      },
+      {
+        "nivel": 69,
+        "xp_piso": 34786288,
+        "xp_proximo": 2094300,
+        "xp_acumulada_proximo": 36880588,
+        "xp_monstro_base": 70788,
+        "pv_base": 1785
+      },
+      {
+        "nivel": 70,
+        "xp_piso": 36880588,
+        "xp_proximo": 2189656,
+        "xp_acumulada_proximo": 39070244,
+        "xp_monstro_base": 73164,
+        "pv_base": 1810
+      },
+      {
+        "nivel": 71,
+        "xp_piso": 39070244,
+        "xp_proximo": 2288957,
+        "xp_acumulada_proximo": 41359201,
+        "xp_monstro_base": 75619,
+        "pv_base": 1835
+      },
+      {
+        "nivel": 72,
+        "xp_piso": 41359201,
+        "xp_proximo": 2392400,
+        "xp_acumulada_proximo": 43751601,
+        "xp_monstro_base": 78157,
+        "pv_base": 1860
+      },
+      {
+        "nivel": 73,
+        "xp_piso": 43751601,
+        "xp_proximo": 2500127,
+        "xp_acumulada_proximo": 46251728,
+        "xp_monstro_base": 80780,
+        "pv_base": 1885
+      },
+      {
+        "nivel": 74,
+        "xp_piso": 46251728,
+        "xp_proximo": 2612281,
+        "xp_acumulada_proximo": 48864009,
+        "xp_monstro_base": 83490,
+        "pv_base": 1910
+      },
+      {
+        "nivel": 75,
+        "xp_piso": 48864009,
+        "xp_proximo": 2729101,
+        "xp_acumulada_proximo": 51593110,
+        "xp_monstro_base": 86292,
+        "pv_base": 1935
+      },
+      {
+        "nivel": 76,
+        "xp_piso": 51593110,
+        "xp_proximo": 2850738,
+        "xp_acumulada_proximo": 54443848,
+        "xp_monstro_base": 89188,
+        "pv_base": 1960
+      },
+      {
+        "nivel": 77,
+        "xp_piso": 54443848,
+        "xp_proximo": 2977378,
+        "xp_acumulada_proximo": 57421226,
+        "xp_monstro_base": 92181,
+        "pv_base": 1985
+      },
+      {
+        "nivel": 78,
+        "xp_piso": 57421226,
+        "xp_proximo": 3109210,
+        "xp_acumulada_proximo": 60530436,
+        "xp_monstro_base": 95274,
+        "pv_base": 2010
+      },
+      {
+        "nivel": 79,
+        "xp_piso": 60530436,
+        "xp_proximo": 3246460,
+        "xp_acumulada_proximo": 63776896,
+        "xp_monstro_base": 98471,
+        "pv_base": 2035
+      },
+      {
+        "nivel": 80,
+        "xp_piso": 63776896,
+        "xp_proximo": 3389357,
+        "xp_acumulada_proximo": 67166253,
+        "xp_monstro_base": 101776,
+        "pv_base": 2060
+      },
+      {
+        "nivel": 81,
+        "xp_piso": 67166253,
+        "xp_proximo": 3538071,
+        "xp_acumulada_proximo": 70704324,
+        "xp_monstro_base": 105191,
+        "pv_base": 2085
+      },
+      {
+        "nivel": 82,
+        "xp_piso": 70704324,
+        "xp_proximo": 3692874,
+        "xp_acumulada_proximo": 74397198,
+        "xp_monstro_base": 108721,
+        "pv_base": 2110
+      },
+      {
+        "nivel": 83,
+        "xp_piso": 74397198,
+        "xp_proximo": 3854010,
+        "xp_acumulada_proximo": 78251208,
+        "xp_monstro_base": 112370,
+        "pv_base": 2135
+      },
+      {
+        "nivel": 84,
+        "xp_piso": 78251208,
+        "xp_proximo": 4021694,
+        "xp_acumulada_proximo": 82272902,
+        "xp_monstro_base": 116141,
+        "pv_base": 2160
+      },
+      {
+        "nivel": 85,
+        "xp_piso": 82272902,
+        "xp_proximo": 4196178,
+        "xp_acumulada_proximo": 86469080,
+        "xp_monstro_base": 120038,
+        "pv_base": 2185
+      },
+      {
+        "nivel": 86,
+        "xp_piso": 86469080,
+        "xp_proximo": 4377756,
+        "xp_acumulada_proximo": 90846836,
+        "xp_monstro_base": 124066,
+        "pv_base": 2210
+      },
+      {
+        "nivel": 87,
+        "xp_piso": 90846836,
+        "xp_proximo": 4566727,
+        "xp_acumulada_proximo": 95413563,
+        "xp_monstro_base": 128230,
+        "pv_base": 2235
+      },
+      {
+        "nivel": 88,
+        "xp_piso": 95413563,
+        "xp_proximo": 4763324,
+        "xp_acumulada_proximo": 100176887,
+        "xp_monstro_base": 132533,
+        "pv_base": 2260
+      },
+      {
+        "nivel": 89,
+        "xp_piso": 100176887,
+        "xp_proximo": 4967858,
+        "xp_acumulada_proximo": 105144745,
+        "xp_monstro_base": 136980,
+        "pv_base": 2285
+      },
+      {
+        "nivel": 90,
+        "xp_piso": 105144745,
+        "xp_proximo": 5180679,
+        "xp_acumulada_proximo": 110325424,
+        "xp_monstro_base": 141577,
+        "pv_base": 2310
+      },
+      {
+        "nivel": 91,
+        "xp_piso": 110325424,
+        "xp_proximo": 5402074,
+        "xp_acumulada_proximo": 115727498,
+        "xp_monstro_base": 146328,
+        "pv_base": 2335
+      },
+      {
+        "nivel": 92,
+        "xp_piso": 115727498,
+        "xp_proximo": 5632370,
+        "xp_acumulada_proximo": 121359868,
+        "xp_monstro_base": 151238,
+        "pv_base": 2360
+      },
+      {
+        "nivel": 93,
+        "xp_piso": 121359868,
+        "xp_proximo": 5871976,
+        "xp_acumulada_proximo": 127231844,
+        "xp_monstro_base": 156314,
+        "pv_base": 2385
+      },
+      {
+        "nivel": 94,
+        "xp_piso": 127231844,
+        "xp_proximo": 6121156,
+        "xp_acumulada_proximo": 133353000,
+        "xp_monstro_base": 161559,
+        "pv_base": 2410
+      },
+      {
+        "nivel": 95,
+        "xp_piso": 133353000,
+        "xp_proximo": 6380371,
+        "xp_acumulada_proximo": 139733371,
+        "xp_monstro_base": 166981,
+        "pv_base": 2435
+      },
+      {
+        "nivel": 96,
+        "xp_piso": 139733371,
+        "xp_proximo": 6649937,
+        "xp_acumulada_proximo": 146383308,
+        "xp_monstro_base": 172584,
+        "pv_base": 2460
+      },
+      {
+        "nivel": 97,
+        "xp_piso": 146383308,
+        "xp_proximo": 6930328,
+        "xp_acumulada_proximo": 153313636,
+        "xp_monstro_base": 178376,
+        "pv_base": 2485
+      },
+      {
+        "nivel": 98,
+        "xp_piso": 153313636,
+        "xp_proximo": 7313300,
+        "xp_acumulada_proximo": 160626936,
+        "xp_monstro_base": 184362,
+        "pv_base": 2510
+      },
+      {
+        "nivel": 99,
+        "xp_piso": 160626936,
+        "xp_proximo": 8059199,
+        "xp_acumulada_proximo": 168686135,
+        "xp_monstro_base": 190548,
+        "pv_base": 2535
+      },
+      {
+        "nivel": 100,
+        "xp_piso": 168686135,
+        "xp_proximo": 0,
+        "xp_acumulada_proximo": null,
+        "xp_monstro_base": 196943,
+        "pv_base": 2560
+      }
+    ],
+    "fatores_xp_tipo": {
+      "ameaca_genetica": 20.0,
+      "arquimonstro": 8.0,
+      "boss": 8.0,
+      "mob": 1.0,
+      "raro": 3.0
+    },
+    "diferenca_sem_penalidade": 10,
+    "diferenca_multiplicador_minimo": 35,
+    "multiplicador_diferenca_minimo": 0.03,
+    "evo_bonus_pct_por_ponto": 1,
+    "pontos_por_nivel": {
+      "1": {
+        "vitalidade": 1,
+        "potencia": 0,
+        "mobilidade": 0,
+        "precisao": 0,
+        "especialidade": 0
+      },
+      "2": {
+        "vitalidade": 1,
+        "potencia": 1,
+        "mobilidade": 0,
+        "precisao": 0,
+        "especialidade": 0
+      },
+      "3": {
+        "vitalidade": 1,
+        "potencia": 1,
+        "mobilidade": 1,
+        "precisao": 0,
+        "especialidade": 0
+      },
+      "4": {
+        "vitalidade": 1,
+        "potencia": 1,
+        "mobilidade": 1,
+        "precisao": 1,
+        "especialidade": 0
+      },
+      "5": {
+        "vitalidade": 2,
+        "potencia": 1,
+        "mobilidade": 1,
+        "precisao": 1,
+        "especialidade": 0
+      },
+      "6": {
+        "vitalidade": 2,
+        "potencia": 2,
+        "mobilidade": 1,
+        "precisao": 1,
+        "especialidade": 0
+      },
+      "7": {
+        "vitalidade": 2,
+        "potencia": 2,
+        "mobilidade": 2,
+        "precisao": 1,
+        "especialidade": 0
+      },
+      "8": {
+        "vitalidade": 2,
+        "potencia": 2,
+        "mobilidade": 2,
+        "precisao": 2,
+        "especialidade": 0
+      },
+      "9": {
+        "vitalidade": 3,
+        "potencia": 2,
+        "mobilidade": 2,
+        "precisao": 2,
+        "especialidade": 0
+      },
+      "10": {
+        "vitalidade": 3,
+        "potencia": 3,
+        "mobilidade": 2,
+        "precisao": 2,
+        "especialidade": 0
+      },
+      "11": {
+        "vitalidade": 3,
+        "potencia": 3,
+        "mobilidade": 3,
+        "precisao": 2,
+        "especialidade": 0
+      },
+      "12": {
+        "vitalidade": 3,
+        "potencia": 3,
+        "mobilidade": 3,
+        "precisao": 3,
+        "especialidade": 0
+      },
+      "13": {
+        "vitalidade": 4,
+        "potencia": 3,
+        "mobilidade": 3,
+        "precisao": 3,
+        "especialidade": 0
+      },
+      "14": {
+        "vitalidade": 4,
+        "potencia": 4,
+        "mobilidade": 3,
+        "precisao": 3,
+        "especialidade": 0
+      },
+      "15": {
+        "vitalidade": 4,
+        "potencia": 4,
+        "mobilidade": 4,
+        "precisao": 3,
+        "especialidade": 0
+      },
+      "16": {
+        "vitalidade": 4,
+        "potencia": 4,
+        "mobilidade": 4,
+        "precisao": 4,
+        "especialidade": 0
+      },
+      "17": {
+        "vitalidade": 5,
+        "potencia": 4,
+        "mobilidade": 4,
+        "precisao": 4,
+        "especialidade": 0
+      },
+      "18": {
+        "vitalidade": 5,
+        "potencia": 5,
+        "mobilidade": 4,
+        "precisao": 4,
+        "especialidade": 0
+      },
+      "19": {
+        "vitalidade": 5,
+        "potencia": 5,
+        "mobilidade": 5,
+        "precisao": 4,
+        "especialidade": 0
+      },
+      "20": {
+        "vitalidade": 5,
+        "potencia": 5,
+        "mobilidade": 5,
+        "precisao": 5,
+        "especialidade": 0
+      },
+      "21": {
+        "vitalidade": 6,
+        "potencia": 5,
+        "mobilidade": 5,
+        "precisao": 5,
+        "especialidade": 0
+      },
+      "22": {
+        "vitalidade": 6,
+        "potencia": 6,
+        "mobilidade": 5,
+        "precisao": 5,
+        "especialidade": 0
+      },
+      "23": {
+        "vitalidade": 6,
+        "potencia": 6,
+        "mobilidade": 6,
+        "precisao": 5,
+        "especialidade": 0
+      },
+      "24": {
+        "vitalidade": 6,
+        "potencia": 6,
+        "mobilidade": 6,
+        "precisao": 6,
+        "especialidade": 0
+      },
+      "25": {
+        "vitalidade": 7,
+        "potencia": 6,
+        "mobilidade": 6,
+        "precisao": 6,
+        "especialidade": 1
+      },
+      "26": {
+        "vitalidade": 7,
+        "potencia": 7,
+        "mobilidade": 6,
+        "precisao": 6,
+        "especialidade": 1
+      },
+      "27": {
+        "vitalidade": 7,
+        "potencia": 7,
+        "mobilidade": 7,
+        "precisao": 6,
+        "especialidade": 1
+      },
+      "28": {
+        "vitalidade": 7,
+        "potencia": 7,
+        "mobilidade": 7,
+        "precisao": 7,
+        "especialidade": 1
+      },
+      "29": {
+        "vitalidade": 8,
+        "potencia": 7,
+        "mobilidade": 7,
+        "precisao": 7,
+        "especialidade": 1
+      },
+      "30": {
+        "vitalidade": 8,
+        "potencia": 8,
+        "mobilidade": 7,
+        "precisao": 7,
+        "especialidade": 1
+      },
+      "31": {
+        "vitalidade": 8,
+        "potencia": 8,
+        "mobilidade": 8,
+        "precisao": 7,
+        "especialidade": 1
+      },
+      "32": {
+        "vitalidade": 8,
+        "potencia": 8,
+        "mobilidade": 8,
+        "precisao": 8,
+        "especialidade": 1
+      },
+      "33": {
+        "vitalidade": 9,
+        "potencia": 8,
+        "mobilidade": 8,
+        "precisao": 8,
+        "especialidade": 1
+      },
+      "34": {
+        "vitalidade": 9,
+        "potencia": 9,
+        "mobilidade": 8,
+        "precisao": 8,
+        "especialidade": 1
+      },
+      "35": {
+        "vitalidade": 9,
+        "potencia": 9,
+        "mobilidade": 9,
+        "precisao": 8,
+        "especialidade": 1
+      },
+      "36": {
+        "vitalidade": 9,
+        "potencia": 9,
+        "mobilidade": 9,
+        "precisao": 9,
+        "especialidade": 1
+      },
+      "37": {
+        "vitalidade": 10,
+        "potencia": 9,
+        "mobilidade": 9,
+        "precisao": 9,
+        "especialidade": 1
+      },
+      "38": {
+        "vitalidade": 10,
+        "potencia": 10,
+        "mobilidade": 9,
+        "precisao": 9,
+        "especialidade": 1
+      },
+      "39": {
+        "vitalidade": 10,
+        "potencia": 10,
+        "mobilidade": 10,
+        "precisao": 9,
+        "especialidade": 1
+      },
+      "40": {
+        "vitalidade": 10,
+        "potencia": 10,
+        "mobilidade": 10,
+        "precisao": 10,
+        "especialidade": 1
+      },
+      "41": {
+        "vitalidade": 11,
+        "potencia": 10,
+        "mobilidade": 10,
+        "precisao": 10,
+        "especialidade": 1
+      },
+      "42": {
+        "vitalidade": 11,
+        "potencia": 11,
+        "mobilidade": 10,
+        "precisao": 10,
+        "especialidade": 1
+      },
+      "43": {
+        "vitalidade": 11,
+        "potencia": 11,
+        "mobilidade": 11,
+        "precisao": 10,
+        "especialidade": 1
+      },
+      "44": {
+        "vitalidade": 11,
+        "potencia": 11,
+        "mobilidade": 11,
+        "precisao": 11,
+        "especialidade": 1
+      },
+      "45": {
+        "vitalidade": 12,
+        "potencia": 11,
+        "mobilidade": 11,
+        "precisao": 11,
+        "especialidade": 1
+      },
+      "46": {
+        "vitalidade": 12,
+        "potencia": 12,
+        "mobilidade": 11,
+        "precisao": 11,
+        "especialidade": 1
+      },
+      "47": {
+        "vitalidade": 12,
+        "potencia": 12,
+        "mobilidade": 12,
+        "precisao": 11,
+        "especialidade": 1
+      },
+      "48": {
+        "vitalidade": 12,
+        "potencia": 12,
+        "mobilidade": 12,
+        "precisao": 12,
+        "especialidade": 1
+      },
+      "49": {
+        "vitalidade": 13,
+        "potencia": 12,
+        "mobilidade": 12,
+        "precisao": 12,
+        "especialidade": 1
+      },
+      "50": {
+        "vitalidade": 13,
+        "potencia": 13,
+        "mobilidade": 12,
+        "precisao": 12,
+        "especialidade": 2
+      },
+      "51": {
+        "vitalidade": 13,
+        "potencia": 13,
+        "mobilidade": 13,
+        "precisao": 12,
+        "especialidade": 2
+      },
+      "52": {
+        "vitalidade": 13,
+        "potencia": 13,
+        "mobilidade": 13,
+        "precisao": 13,
+        "especialidade": 2
+      },
+      "53": {
+        "vitalidade": 14,
+        "potencia": 13,
+        "mobilidade": 13,
+        "precisao": 13,
+        "especialidade": 2
+      },
+      "54": {
+        "vitalidade": 14,
+        "potencia": 14,
+        "mobilidade": 13,
+        "precisao": 13,
+        "especialidade": 2
+      },
+      "55": {
+        "vitalidade": 14,
+        "potencia": 14,
+        "mobilidade": 14,
+        "precisao": 13,
+        "especialidade": 2
+      },
+      "56": {
+        "vitalidade": 14,
+        "potencia": 14,
+        "mobilidade": 14,
+        "precisao": 14,
+        "especialidade": 2
+      },
+      "57": {
+        "vitalidade": 15,
+        "potencia": 14,
+        "mobilidade": 14,
+        "precisao": 14,
+        "especialidade": 2
+      },
+      "58": {
+        "vitalidade": 15,
+        "potencia": 15,
+        "mobilidade": 14,
+        "precisao": 14,
+        "especialidade": 2
+      },
+      "59": {
+        "vitalidade": 15,
+        "potencia": 15,
+        "mobilidade": 15,
+        "precisao": 14,
+        "especialidade": 2
+      },
+      "60": {
+        "vitalidade": 15,
+        "potencia": 15,
+        "mobilidade": 15,
+        "precisao": 15,
+        "especialidade": 2
+      },
+      "61": {
+        "vitalidade": 16,
+        "potencia": 15,
+        "mobilidade": 15,
+        "precisao": 15,
+        "especialidade": 2
+      },
+      "62": {
+        "vitalidade": 16,
+        "potencia": 16,
+        "mobilidade": 15,
+        "precisao": 15,
+        "especialidade": 2
+      },
+      "63": {
+        "vitalidade": 16,
+        "potencia": 16,
+        "mobilidade": 16,
+        "precisao": 15,
+        "especialidade": 2
+      },
+      "64": {
+        "vitalidade": 16,
+        "potencia": 16,
+        "mobilidade": 16,
+        "precisao": 16,
+        "especialidade": 2
+      },
+      "65": {
+        "vitalidade": 17,
+        "potencia": 16,
+        "mobilidade": 16,
+        "precisao": 16,
+        "especialidade": 2
+      },
+      "66": {
+        "vitalidade": 17,
+        "potencia": 17,
+        "mobilidade": 16,
+        "precisao": 16,
+        "especialidade": 2
+      },
+      "67": {
+        "vitalidade": 17,
+        "potencia": 17,
+        "mobilidade": 17,
+        "precisao": 16,
+        "especialidade": 2
+      },
+      "68": {
+        "vitalidade": 17,
+        "potencia": 17,
+        "mobilidade": 17,
+        "precisao": 17,
+        "especialidade": 2
+      },
+      "69": {
+        "vitalidade": 18,
+        "potencia": 17,
+        "mobilidade": 17,
+        "precisao": 17,
+        "especialidade": 2
+      },
+      "70": {
+        "vitalidade": 18,
+        "potencia": 18,
+        "mobilidade": 17,
+        "precisao": 17,
+        "especialidade": 2
+      },
+      "71": {
+        "vitalidade": 18,
+        "potencia": 18,
+        "mobilidade": 18,
+        "precisao": 17,
+        "especialidade": 2
+      },
+      "72": {
+        "vitalidade": 18,
+        "potencia": 18,
+        "mobilidade": 18,
+        "precisao": 18,
+        "especialidade": 2
+      },
+      "73": {
+        "vitalidade": 19,
+        "potencia": 18,
+        "mobilidade": 18,
+        "precisao": 18,
+        "especialidade": 2
+      },
+      "74": {
+        "vitalidade": 19,
+        "potencia": 19,
+        "mobilidade": 18,
+        "precisao": 18,
+        "especialidade": 2
+      },
+      "75": {
+        "vitalidade": 19,
+        "potencia": 19,
+        "mobilidade": 19,
+        "precisao": 18,
+        "especialidade": 3
+      },
+      "76": {
+        "vitalidade": 19,
+        "potencia": 19,
+        "mobilidade": 19,
+        "precisao": 19,
+        "especialidade": 3
+      },
+      "77": {
+        "vitalidade": 20,
+        "potencia": 19,
+        "mobilidade": 19,
+        "precisao": 19,
+        "especialidade": 3
+      },
+      "78": {
+        "vitalidade": 20,
+        "potencia": 20,
+        "mobilidade": 19,
+        "precisao": 19,
+        "especialidade": 3
+      },
+      "79": {
+        "vitalidade": 20,
+        "potencia": 20,
+        "mobilidade": 20,
+        "precisao": 19,
+        "especialidade": 3
+      },
+      "80": {
+        "vitalidade": 20,
+        "potencia": 20,
+        "mobilidade": 20,
+        "precisao": 20,
+        "especialidade": 3
+      },
+      "81": {
+        "vitalidade": 21,
+        "potencia": 20,
+        "mobilidade": 20,
+        "precisao": 20,
+        "especialidade": 3
+      },
+      "82": {
+        "vitalidade": 21,
+        "potencia": 21,
+        "mobilidade": 20,
+        "precisao": 20,
+        "especialidade": 3
+      },
+      "83": {
+        "vitalidade": 21,
+        "potencia": 21,
+        "mobilidade": 21,
+        "precisao": 20,
+        "especialidade": 3
+      },
+      "84": {
+        "vitalidade": 21,
+        "potencia": 21,
+        "mobilidade": 21,
+        "precisao": 21,
+        "especialidade": 3
+      },
+      "85": {
+        "vitalidade": 22,
+        "potencia": 21,
+        "mobilidade": 21,
+        "precisao": 21,
+        "especialidade": 3
+      },
+      "86": {
+        "vitalidade": 22,
+        "potencia": 22,
+        "mobilidade": 21,
+        "precisao": 21,
+        "especialidade": 3
+      },
+      "87": {
+        "vitalidade": 22,
+        "potencia": 22,
+        "mobilidade": 22,
+        "precisao": 21,
+        "especialidade": 3
+      },
+      "88": {
+        "vitalidade": 22,
+        "potencia": 22,
+        "mobilidade": 22,
+        "precisao": 22,
+        "especialidade": 3
+      },
+      "89": {
+        "vitalidade": 23,
+        "potencia": 22,
+        "mobilidade": 22,
+        "precisao": 22,
+        "especialidade": 3
+      },
+      "90": {
+        "vitalidade": 23,
+        "potencia": 23,
+        "mobilidade": 22,
+        "precisao": 22,
+        "especialidade": 3
+      },
+      "91": {
+        "vitalidade": 23,
+        "potencia": 23,
+        "mobilidade": 23,
+        "precisao": 22,
+        "especialidade": 3
+      },
+      "92": {
+        "vitalidade": 23,
+        "potencia": 23,
+        "mobilidade": 23,
+        "precisao": 23,
+        "especialidade": 3
+      },
+      "93": {
+        "vitalidade": 24,
+        "potencia": 23,
+        "mobilidade": 23,
+        "precisao": 23,
+        "especialidade": 3
+      },
+      "94": {
+        "vitalidade": 24,
+        "potencia": 24,
+        "mobilidade": 23,
+        "precisao": 23,
+        "especialidade": 3
+      },
+      "95": {
+        "vitalidade": 24,
+        "potencia": 24,
+        "mobilidade": 24,
+        "precisao": 23,
+        "especialidade": 3
+      },
+      "96": {
+        "vitalidade": 24,
+        "potencia": 24,
+        "mobilidade": 24,
+        "precisao": 24,
+        "especialidade": 3
+      },
+      "97": {
+        "vitalidade": 25,
+        "potencia": 24,
+        "mobilidade": 24,
+        "precisao": 24,
+        "especialidade": 3
+      },
+      "98": {
+        "vitalidade": 25,
+        "potencia": 25,
+        "mobilidade": 24,
+        "precisao": 24,
+        "especialidade": 3
+      },
+      "99": {
+        "vitalidade": 25,
+        "potencia": 25,
+        "mobilidade": 25,
+        "precisao": 24,
+        "especialidade": 3
+      },
+      "100": {
+        "vitalidade": 25,
+        "potencia": 25,
+        "mobilidade": 25,
+        "precisao": 25,
+        "especialidade": 4
+      }
+    }
+  },
+  "atributos": {
+    "classes_rede": [
+      "vigia",
+      "corruptor",
+      "reverente",
+      "luminar",
+      "predador",
+      "especialista"
+    ],
+    "arvores": [
+      {
+        "nome": "Vitalidade",
+        "id": "vitalidade",
+        "ramos": [
+          {
+            "nome": "PV (%)",
+            "ganhos_por_no": [
+              1,
+              1,
+              2,
+              2,
+              3,
+              3,
+              4,
+              4,
+              5,
+              5
+            ],
+            "custos_por_no": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "ramo_penalizado_index": 2
+          },
+          {
+            "nome": "Cura recebida (%)",
+            "ganhos_por_no": [
+              1,
+              1,
+              2,
+              2,
+              3,
+              3,
+              4,
+              4,
+              5,
+              5
+            ],
+            "custos_por_no": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "ramo_penalizado_index": 3
+          },
+          {
+            "nome": "Resistência geral",
+            "ganhos_por_no": [
+              6,
+              8,
+              10,
+              12,
+              14,
+              16,
+              18,
+              20,
+              22,
+              24
+            ],
+            "custos_por_no": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "ramo_penalizado_index": 4
+          },
+          {
+            "nome": "Barreira (cargas)",
+            "ganhos_por_no": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "custos_por_no": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "ramo_penalizado_index": 1
+          },
+          {
+            "nome": "PV em armadura (%)",
+            "ganhos_por_no": [
+              1,
+              1,
+              1,
+              2,
+              2,
+              2,
+              2,
+              3,
+              3,
+              3
+            ],
+            "custos_por_no": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "ramo_penalizado_index": 5
+          },
+          {
+            "nome": "PV bruto",
+            "ganhos_por_no": [
+              35,
+              45,
+              55,
+              65,
+              75,
+              85,
+              95,
+              105,
+              115,
+              125
+            ],
+            "custos_por_no": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "ramo_penalizado_index": 0
+          }
+        ]
+      },
+      {
+        "nome": "Potência",
+        "id": "potencia",
+        "ramos": [
+          {
+            "nome": "Físico",
+            "ganhos_por_no": [
+              147,
+              154,
+              161,
+              168,
+              175,
+              182,
+              189,
+              196,
+              203,
+              210,
+              217,
+              224,
+              231,
+              238,
+              245
+            ],
+            "custos_por_no": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "ramo_penalizado_index": 1
+          },
+          {
+            "nome": "Mágico",
+            "ganhos_por_no": [
+              147,
+              154,
+              161,
+              168,
+              175,
+              182,
+              189,
+              196,
+              203,
+              210,
+              217,
+              224,
+              231,
+              238,
+              245
+            ],
+            "custos_por_no": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "ramo_penalizado_index": 0
+          },
+          {
+            "nome": "Corpo a corpo",
+            "ganhos_por_no": [
+              210,
+              220,
+              230,
+              240,
+              250,
+              260,
+              270,
+              280,
+              290,
+              300,
+              310,
+              320,
+              330,
+              340,
+              350
+            ],
+            "custos_por_no": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "ramo_penalizado_index": 3
+          },
+          {
+            "nome": "Distância",
+            "ganhos_por_no": [
+              210,
+              220,
+              230,
+              240,
+              250,
+              260,
+              270,
+              280,
+              290,
+              300,
+              310,
+              320,
+              330,
+              340,
+              350
+            ],
+            "custos_por_no": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "ramo_penalizado_index": 2
+          }
+        ]
+      },
+      {
+        "nome": "Mobilidade",
+        "id": "mobilidade",
+        "ramos": [
+          {
+            "nome": "Evasão",
+            "ganhos_por_no": [
+              3.3,
+              3.9,
+              4.5,
+              5.1,
+              5.7,
+              6.3,
+              6.9,
+              7.5,
+              8.1,
+              8.7
+            ],
+            "custos_por_no": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "ramo_penalizado_index": 1
+          },
+          {
+            "nome": "Controle",
+            "ganhos_por_no": [
+              3.3,
+              3.9,
+              4.5,
+              5.1,
+              5.7,
+              6.3,
+              6.9,
+              7.5,
+              8.1,
+              8.7
+            ],
+            "custos_por_no": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "ramo_penalizado_index": 0
+          },
+          {
+            "nome": "Controle e evasão (cada)",
+            "ganhos_por_no": [
+              1.925,
+              2.275,
+              2.625,
+              2.975,
+              3.325,
+              3.675,
+              4.025,
+              4.375,
+              4.725,
+              5.075
+            ],
+            "custos_por_no": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "ramo_penalizado_index": 4
+          },
+          {
+            "nome": "Vontade",
+            "ganhos_por_no": [
+              1.1,
+              1.3,
+              1.5,
+              1.7,
+              1.9,
+              2.1,
+              2.3,
+              2.5,
+              2.7,
+              2.9
+            ],
+            "custos_por_no": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "ramo_penalizado_index": 2
+          },
+          {
+            "nome": "Iniciativa",
+            "ganhos_por_no": [
+              2.2,
+              2.6,
+              3.0,
+              3.4,
+              3.8,
+              4.2,
+              4.6,
+              5.0,
+              5.4,
+              5.8
+            ],
+            "custos_por_no": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "ramo_penalizado_index": 3
+          }
+        ]
+      },
+      {
+        "nome": "Precisão",
+        "id": "precisao",
+        "ramos": [
+          {
+            "nome": "Crítico (%)",
+            "ganhos_por_no": [
+              3,
+              4,
+              4,
+              5,
+              6,
+              6,
+              7,
+              8,
+              8,
+              9
+            ],
+            "custos_por_no": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "ramo_penalizado_index": 1
+          },
+          {
+            "nome": "Parada (%)",
+            "ganhos_por_no": [
+              3,
+              4,
+              4,
+              5,
+              6,
+              6,
+              7,
+              8,
+              8,
+              9
+            ],
+            "custos_por_no": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "ramo_penalizado_index": 0
+          },
+          {
+            "nome": "Cura bruta",
+            "ganhos_por_no": [
+              17,
+              23,
+              29,
+              35,
+              41,
+              47,
+              53,
+              59,
+              65,
+              71
+            ],
+            "custos_por_no": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "ramo_penalizado_index": 3
+          },
+          {
+            "nome": "Resistência crítica",
+            "ganhos_por_no": [
+              1,
+              3,
+              5,
+              7,
+              9,
+              11,
+              13,
+              15,
+              17,
+              19
+            ],
+            "custos_por_no": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "ramo_penalizado_index": 4
+          },
+          {
+            "nome": "Resistência costas",
+            "ganhos_por_no": [
+              1,
+              3,
+              5,
+              7,
+              9,
+              11,
+              13,
+              15,
+              17,
+              19
+            ],
+            "custos_por_no": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "ramo_penalizado_index": 2
+          }
+        ]
+      }
+    ],
+    "especialidade": [
+      "+1 PA",
+      "+1 PM",
+      "+1 Alcance",
+      "+1 PE",
+      "+20% armadura concedida",
+      "+10% danos infligidos",
+      "+50 resistência geral",
+      "+10% cura realizada",
+      "+10% dano indireto"
+    ],
+    "marcos": [
+      25,
+      50,
+      75,
+      100
+    ],
+    "selos_bonus_pct": [
+      0,
+      6,
+      12,
+      18,
+      24
+    ],
+    "selo_corrompido_penalidade_pct": 12,
+    "selo_corrompido_atributo_unico": true,
+    "legacy": {
+      "vitalidade": {
+        "pv_percentual": {
+          "limite": -1,
+          "especial": "pv_percentual",
+          "valor_especial": 0.04
+        },
+        "resistencia_geral": {
+          "limite": 10,
+          "efeitos": {
+            "resistencia_fisica": 0.1,
+            "resistencia_magica": 0.1
+          }
+        },
+        "barreira": {
+          "limite": 10,
+          "especial": "barreira"
+        },
+        "curas_recebidas": {
+          "limite": 5,
+          "efeitos": {
+            "curas_recebidas": 0.06
+          }
+        },
+        "armadura_percentual": {
+          "limite": 10,
+          "especial": "armadura_percentual",
+          "valor_especial": 0.04
+        }
+      },
+      "potencia": {
+        "dano_fisico": {
+          "limite": -1,
+          "efeitos": {
+            "dano_fisico": 5
+          }
+        },
+        "dano_elemental": {
+          "limite": -1,
+          "efeitos": {
+            "dano_magico": 5
+          }
+        },
+        "dano_corpo_a_corpo": {
+          "limite": 20,
+          "efeitos": {
+            "dano_corpo_a_corpo": 8
+          }
+        },
+        "dano_a_distancia": {
+          "limite": 20,
+          "efeitos": {
+            "dano_distancia": 8
+          }
+        },
+        "pontos_de_vida": {
+          "limite": -1,
+          "efeitos": {
+            "max_hp": 20
+          }
+        }
+      },
+      "mobilidade": {
+        "controle": {
+          "limite": -1,
+          "efeitos": {
+            "esquiva": 6
+          }
+        },
+        "evasao": {
+          "limite": -1,
+          "efeitos": {
+            "bloqueio": 6
+          }
+        },
+        "bloqueio_e_esquiva": {
+          "limite": -1,
+          "efeitos": {
+            "bloqueio": 4,
+            "esquiva": 4
+          }
+        },
+        "vontade": {
+          "limite": 20,
+          "efeitos": {
+            "vontade": 1
+          }
+        },
+        "iniciativa": {
+          "limite": 20,
+          "especial": "iniciativa",
+          "valor_especial": 4
+        }
+      },
+      "precisao": {
+        "acerto_critico": {
+          "limite": 20,
+          "efeitos": {
+            "acerto_critico": 0.01
+          }
+        },
+        "parada": {
+          "limite": 20,
+          "especial": "parada",
+          "valor_especial": 0.01
+        },
+        "cura": {
+          "limite": -1,
+          "efeitos": {
+            "cura": 8
+          }
+        },
+        "resistencia_critica": {
+          "limite": 20,
+          "efeitos": {
+            "resistencia_critica": 5
+          }
+        },
+        "resistencia_costas": {
+          "limite": 20,
+          "efeitos": {
+            "resistencia_costas": 5
+          }
+        }
+      },
+      "principal": {
+        "pa": {
+          "limite": 1,
+          "efeitos": {
+            "max_pa": 1
+          }
+        },
+        "pm_e_dano": {
+          "limite": 1,
+          "efeitos": {
+            "max_pm": 1,
+            "dano_fisico": 30,
+            "dano_magico": 20
+          }
+        },
+        "alcance_e_dano": {
+          "limite": 1,
+          "efeitos": {
+            "alcance_bonus": 1,
+            "dano_fisico": 30,
+            "dano_magico": 40
+          }
+        },
+        "pe": {
+          "limite": 1,
+          "efeitos": {
+            "max_pe": 2
+          }
+        },
+        "danos_infligidos": {
+          "limite": 1,
+          "efeitos": {
+            "dano_causado": 0.1
+          }
+        },
+        "resistencia_geral": {
+          "limite": 1,
+          "efeitos": {
+            "resistencia_fisica": 0.5,
+            "resistencia_magica": 0.5
+          }
+        }
+      }
+    }
+  },
+  "inventario": {
+    "abas": 3,
+    "slots_por_aba": 50,
+    "total_slots": 150,
+    "slots_genoma": [
+      "mitico",
+      "lendario",
+      "exaltado",
+      "prismatico"
+    ],
+    "tipos_armazenamento": [
+      "equipamento",
+      "genoma",
+      "capsula_genetica",
+      "recurso",
+      "consumivel",
+      "missao",
+      "outro"
+    ],
+    "equipamento_ativo": false,
+    "nova_matriz_ativa": false,
+    "drop_genoma_chance_base": {
+      "mitico": 0.04,
+      "lendario": 0.01,
+      "exaltado": 0.008,
+      "prismatico": 0.004
+    }
+  },
+  "sources": {
+    "data/genomas/genoma_01_vespa.tres": "38504f47e91c71d8df66e772f50063c9019d3fa2398a89485a1a652fcb13b2c5",
+    "data/genomas/genoma_02_louva_a_deus.tres": "c8a4866e372d360a712579d05756e554184a12e560790ea258f5980dfb7b1a91",
+    "data/genomas/genoma_03_aranha.tres": "1b2b30332b8309cce873fe9405cbf12a58c3cc4eae3e4cff04debafcba577135",
+    "data/genomas/genoma_04_polvo.tres": "ff444a4baa5a57cf07c28a99f60c6296978eb2d9282e46b49f1c089a9e6b2b2f",
+    "data/genomas/genoma_05_besouro_rinoceronte.tres": "1e700bff8ac8f9fb69f4136ee3e70f20213542fb407e0b43e3c3076324991898",
+    "data/genomas/genoma_06_agua_viva.tres": "266c7482b62b6cf26ccf7d1484ff995be2c7ce5b07b595f01b5e26aa866c1bc6",
+    "data/genomas/genoma_07_camaleao.tres": "4487f521f90fe02c22f0a367cdc57c6c994b1a494af2f6d5346731af67330b71",
+    "data/genomas/genoma_08_formiga.tres": "e4f6e8aef39633ac640a156c669699d8399426a9a52c44304cdab78eaf54d124",
+    "data/genomas/genoma_09_tartaruga.tres": "1313aa042744231cf38d2e74e20457eb2c2fd3dc22a3f4ff9f3c1a549c7a64b7",
+    "data/genomas/genoma_10_morcego.tres": "2b894aff027e933d5971fc9836c567a7f3f565cf2b6d8ee206563cd7b791985c",
+    "data/genomas/genoma_11_escorpiao.tres": "1949cf2dc1b7a78c8949a5361d6aaefc45f80d5ad4cfc7e8bffe1ee53a80b3d5",
+    "data/genomas/genoma_12_ra.tres": "3ddb37728ed0ed2c9fe62f60cd96fee749effa10ccf3a5d869c55548e8cabb2c",
+    "data/genomas/genoma_13_cavalo_marinho.tres": "3593c4ad77f947c6e34b6540f3cbfb0b70463cfbf34da680531e714617f80daa",
+    "data/genomas/genoma_14_tamandua.tres": "ebfb755a03d27c5dd664ff448e0dfdd25d1a6d8f7d678b380864bff0172a58f4",
+    "data/genomas/genoma_15_camarao_pistola.tres": "480ab7919d9844cdd6780b740e29ef85ec683d371ca262ba5b8dcb524184e296",
+    "data/genomas/genoma_16_porco_espinho.tres": "db2ac6feb115d97a665f03a685af6956200237ea73e44a33e8cd1df354a68856",
+    "data/genomas/genoma_17_aguia.tres": "fa394a5efae18039d88f02c1be374c620990c693996fb8145f9c116c8ccce859",
+    "data/genomas/genoma_18_axolote.tres": "6140c57a7b814ff74985621bf2eace94bcb11a7d28896617f7eb4154f7c4acc3",
+    "data/genomas/genoma_19_castor.tres": "889d3dc1ecb385d76518a4c155b71e0673ad7ca199163fba545009f5c5334078",
+    "data/genomas/genoma_20_tardigrado.tres": "c96f7c6b2b77ed6061322d047159ec093314964cc9e79bc13d139fbcdd7c78d6",
+    "data/genomas/genoma_21_louva_a_deus_marinho.tres": "ad2a2241fb2652d83e6be941804b39ac79f0922e4837ada5ff2a4c04976d482e",
+    "data/genomas/genoma_22_polvo_mimico.tres": "0bedcd273d7ec3a1dbc871887c63f8ecf0d0f77f88159116bc4ab977db90b2f6",
+    "data/genomas/genoma_23_enguia_eletrica.tres": "973c8556da33b4e0fc678180a43f31ed503680ba9eac2a739d397778e3e06b57",
+    "data/genomas/genoma_24_pica_pau.tres": "8502cc93fc07a2f11852fa7293a44564aced3a2145082bb3fef92c548c3330a5",
+    "data/genomas/genoma_25_urtiga.tres": "f4e9d5b79861f2f7e7ace09a8d3320b275b0b02729304e37e229390abb3abeb0",
+    "data/genomas/genoma_26_baleia_jubarte.tres": "36f2c4446509cee6b60b274536e528bf6a8a64ea6cc58ccc9dcc4961affce511",
+    "data/genomas/genoma_27_besouro_bombardeiro.tres": "2de0535b04ab1d86cf32480426fe2a75fa71a69434de2d059b44c27eab231acb",
+    "data/genomas/genoma_28_coruja.tres": "0b5a1ab8a40dfb49be22c5ee13bad216603da6f12cfc005807317442f4218602",
+    "data/genomas/genoma_29_arvore_baoba.tres": "7fd517f265b14e2165d7145df49e46243df2e4ad3491879728ebdd2e636837b1",
+    "data/genomas/genoma_30_lobo.tres": "642a8239bed13fdb4d1e7abaa8f9bee913ee4bec55acf8fc09c629c2aad38c5c",
+    "data/genomas/genoma_31_falcao.tres": "f48538acbd169dcf715116c48ce59622e56c23153ce7ac458b2872491530ddab",
+    "data/genomas/genoma_32_bico_de_jato.tres": "45326a070e45188555942229f7f2320c75c265d17e46705ad62df490730b1e18",
+    "data/genomas/genoma_33_cigarra.tres": "88aa3bc3e853c0414c6f592088d4b7ecbac0476ae138751ab96af0d3751cefd1",
+    "data/genomas/genoma_34_abelha.tres": "f32f1cc6fb78c4c1c97b276ea0c531da59a2493a4638fe8aff81ab01ac6ff225",
+    "data/genomas/genoma_35_lirio_da_paz.tres": "a666771132e3f06c4ced4b8fb46eaa58bf4918f1524ee7ea7c26699858a39ffa",
+    "data/genomas/genoma_36_fungo_cordyceps.tres": "f07bf05d8610cb010f9ec76134e369393f1c9c7f460d859335a4bca56159dc20",
+    "data/genomas/genoma_37_estrela_do_mar.tres": "4729f8f6da8da96abb7795c1efcbb9b79feb299a773f388a93c7c754ef2f6981",
+    "data/genomas/genoma_38_camaleao_pantera.tres": "0e04cc545ac3d3143fa9f42bfd47d3699001537df44c92bae7d13571801395ed",
+    "data/genomas/genoma_39_elefante.tres": "35347c4475f15be88dc51e5b083282e36e6e20b551250cbe608686f947c1d2a6",
+    "data/genomas/genoma_40_libelula.tres": "77e287294ebbd624e14227eff538b7cd0660412664fe13b493cf19312a53d5fb",
+    "data/genomas/genoma_41_dionaea.tres": "d4808f8cc48feee58bb2ce908398b5b878f634696637bbe654649b4989a19365",
+    "data/genomas/genoma_42_mimosa_pudica.tres": "d0cbb6a030ca792e846854d6b8c74007969364d4e1b7c0c804c147088c3bcb85",
+    "data/genomas/genoma_43_penicillium.tres": "c1b38021b70c17b98a8057625bd10d0c5a1122d2807ce9356b249327369fade3",
+    "data/genomas/genoma_44_dente_de_leao.tres": "33fb1e1fef0ecd004f397971ad06bd79acc5ce0a0c7810e02cd9931596f3d8b0",
+    "data/genomas/genoma_45_vitoria_regia.tres": "c2e9e1aa176a92b61f5fdf12e92974f860d21a5fc22087c92b55cb78893efa36",
+    "data/genomas/genoma_46_deinococcus_radiodurans.tres": "618c53fec6334f141385befa2b7df7e03dfb7dac99431d3fb1f65490f4acc0ee",
+    "data/genomas/genoma_47_dinoflagelado_bioluminescente.tres": "d2a3d28be6c5ff3840d395c30106dbf8bc86370c6ce5c5ee29eaa3d9b35d381b",
+    "data/genomas/genoma_48_paramecio.tres": "ccfdc1af7c187a9ff22b0b43a9464d269994334b2a329cb4ddbf747ae18223e3",
+    "data/genomas/genoma_49_arqueia_hipertermofila.tres": "8394d49b1e643b5757fdb6966709bdf79d6292dbc7302845184972bcb41ad442",
+    "data/genomas/genoma_50_bacteriofago.tres": "9c228f88936df32b95544bea7e7dc92a14c4025011f32bf564f2838c1322cfc3",
+    "data/progressao/tabela_xp_1_100.csv": "2ad7578bb396ee710da702f50e3fbbd8181fc1012a3b981de7ef731219b0c21c",
+    "scripts/points/points_distribution_data.gd": "c7a2baa2bc23006dbf2dc274755d4d9f359f6ebb3df2ac50f26ba4a9a97a31f2",
+    "scripts/progression/cinco_atributos.gd": "6b23ad166da85a25bac52604d277aff3ff7f3a4677af774e61ff1b2dd9273e9f",
+    "scripts/progression/xp_table.gd": "79b4c6be23624c18dcc61f8ff1ba7e9e4289bef159ac5ea2add953dd2ae18b30",
+    "scripts/progression/xp_grant_service.gd": "7e2964a930786030973e2e60ab4f4619c7b0598f28855a1e8dffb8064defb988",
+    "data/progressao/xp_config.tres": "d1693048330f21d7983d8b049513d7b25b900dcfdae82b11edf242175497c0d9",
+    "scripts/progression/universal_player_base.gd": "cb6a5bedfc4782c9875dc42604b94cfbdcdd2898cc96ed4497b5b30293c04196",
+    "scripts/progression/character_profile.gd": "b4b1053c62f0b52120e907a451780969139b09f81d98af324aca812ff3be2f1c",
+    "scripts/items/item_schema.gd": "f52f0637a908b8753e514fc21cfa1bd868094a802762b9bc1989cdbc2396b18d",
+    "scripts/genomes/genome_save.gd": "4f70180193f275115f9b6214bd422be985e04e9591e5de9f2f3e285b2bedf2ac",
+    "scripts/genomes/genome_catalog.gd": "e10b4b2a57e5327836cdc5e702b2b3f331975e229730c8619cc90580cbf38b20",
+    "scripts/genomes/genome_effect_system.gd": "715f6a88d699a3e34d520f969ba54c1844edc5a3bcbab6646273599a26edb040",
+    "scripts/items/equipment_catalog.gd": "d5387b2efb2283570d039307b45b93837bf1bed67e799ca556d8387f36bbefae",
+    "scripts/progression/arvore_passivas.gd": "842198e381d99b4d52b9abcd3350a28aeebf46306920a8ac84c45ba4ffa47d41",
+    "scripts/loot/drop_system.gd": "c42f61b85c907fcea1879e01fc310a221fb4ebb31fa5c1b54c449cb7d3c5abea"
+  }
+}

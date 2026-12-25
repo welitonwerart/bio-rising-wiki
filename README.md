@@ -1,5 +1,5 @@
-# Dossiê de Classes · Bio Rising Tactics
+# Bio Rising Wiki · Bio Rising Tactics
 
-Wiki das onze classes de Bio Rising Tactics: habilidades com seletor de nível de 1 a 100, mutações, combos e busca por estados.
+Wiki de consulta do jogo: onze classes, habilidades por nível, mutações, combos, glossário, favoritos, comparação e busca global. A seção Conteúdo do jogo contém bestiário, dungeons, modos, progressão, genomas e inventário.
 
-Site estático: tudo nesta pasta é publicado como está pelo GitHub Pages.
+Site estático publicado pelo GitHub Pages. Os dados de classes permanecem separados dos catálogos de conteúdo do jogo; nenhum cálculo de combate é reimplementado na wiki. As fichas distinguem dados extraídos, condições de runtime e divergências em revisão. A versão Android consulta a mesma fotografia de publicação.
