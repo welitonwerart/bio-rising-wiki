@@ -169,6 +169,9 @@ function positionTabIndicator(animate=false){
 }
 const tabSizeObserver=new ResizeObserver(()=>positionTabIndicator());
 tabSizeObserver.observe($('#tabs'));
+// Android amplia o texto sem mudar a largura da tela; media queries não percebem.
+const fitText=()=>document.documentElement.classList.toggle('big-text',innerWidth/parseFloat(getComputedStyle(document.documentElement).fontSize)<19);
+addEventListener('resize',fitText);document.addEventListener('visibilitychange',fitText);fitText();
 function renderTabs(entries,active){
  const bar=$('#tabs');
  let indicator=bar.querySelector('.tab-indicator');

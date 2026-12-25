@@ -229,3 +229,23 @@ body{padding-bottom:calc(var(--nav-dock-inset,80px) + 16px)}
  .site-header #tabs.class-segments .tab-long{display:none}
  .site-header #tabs.class-segments .tab-short{display:inline}
 }
+
+/* Fonte grande (sistema ou navegador): menos colunas e quebra de linha em vez
+   de cortar. A classe é ligada em wiki.js pela largura medida em "letras". */
+html.big-text .roster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.big-text .roster-grid>a:nth-child(n){grid-column:auto}
+html.big-text .roster-grid>a{min-width:0;overflow-wrap:anywhere}
+html.big-text .site-header #tabs.class-segments{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.big-text #tabs.class-segments a,html.big-text #tabs.class-segments .tab-long{white-space:normal}
+html.big-text .workspace-heading,html.big-text .ux-heading-actions{flex-wrap:wrap}
+html.big-text .org-kit-tools{grid-template-columns:minmax(0,1fr)}
+html.big-text .world-group .world-grid{grid-template-columns:minmax(0,1fr)}
+html.big-text #skill-dialog .dialog-tabs{grid-auto-flow:row;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+html.big-text #skill-dialog .dialog-tabs button{white-space:normal}
+html.big-text #skill-dialog .org-sheet-bar{grid-template-columns:minmax(0,1fr);justify-items:start}
+html.big-text #skill-dialog .dialog-title h2{overflow-wrap:anywhere}
+html.big-text .ux-mutation-link summary{grid-template-columns:38px minmax(0,1fr) 14px}
+html.big-text .ux-mutation-link summary>*{min-width:0;overflow-wrap:anywhere}
+html.big-text .bc-grid,html.big-text .bc-family-grid{grid-template-columns:minmax(0,1fr)}
+html.big-text .pg-segments button,html.big-text .pg-level-presets button{white-space:normal}
+html.big-text .pg-segments{border-radius:18px}
