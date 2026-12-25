@@ -1,0 +1,102 @@
+/* Personal tools: glass for controls, opaque surfaces for reading. */
+.personal-controls,.personal-inline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 14px;min-width:0}
+.personal-controls .personal-action{flex:0 1 auto}
+.personal-icon,.personal-action,.personal-compare-panes button,.personal-choice-filter button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 11px;border:1px solid var(--line-strong);border-radius:13px;background:var(--glass-fallback,var(--surface));color:var(--ink);font:inherit;font-size:.82rem;font-weight:650;line-height:1.2;text-decoration:none;cursor:pointer;transition:background-color .15s,border-color .15s,transform .15s}
+.personal-icon{width:44px;min-width:44px;padding:0;flex:none;border-radius:13px}
+.personal-icon svg,.personal-action svg,.personal-resume>svg{width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.personal-icon[aria-pressed=true],.personal-action[aria-pressed=true],.personal-compare-panes button[aria-pressed=true],.personal-choice-filter button[aria-pressed=true]{background:var(--class-soft);color:var(--class-ink);border-color:var(--class-fill)}
+.personal-favorite[aria-pressed=true] svg{fill:currentColor}
+.personal-action small{font-size:.75rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+.personal-icon:active,.personal-action:active,.personal-compare-panes button:active,.personal-choice-filter button:active{transform:scale(.98);background:var(--glass-selected,var(--surface2))}
+.personal-home{margin:12px 0 18px;min-width:0}
+.personal-resume{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:10px;border:1px solid var(--line-strong);border-radius:16px;text-decoration:none;background:var(--surface);min-height:72px}
+.personal-resume img,.personal-placeholder,.personal-entry img,.personal-choice img{width:42px;height:42px;object-fit:contain;flex:none;border-radius:8px}
+.personal-placeholder{display:grid;place-items:center;background:var(--surface2);color:var(--muted)}
+.personal-resume>span,.personal-entry-link>span:not(.personal-arrow),.personal-choice>span:nth-child(2){display:flex;flex:1;flex-direction:column;min-width:0;gap:2px}
+.personal-resume small,.personal-entry small,.personal-choice small,.personal-compare-title small{color:var(--muted);font-size:.77rem}
+.personal-resume b,.personal-entry b,.personal-choice b,.personal-compare-title b{font-size:.93rem;line-height:1.25;overflow-wrap:anywhere}
+.personal-group{margin:14px 0}
+.personal-group h3,.personal-compare-row h3{font-size:.94rem;margin:0 0 8px;color:var(--ink);font-weight:700}
+.personal-muted{font-size:.84rem;color:var(--muted);margin:6px 0 12px;line-height:1.4}
+.personal-items,.personal-compare-effects,.personal-compare-facts{list-style:none;margin:0;padding:0}
+.personal-items{display:grid;gap:5px}
+.personal-entry{display:flex;align-items:center;gap:4px;min-width:0;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.personal-entry-link{display:flex;align-items:center;gap:10px;padding:6px;min-height:52px;flex:1;min-width:0;text-decoration:none}
+.personal-entry-link:hover,.personal-resume:hover{border-color:var(--class-fill)}
+.personal-arrow{color:var(--muted)}
+.personal-sheet{position:fixed;inset:0;margin:auto;width:min(740px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:min(90dvh,840px);border-radius:24px;border:1px solid var(--line-strong);background:var(--surface);box-shadow:0 24px 70px #0005;overflow:hidden}
+.personal-sheet[open]{display:flex;flex-direction:column;animation:personal-enter .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes personal-enter{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.personal-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;flex:none;border-bottom:1px solid var(--line);background:var(--glass-fallback,var(--surface));position:relative}
+.personal-sheet-head h2{font-size:1.35rem;line-height:1.2;margin:0}
+.personal-sheet-head .eyebrow{margin:0 0 3px}
+.personal-close{font-size:1.5rem;line-height:1}
+.personal-sheet-body{padding:14px 20px 18px;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+.personal-sheet-status{font-size:.8rem;color:var(--muted);padding:8px 20px;flex:none;border-top:1px solid var(--line)}
+.personal-sheet-status:empty{display:none}
+.personal-link-button{display:inline-flex;min-height:44px;align-items:center;border:0;background:none;color:var(--class-ink);font-size:.82rem;font-weight:650;text-align:left;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.personal-compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:stretch}
+.personal-compare-titles{margin:10px 0}
+.personal-compare-title{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface2);min-width:0}
+.personal-compare-title img{width:44px;height:44px;object-fit:contain;border-radius:8px;flex:none}
+.personal-compare-title>div{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.personal-compare-pick{width:100%}
+.personal-empty-slot{padding:12px;min-height:112px;border:1px dashed var(--line-strong);background:var(--surface2);border-radius:12px;color:var(--class-ink);font-weight:650;font-size:.87rem;cursor:pointer}
+.personal-compare-row{margin:12px 0}
+.personal-compare-row .personal-compare-grid>div{padding:9px;border:1px solid var(--line);border-radius:10px;min-width:0;background:var(--surface2);font-size:.89rem;overflow-wrap:anywhere}
+.personal-compare-facts,.personal-compare-effects{display:grid;gap:6px;font-size:.86rem;line-height:1.43}
+.personal-compare-effects li{display:flex;flex-direction:column;gap:3px;padding:0 0 7px;border-bottom:1px solid var(--line)}
+.personal-compare-effects li:last-child{border-bottom:0;padding-bottom:0}
+.personal-compare-effects .personal-effect-indent{padding-left:9px;border-left:2px solid var(--line-strong)}
+.personal-target{font-size:.72rem;font-weight:700;color:var(--muted)}
+.personal-target[data-target=inimigo]{color:var(--enemy)}
+.personal-target[data-target=aliado]{color:var(--ally)}
+.personal-target[data-target=si],.personal-target[data-target=lancador]{color:var(--self)}
+.personal-compare-panes{display:flex;gap:5px;flex-wrap:wrap;margin:16px 0 8px}
+.personal-compare-panes button{flex:1;min-width:90px}
+.personal-compare-links .personal-action{width:100%}
+.personal-choice-tools{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:end}
+.personal-choice-search{font-size:.8rem;color:var(--muted);display:grid;gap:5px;min-width:0}
+.personal-choice-search input{width:100%;min-width:0;min-height:44px;padding:10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--sunken);font-size:1rem;color:var(--ink)}
+.personal-choice-filter{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.personal-choice-filter button{font-size:.79rem;padding:5px 8px}
+.personal-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.personal-choice{display:flex;align-items:center;min-height:58px;padding:8px;gap:8px;border-radius:11px;border:1px solid var(--line);background:var(--surface2);text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+.personal-choice:disabled{opacity:.6;cursor:default}
+.personal-choice img{width:38px;height:38px}
+.wiki-compact .spell{min-height:60px;padding:.4rem .65rem;gap:.55rem}
+.wiki-compact .spell .icon,.wiki-compact .spell img:first-child{width:40px;height:40px;flex:none}
+.wiki-compact .spell-grid{gap:6px}
+.wiki-compact .resource-list li,.wiki-compact .effect-row,.wiki-compact .res-row{padding-block:.25rem}
+.wiki-compact .mutation-row summary{padding-block:.5rem}
+.wiki-compact .combo{padding:.75rem}
+.wiki-compact .lede{margin-bottom:.45rem}
+.wiki-compact .personal-compare-effects{gap:4px}
+@media(max-width:840px){
+ .personal-controls{gap:5px;justify-content:space-between}
+ .personal-controls .personal-action{flex:1;padding-inline:5px;min-width:min-content;font-size:.72rem;gap:4px}
+ .personal-controls .personal-action svg{width:17px;height:17px}
+ .personal-controls .personal-compact-toggle span{font-size:.72rem}
+ .personal-controls .personal-compare-open small{font-size:.68rem}
+ .personal-sheet{inset:auto 0 0;width:100%;max-width:100%;max-height:calc(100dvh - 24px);padding-bottom:env(safe-area-inset-bottom,0px);border-radius:24px 24px 0 0;border-width:1px 0 0}
+ .personal-sheet[open]{translate:0 var(--sheet-gesture-y,0px);animation:personal-sheet-enter .26s cubic-bezier(.2,.8,.2,1)}
+ @keyframes personal-sheet-enter{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+ .personal-sheet-head{padding:45px 14px 12px;touch-action:none;user-select:none;cursor:grab}
+ .personal-sheet-head .sheet-gesture-handle{height:44px;min-height:44px}
+ .personal-sheet-head .personal-close{display:none}
+ .personal-sheet-body{padding:10px 14px 14px}
+ .personal-sheet-status{padding:7px 14px}
+ .personal-choice-tools{grid-template-columns:1fr}
+ .personal-choice-tools .personal-action{justify-self:start}
+ .personal-choices{grid-template-columns:1fr}
+ .personal-compare-title{align-content:start;justify-content:center;text-align:center;gap:5px;padding:9px}
+ .personal-compare-title>div{flex-basis:100%}
+ .personal-compare-title b{font-size:.9rem}
+ .personal-compare-row .personal-compare-grid>div{padding:8px;font-size:.85rem}
+ .personal-compare-effects,.personal-compare-facts{font-size:.83rem}
+ .personal-sheet.sheet-gesture-dragging{transition:none!important;animation:none!important;will-change:translate}
+ .personal-sheet.sheet-gesture-settling{transition:translate .22s cubic-bezier(.22,.77,.26,1)!important;animation:none!important}
+}
+@media(max-width:350px){.personal-controls .personal-action svg{width:16px;height:16px}.personal-controls .personal-compact-toggle{flex-basis:100%}.personal-compare-grid{gap:6px}.personal-sheet-body{padding-inline:10px}.personal-compare-title{padding:7px}.personal-compare-title img{width:36px;height:36px}}
+@media(prefers-reduced-motion:reduce){.personal-sheet[open],.personal-sheet.sheet-gesture-settling{animation:none!important;transition:none!important}.personal-icon,.personal-action{transition:none}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.personal-action,.personal-icon,.personal-sheet-head{background:var(--surface)}.personal-sheet::backdrop{background:#05070b}}

@@ -1,0 +1,65 @@
+/* iOS-inspired glossary sheet. Material belongs to actionable chrome; data rows
+   use opaque tonal surfaces and do not inherit glass blur. */
+.glossary-open,.glossary-open body{overflow:hidden;overscroll-behavior:none}
+#glossary-dialog{
+ position:fixed;inset:0;margin:auto;
+ width:min(620px,calc(100% - 32px));max-width:none;height:min(690px,calc(100dvh - 32px));max-height:calc(100dvh - 32px);
+ color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);
+ border-radius:28px;box-shadow:0 20px 70px #0006;overflow:hidden;padding:0;
+}
+#glossary-dialog[open]{display:flex;flex-direction:column;animation:glossary-enter .28s cubic-bezier(.19,.8,.22,1)}
+#glossary-dialog::backdrop{background:#05070b96}
+@keyframes glossary-enter{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.glossary-head{flex:none;position:relative;padding:1rem 1.15rem .8rem;background:var(--surface);border-bottom:1px solid var(--line)}
+.glossary-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.glossary-heading h2{margin:0;font-size:clamp(1.3rem,4vw,1.65rem)}
+.glossary-heading .eyebrow{margin:0 0 3px}
+.glossary-close{border-radius:999px;min-height:44px;min-width:44px;background:var(--glass-fallback,var(--surface2));border:1px solid var(--glass-rim,var(--line-strong));box-shadow:var(--glass-lens);color:var(--ink);font-size:1.45rem;line-height:1;padding:0}
+.glossary-search{display:flex;align-items:center;gap:8px;border:1px solid var(--line-strong);min-height:48px;border-radius:16px;padding:0 12px;background:var(--sunken)}
+.glossary-search svg{width:21px;height:21px;flex:none;stroke:var(--class-ink);fill:none;stroke-width:1.8;stroke-linecap:round}
+.glossary-search input{font:inherit;min-width:0;width:100%;height:46px;border:0;background:none;color:var(--ink);font-size:1rem;padding:0}
+.glossary-search input:focus-visible{outline:none}
+.glossary-search:focus-within{border-color:var(--class-fill);box-shadow:0 0 0 1px var(--class-fill)}
+.glossary-segments{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border:1px solid var(--glass-rim,var(--line));border-radius:999px;padding:3px;background:var(--glass-fallback,var(--surface2));margin-top:12px;box-shadow:var(--glass-lens)}
+.glossary-segments button{color:var(--muted);font-size:.875rem;font-weight:650;min-height:44px;padding:5px;border:1px solid transparent;border-radius:999px;background:none;transition:background .18s ease,border-color .18s ease,color .18s ease}
+.glossary-segments button[aria-pressed=true]{background:var(--glass-selected,var(--class-soft));color:var(--ink);border-color:var(--class-fill);box-shadow:inset 0 1px 1px var(--glass-bright)}
+.glossary-body{min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:.65rem 1.15rem 1.15rem;scrollbar-width:thin}
+.glossary-count{color:var(--muted);font-size:.85rem;margin:0 0 .6rem;}
+.glossary-results{display:grid;gap:8px}
+.glossary-card,.glossary-card summary{min-width:0;display:grid;grid-template-columns:36px minmax(0,1fr) 18px;align-items:center;gap:12px}
+.glossary-card{padding:10px 13px;min-height:62px;text-decoration:none;text-align:left;width:100%;color:var(--ink);border:1px solid var(--line);background:var(--surface2);border-radius:14px}
+.glossary-card img{width:36px;height:36px;object-fit:contain;display:block}
+.glossary-card-copy{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.glossary-card-copy strong{font-size:.98rem;line-height:1.25;color:var(--ink)}
+.glossary-card-copy small{color:var(--muted);font-size:.82rem;font-weight:500;line-height:1.3}
+.glossary-card-copy>span{font-size:.86rem;color:var(--muted);font-weight:400;line-height:1.45;margin-top:4px}
+.glossary-card.state-ref{text-decoration:none;padding:10px 13px;margin:0;border:1px solid var(--line);background:var(--surface2);border-radius:14px;font-weight:inherit;line-height:inherit}
+.glossary-card[aria-expanded=true],.glossary-card.glossary-action:hover,.glossary-attribute[open]{border-color:var(--class-fill)}
+.glossary-arrow{color:var(--muted);font-size:1.15rem;line-height:1;justify-self:center;transition:transform .17s ease}
+.glossary-attribute[open] .glossary-arrow{transform:rotate(180deg)}
+.glossary-attribute{display:block;padding:0;min-height:0;}
+.glossary-attribute summary{cursor:pointer;padding:10px 13px;min-height:62px;list-style:none}
+.glossary-attribute summary::-webkit-details-marker{display:none}
+.glossary-attribute p{border-top:1px solid var(--line);font-size:.94rem;line-height:1.55;margin:0;padding:10px 13px 14px}
+.glossary-fallback{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:var(--class-soft);color:var(--class-ink);font-weight:800}
+.glossary-empty{padding:24px 10px;text-align:center;color:var(--muted)}
+.glossary-empty strong{color:var(--ink)}
+[data-open-glossary]{min-height:44px}
+@media(max-width:840px){
+ #glossary-dialog{inset:auto 8px max(8px,env(safe-area-inset-bottom)) 8px;margin:0;width:calc(100% - 16px);max-width:none;height:min(80dvh,740px);max-height:calc(100dvh - 20px);border-radius:26px;translate:0 var(--sheet-gesture-y,0px)}
+ #glossary-dialog[open]{animation:glossary-sheet-enter .28s cubic-bezier(.19,.8,.22,1)}
+ @keyframes glossary-sheet-enter{from{opacity:.4;transform:translateY(50px)}to{opacity:1;transform:none}}
+ .glossary-head{padding:44px .85rem .65rem}
+ .glossary-heading{touch-action:none;user-select:none;cursor:grab}
+ .glossary-heading .glossary-close{display:none}
+ #glossary-dialog .sheet-gesture-handle{height:44px;min-height:44px}
+ .glossary-body{padding:.65rem .85rem max(1rem,env(safe-area-inset-bottom))}
+ .glossary-card,.glossary-card summary{gap:9px}
+ .glossary-card,.glossary-card.state-ref,.glossary-card summary{padding-inline:10px}
+ #glossary-dialog.sheet-gesture-interacted{animation:none}
+}
+@media(max-width:350px){.glossary-segments button{font-size:.73rem;padding-inline:1px;letter-spacing:-.012em}.glossary-card-copy strong{font-size:.91rem}.glossary-card-copy small{font-size:.78rem}}
+@media(prefers-reduced-motion:reduce){#glossary-dialog[open]{animation:none}.glossary-segments button,.glossary-arrow{transition:none}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.glossary-close,.glossary-segments{box-shadow:none;background:var(--surface2);border-color:var(--line-strong)}}
+
+.glossary-group-title{font-size:.95rem;margin:10px 2px 0;font-weight:700;color:var(--ink)}

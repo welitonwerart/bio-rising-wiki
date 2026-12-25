@@ -133,7 +133,7 @@ export function createStatePopovers(catalog,{esc,textMarkup}){
   resetSwipe();anchor?.setAttribute('aria-expanded','false');anchor=btn;anchor.setAttribute('aria-expanded','true')
   dialog.innerHTML='<header class="state-popup-head"><button type="button" class="state-sheet-handle" aria-label="Fechar estado: toque ou arraste para baixo"><span aria-hidden="true"></span></button>'+ (d.icon?'<img class="state-art-original" src="'+esc(d.icon)+'" alt="" width="44" height="44">':'')+'<div><p>'+esc(d.type||'Estado de combate')+'</p><h2 id="state-popup-title">'+esc(d.name)+'</h2></div><button type="button" aria-label="Fechar estado" class="state-popup-close">×</button></header><div class="state-popup-body"><p>'+textMarkup(d.description)+'</p><small>O nível e a duração de cada aplicação ficam na ficha da habilidade.</small></div>'
   const skill=document.querySelector('#skill-dialog')
-  const modal=!wide.matches||!!skill?.matches(':modal')
+  const modal=!wide.matches||!!skill?.matches(':modal')||!!document.querySelector('#glossary-dialog:modal,.personal-sheet:modal')
   if(dialog.open&&dialog.matches(':modal')!==modal)dialog.close()
   if(!dialog.open){modal?dialog.showModal():dialog.show()}
   dialog.querySelector(wide.matches?'.state-popup-close':'.state-sheet-handle')?.focus({preventScroll:true})

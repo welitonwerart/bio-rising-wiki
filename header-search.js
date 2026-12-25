@@ -1,4 +1,4 @@
-import {mountStateSearch} from './states-search.js?v=7'
+import {mountStateSearch} from './states-search.js?v=8'
 
 // URL stays on the current class/ficha. An owned history entry restores search on Back.
 export function initHeaderSearch(index,deps){
@@ -19,8 +19,8 @@ export function initHeaderSearch(index,deps){
  function show(m,focus=false){restoring=true;paint(true);renderer.restore(m);restoring=false;if(focus)input.focus({preventScroll:true});else requestAnimationFrame(()=>{if(opened)panel.scrollTop=m.scroll||0})}
  function hide(focus=false){if(!opened)return;paint(false);if(focus)trigger.focus({preventScroll:true})}
  function open(){if(opened||closing)return;const existing=marker();if(existing?.baseHash===normalizedHash()){show(existing,true);return}const m={...blank,baseHash:normalizedHash(),owned:true};history.pushState({...history.state,[key]:m},'',location.href);show(m,true)}
- function dismiss(focus=true){if(!opened)return;const m=marker();hide(focus);if(m?.owned&&m.baseHash===normalizedHash()){closing=true;history.back()}else if(m){const s={...history.state};delete s[key];history.replaceState(s,'',location.href)}}
- function reconcile(){closing=false;const m=marker();if(m?.baseHash===normalizedHash()){if(!opened)show(m,false)}else hide(false)}
+ function dismiss(focus=true){if(!opened)return;renderer.remember();const m=marker();hide(focus);if(m?.owned&&m.baseHash===normalizedHash()){closing=true;history.back()}else if(m){const s={...history.state};delete s[key];history.replaceState(s,'',location.href)}}
+ function reconcile(){closing=false;const m=marker();if(m?.baseHash===normalizedHash()){if(!opened)show(m,false)}else if(opened){renderer.remember();hide(false)}}
  trigger.addEventListener('click',e=>{e.preventDefault();open()});cancel.addEventListener('click',()=>dismiss(true));
  panel.addEventListener('click',e=>{const link=e.target.closest('a.search-result');if(!link||!opened)return;if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();save(renderer.snapshot());if(link.hash===normalizedHash()){dismiss(true);return}hide(false);location.hash=link.hash});
  panel.addEventListener('scroll',()=>{if(!opened||scrollFrame)return;scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;save(renderer.snapshot())})},{passive:true});

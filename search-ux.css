@@ -1,0 +1,26 @@
+/* Search polish: actual navigation affordances, quiet text surfaces and local history. */
+.search-start h3,.search-no-results h3{color:var(--ink);font-size:.95rem;line-height:1.3;margin:.8rem 0 .45rem;font-weight:650}
+.search-recent-head{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.search-recent-head h3{margin:0}
+.search-recent-head button{min-height:44px;color:var(--class-ink);font:inherit;font-size:.82rem;background:none;border:0;border-radius:10px;padding:.35rem .45rem}
+.search-recent-list{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:.8rem}
+.search-recent-list button{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:.7rem;width:100%;min-height:48px;color:var(--ink);background:var(--surface);border:0;border-bottom:1px solid var(--line);text-align:left;padding:.6rem .75rem;font:inherit;font-size:.9rem}
+.search-recent-list button:last-child{border-bottom:0}
+.search-recent-list button svg{width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.search-recent-list button span:first-of-type{overflow-wrap:anywhere}
+.search-recent-list button span:last-child{color:var(--muted)}
+.search-recent-list button:hover,.search-recent-list button:focus-visible{background:var(--surface2)}
+.search-suggestions button,.search-type-filters button,.search-relation-filters button{min-height:44px}
+.search-type-filters{display:flex;flex-wrap:wrap!important;max-width:100%;padding:2px 2px 5px}
+.search-type-filters button{flex:none}
+.search-relation-filters button{max-width:100%}
+.best-search-group .search-result{border-color:var(--class-fill);background:var(--surface2)}
+.best-search-group h3 small{display:none}
+.search-no-results{padding:.65rem .2rem}
+.search-no-results .state-empty{font-size:.96rem;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.search-no-results .soft{font-size:.85rem}
+.header-search-results .search-result{min-height:64px}
+@media(max-width:840px){.header-search-results .search-result:has(.result-kind){grid-template-columns:40px minmax(0,1fr)}.header-search-results .result-kind{grid-column:2;justify-self:start}}
+@media(prefers-reduced-motion:no-preference){.search-recent-list button,.search-recent-head button{transition:background-color .15s ease}}
+/* Accessible, non-glass text on content; on touch use full row. */
+.search-recent-list button:focus-visible,.search-recent-head button:focus-visible{outline-offset:-3px}
