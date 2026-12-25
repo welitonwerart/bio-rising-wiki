@@ -3,7 +3,7 @@ const modules={
  bestiario:{name:'Bestiário',title:'Monstros e ameaças',desc:'Famílias, habilidades e fichas dos inimigos.',art:'art/monsters/bacteriofago.png',nav:'bestiario'},
  dungeons:{name:'Dungeons',title:'Dungeons',desc:'Salas, dificuldades e chefes.',art:'art/monsters/cogunexo.png',nav:'modos'},
  modos:{name:'Modos de jogo',title:'Modos de jogo',desc:'Regenerador, Expedição e Arena de Treino.',art:'art/monsters/baoba.png',nav:'modos'},
- progressao:{name:'Progressão',title:'Progressão',desc:'Níveis, XP, atributos e árvores.',art:'art/ui/pa.png',nav:'inicio'},
+ progressao:{name:'Progressão',title:'Progressão',desc:'Níveis, XP, atributos e árvores.',art:'art/attributes/pa.png',nav:'inicio'},
  genomas:{name:'Genomas',title:'Genomas',desc:'Catálogo de efeitos e raridades.',art:'art/genomas/prismatico.png',nav:'genomas'},
  inventario:{name:'Inventário',title:'Inventário',desc:'Pilhas, filtros e gerenciamento.',art:'art/world/inventario.svg',nav:'genomas'}
 };
@@ -13,10 +13,12 @@ const title=s=>modules[s]?.title||'Conteúdo do jogo';
 const selected=s=>modules[s]?.nav||'inicio';
 const fetchJSON=name=>fetch(name+'?v=1',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(name);return r.json()});
 let bestiaryPromise=null,progressPromise=null,revision=0,teardown=null;
-const loadBestiary=()=>bestiaryPromise??=(Promise.all([import('./bestiary-content.js?v=2'),fetchJSON('bestiary-data.json')]).catch(e=>{bestiaryPromise=null;throw e}));
-const loadProgress=()=>progressPromise??=(Promise.all([import('./progression-content.js?v=1'),fetchJSON('progressao-genomas.json')]).catch(e=>{progressPromise=null;throw e}));
+const loadBestiary=()=>bestiaryPromise??=(Promise.all([import('./bestiary-content.js?v=3'),fetchJSON('bestiary-data.json')]).catch(e=>{bestiaryPromise=null;throw e}));
+const loadProgress=()=>progressPromise??=(Promise.all([import('./progression-content.js?v=2'),fetchJSON('progressao-genomas.json')]).catch(e=>{progressPromise=null;throw e}));
 function home(esc){
- return '<div class="world-home"><header class="world-heading"><p class="eyebrow">Bio Rising Tactics</p><h1>Conteúdo do jogo</h1><p class="lede">Explore o que já está disponível no Bio Rising. Fichas de classe continuam na seção Classes.</p></header><div class="world-grid">'+Object.entries(modules).map(([key,m])=>'<a class="world-card" data-world-kind="'+key+'" href="'+worldRoute(key)+'"><span class="world-card-art"><img src="'+esc(m.art)+'" alt="" width="92" height="92" decoding="async"></span><span><strong>'+esc(m.name)+'</strong><small>'+esc(m.desc)+'</small></span><span class="world-arrow" aria-hidden="true">›</span></a>').join('')+'</div><p class="world-source-note">Conteúdo verificado nos dados e sistemas atuais do jogo. Mecânicas em desenvolvimento são identificadas separadamente.</p></div>';
+ const card=key=>{const m=modules[key];return '<a class="world-card" data-world-kind="'+key+'" href="'+worldRoute(key)+'"><span class="world-card-art"><img src="'+esc(m.art)+'" alt="" width="92" height="92" decoding="async"></span><span><strong>'+esc(m.name)+'</strong><small>'+esc(m.desc)+'</small></span><span class="world-arrow" aria-hidden="true">›</span></a>'};
+ const glossary='<button type="button" class="world-card world-glossary" data-open-glossary aria-haspopup="dialog"><span class="world-card-art"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6c2 0 2 2 2 2s0-2 2-2h6v14h-6c-2 0-2 2-2 2s0-2-2-2H4zM12 7v13"/></svg></span><span><strong>Glossário</strong><small>Atributos, recursos e estados.</small></span><span class="world-arrow" aria-hidden="true">›</span></button>';
+ return '<div class="world-home"><header class="world-heading"><h1>Jogo</h1><p class="lede">Explore o universo e os sistemas do Bio Rising.</p></header><section class="world-group"><h2>Combate e exploração</h2><div class="world-grid">'+card('bestiario')+card('modos')+'</div></section><section class="world-group"><h2>Personagem e recursos</h2><div class="world-grid">'+card('progressao')+card('genomas')+card('inventario')+glossary+'</div></section><p class="world-source-note">Conteúdo extraído do jogo. Itens em desenvolvimento são identificados nas fichas.</p></div>';
 }
 export function worldLeave(){revision++;if(typeof teardown==='function')teardown();teardown=null}
 export async function mountWorld(root,section='inicio',detail='',deps){

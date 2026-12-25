@@ -1,3 +1,4 @@
+import {mutationListIcon} from './mutation-list-icons.js?v=1'
 import {bindSheetGesture,sheetHandle} from './sheet-gesture.js?v=1';
 
 const PROFILE_KEY='brt-personal-tools-v1';
@@ -25,7 +26,7 @@ export function initPersonalTools(deps){
   const c=classById(r?.cid);if(!c)return null;
   if(r.kind==='class')return {r,c,name:c.name,sub:c.role||'Classe',art:c.art,href:route(c.id,'kit')};
   if(r.kind==='skill'){const h=c.skills.find(x=>x.id===r.id);return h?{r,c,h,name:h.name,sub:c.name+' · Habilidade',art:h.icon,href:route(c.id,'kit',h.id)}:null;}
-  if(r.kind==='mutation'){const n=c.tree.find(x=>x.id===r.id);return n?{r,c,n,name:n.name,sub:c.name+' · Mutação',art:n.icon,href:route(c.id,'mutacao',n.id)}:null;}
+  if(r.kind==='mutation'){const n=c.tree.find(x=>x.id===r.id);return n?{r,c,n,name:n.name,sub:c.name+' · Mutação',art:mutationListIcon(c.id,n),href:route(c.id,'mutacao',n.id)}:null;}
   return null;
  }
  function deserialize(){
@@ -49,7 +50,7 @@ export function initPersonalTools(deps){
   }
   return {name:c.name,sub:sectionLabels[section],art:c.art,href:route(c.id,section),r:ref('class',c.id)};
  }
- let profile=deserialize(),home=null,mode='personal',pickerSlot=-1,choiceQuery='',chosenClass='',comparePane='effects',closing=false,priorFocus=null,noticeTimer=0;
+ let profile=deserialize(),home=null,savedRoot=null,mode='personal',pickerSlot=-1,choiceQuery='',chosenClass='',comparePane='effects',closing=false,priorFocus=null,noticeTimer=0;
  const dialog=document.createElement('dialog');dialog.id='personal-dialog';dialog.className='personal-sheet';dialog.setAttribute('aria-labelledby','personal-sheet-title');
  dialog.innerHTML='<header class="personal-sheet-head">'+sheetHandle('Fechar painel pessoal')+'<div><p class="eyebrow">Minha wiki</p><h2 id="personal-sheet-title"></h2></div><button class="personal-icon personal-close" type="button" data-personal-action="close" aria-label="Fechar painel">×</button></header><div class="personal-sheet-body"></div><div class="personal-sheet-status" role="status" aria-live="polite"></div>';
  document.body.append(dialog);
@@ -84,7 +85,7 @@ export function initPersonalTools(deps){
  function section(name,items,opts){return '<section class="personal-group"><h3>'+esc(name)+'</h3><ul class="personal-items">'+items.map(x=>entry(x,opts)).join('')+'</ul></section>'}
  function homeMarkup(){
   const recent=profile.recent.map(routeInfo).filter(Boolean),favorites=profile.favorites.map(resolve).filter(Boolean);
-  return '<div class="personal-home">'+controlsMarkup()+(recent.length?'<a class="personal-resume" href="'+esc(recent[0].href)+'">'+image(recent[0])+'<span><small>Continuar de onde parou</small><b>'+esc(recent[0].name)+'</b><small>'+esc(recent[0].sub)+'</small></span>'+glyph.resume+'</a>':'')+'</div>';
+  return '<div class="personal-home">'+(recent.length?'<a class="personal-resume" href="'+esc(recent[0].href)+'">'+image(recent[0])+'<span><small>Continuar de onde parou</small><b>'+esc(recent[0].name)+'</b><small>'+esc(recent[0].sub)+'</small></span>'+glyph.resume+'</a>':'')+'</div>';
  }
  function mountHome(container){if(!container)return;home=container;container.innerHTML=homeMarkup();refresh()}
  function refreshHome(){if(home?.isConnected&&home.querySelector('.personal-home')){const action=document.activeElement?.dataset?.personalAction;home.innerHTML=homeMarkup();if(action)home.querySelector('[data-personal-action="'+CSS.escape(action)+'"]')?.focus({preventScroll:true})}}
@@ -94,19 +95,23 @@ export function initPersonalTools(deps){
    const r=ref(b.dataset.personalKind,b.dataset.personalCid,b.dataset.personalId);const item=resolve(r);if(!item)return;
    const favorite=b.dataset.personalAction==='favorite',on=has(favorite?profile.favorites:profile.compare,r);
    b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',(favorite?(on?'Remover favorito: ':'Favoritar: '):(on?'Remover da comparação: ':'Adicionar à comparação: '))+item.name);
-   if(favorite)b.title=on?'Remover favorito':'Favoritar';else b.querySelector('span').textContent=on?'Na comparação':'Comparar';
+   if(favorite){b.title=on?'Remover favorito':'Favoritar';const label=b.querySelector('.org-save-label');if(label)label.textContent=on?'Remover dos salvos':'Salvar habilidade'}else b.querySelector('span').textContent=on?'Na comparação':'Comparar';
   });
-  document.querySelectorAll('.personal-compact-toggle').forEach(b=>b.setAttribute('aria-pressed',String(profile.compact)));
+  document.querySelectorAll('.personal-compact-toggle').forEach(b=>b.setAttribute('aria-pressed',String(profile.compact)));document.querySelectorAll('[data-compact-state]').forEach(b=>b.textContent=profile.compact?'Ativa':'Inativa');
   document.querySelectorAll('[data-personal-count]').forEach(b=>{b.textContent=profile.compare.length+'/2';b.setAttribute('aria-label',profile.compare.length+' habilidades selecionadas')});
  }
  function recordRoute(hash=location.hash){const info=routeInfo(hash);if(!info)return;profile.recent=[info.href,...profile.recent.filter(x=>x!==info.href)].slice(0,12);persist()}
- function renderPersonal(){
+ function savedMarkup(){
   const favorites=profile.favorites.map(resolve).filter(Boolean),recent=profile.recent.map(routeInfo).filter(Boolean);
-  title.textContent='Salvos';
-  body.innerHTML='<p class="personal-muted">Seus favoritos, consultas e preferências ficam neste dispositivo.</p><div class="personal-inline">'+compactMarkup()+'<button type="button" class="personal-action" data-personal-action="compare">'+glyph.compare+' Comparar <small data-personal-count>'+profile.compare.length+'/2</small></button></div>'
-  +(favorites.length?section('Favoritos',favorites,{favorite:true}):'<section class="personal-group"><h3>Favoritos</h3><p class="personal-muted">Toque na estrela de uma classe, habilidade ou mutação para salvar.</p></section>')
-  +(recent.length?section('Consultas recentes',recent)+'<button class="personal-link-button" type="button" data-personal-action="clear-recent">Limpar consultas recentes</button>':'<section class="personal-group"><h3>Consultas recentes</h3><p class="personal-muted">Suas últimas páginas aparecerão aqui.</p></section>');
+  const categories=[['class','Classes'],['skill','Habilidades'],['mutation','Mutações']];
+  return '<p class="personal-muted">Seus favoritos e preferências ficam neste dispositivo.</p>'+(recent.length?'<a class="personal-resume" href="'+esc(recent[0].href)+'">'+image(recent[0])+'<span><small>Continuar de onde parou</small><b>'+esc(recent[0].name)+'</b><small>'+esc(recent[0].sub)+'</small></span>'+glyph.resume+'</a>':'')+'<section class="personal-group saved-section"><h3>Favoritos</h3>'+(favorites.length?categories.map(([kind,label])=>{const set=favorites.filter(x=>x.r?.kind===kind);return set.length?'<h4 class="saved-category">'+label+'</h4><ul class="personal-items">'+set.map(item=>entry(item,{favorite:true})).join('')+'</ul>':''}).join(''):'<p class="personal-muted">Toque na estrela de uma classe, habilidade ou mutação para guardar sua consulta.</p>')+'</section>'
+  +'<section class="personal-group saved-section"><h3>Ferramentas</h3><div class="saved-tools"><button type="button" class="personal-action saved-tool" data-personal-action="compare">'+glyph.compare+'<span>Comparar habilidades</span><small data-personal-count>'+profile.compare.length+'/2</small></button><button type="button" class="personal-action saved-tool personal-compact-toggle" data-personal-action="compact" aria-pressed="'+profile.compact+'">'+glyph.compact+'<span>Leitura compacta</span><small data-compact-state>'+(profile.compact?'Ativa':'Inativa')+'</small></button></div></section>'
+  +'<section class="personal-group saved-section"><div class="saved-section-head"><h3>Consultas recentes</h3>'+(recent.length?'<button class="personal-link-button" type="button" data-personal-action="clear-recent">Limpar</button>':'')+'</div>'+(recent.length?'<ul class="personal-items">'+recent.map(item=>entry(item)).join('')+'</ul>':'<p class="personal-muted">Suas últimas páginas aparecerão aqui.</p>')+'</section>';
  }
+ function renderPersonal(){ title.textContent='Salvos';body.innerHTML=savedMarkup(); }
+ function mountSaved(container){savedRoot=container;container.innerHTML='<div class="saved-page"><header class="saved-header"><h1>Salvos</h1></header>'+savedMarkup()+'</div>';refresh();}
+ function refreshSaved(){if(savedRoot?.isConnected&&savedRoot.querySelector('.saved-page')){const active=document.activeElement,kind=active?.dataset?.personalAction,refid=active?.dataset?.personalId||'';savedRoot.innerHTML='<div class="saved-page"><header class="saved-header"><h1>Salvos</h1></header>'+savedMarkup()+'</div>';if(kind){[...savedRoot.querySelectorAll('[data-personal-action]')].find(x=>x.dataset.personalAction===kind&&(x.dataset.personalId||'')===refid)?.focus({preventScroll:true})}}}
+ function compareOpenMarkup(){return '<button type="button" class="personal-action personal-compare-open" data-personal-action="compare" aria-label="Comparar habilidades">'+glyph.compare+'<span>Comparar</span><small data-personal-count>'+profile.compare.length+'/2</small></button>';}
  function skillVariant(item){
   const lv=activeLevel(),h=item.h;
   return h.variants?.[h.levels?.[lv-1]]||snapshot?.(h,lv)||[];
@@ -149,7 +154,7 @@ export function initPersonalTools(deps){
  function renderChoices(){
   title.textContent='Escolher habilidade '+(pickerSlot+1);
   body.innerHTML='<div class="personal-choice-tools"><button type="button" class="personal-action" data-personal-action="back-compare">‹ Comparar</button><label class="personal-choice-search">Buscar classe ou habilidade<input type="search" id="personal-choice-query" autocomplete="off" placeholder="Ex.: Vigia, Tiro…" value="'+esc(choiceQuery)+'"></label></div>'
-  +'<div class="personal-choice-filter" aria-label="Filtrar classe"><button data-personal-action="pick-class" data-personal-cid="" type="button" aria-pressed="'+!chosenClass+'">Todas</button>'+classes.map(c=>'<button data-personal-action="pick-class" data-personal-cid="'+esc(c.id)+'" type="button" aria-pressed="'+(chosenClass===c.id)+'">'+esc(c.name)+'</button>').join('')+'</div><p class="personal-muted" id="personal-choice-count" role="status"></p><div class="personal-choices"></div>';
+  +'<label class="personal-choice-class">Classe<select id="personal-choice-class"><option value="">Todas as classes</option>'+classes.map(c=>'<option value="'+esc(c.id)+'"'+(chosenClass===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></label><p class="personal-muted" id="personal-choice-count" role="status"></p><div class="personal-choices"></div>';
   paintChoices();
  }
  function paintChoices(){
@@ -171,7 +176,7 @@ export function initPersonalTools(deps){
  window.addEventListener('popstate',()=>{const marker=history.state?.[HISTORY_KEY];closing=false;if(marker&&marker.hash===location.hash&&!dialog.open)open(marker.mode,false);else if(dialog.open&&!marker){closing=true;dialog.close();priorFocus?.focus({preventScroll:true})}});
  window.addEventListener('hashchange',()=>{if(dialog.open&&!history.state?.[HISTORY_KEY]){closing=true;dialog.close()}});
  dialog.addEventListener('click',e=>{if(e.target===dialog){dismiss();return}const link=e.target.closest('a[href^="#/"]');if(!link)return;e.preventDefault();const dest=link.getAttribute('href');if(dest===location.hash){dismiss();return}const oldURL=location.href;closing=true;dialog.close();history.replaceState(clearMarker(),'',dest);window.dispatchEvent(new HashChangeEvent('hashchange',{oldURL,newURL:location.href}));});
- dialog.addEventListener('input',e=>{if(e.target.id==='personal-choice-query'){choiceQuery=e.target.value;paintChoices()}});
+ dialog.addEventListener('input',e=>{if(e.target.id==='personal-choice-query'){choiceQuery=e.target.value;paintChoices()}});dialog.addEventListener('change',e=>{if(e.target.id==='personal-choice-class'){chosenClass=e.target.value;paintChoices()}});
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-personal-action]');if(!b)return;
   const a=b.dataset.personalAction,r=ref(b.dataset.personalKind,b.dataset.personalCid,b.dataset.personalId);
@@ -179,13 +184,13 @@ export function initPersonalTools(deps){
    const item=resolve(r);if(!item)return;const list=a==='favorite'?profile.favorites:profile.compare,on=has(list,r);
    if(on){if(a==='favorite')profile.favorites=list.filter(x=>!same(x,r));else profile.compare=list.filter(x=>!same(x,r));announce(item.name+' removida da '+(a==='favorite'?'lista de favoritos.':'comparação.'))}
    else if(a==='compare-toggle'&&list.length>=2){announce('Duas habilidades já estão selecionadas. Abra Comparar para trocar uma delas.');return}
-   else {list.push(r);announce(a==='favorite'?item.name+' adicionada aos favoritos.':item.name+' adicionada à comparação. Abra Comparar nas ferramentas da página.')}
-   persist();refresh();refreshHome();if(dialog.open&&mode==='personal')renderKeepingFocus();return;
+   else {list.push(r);announce(a==='favorite'?item.name+' adicionada aos favoritos.':item.name+' adicionada à comparação. Abra Comparar no Kit ou em Salvos.')}
+   persist();refresh();refreshHome();refreshSaved();if(dialog.open&&mode==='personal')renderKeepingFocus();return;
   }
   if(a==='compact'){profile.compact=!profile.compact;persist();refresh();announce(profile.compact?'Leitura compacta ativada.':'Leitura compacta desativada.');return}
   if(a==='personal'||a==='compare'){open(a);return}
   if(a==='close'){dismiss();return}
-  if(a==='clear-recent'){profile.recent=[];persist();refreshHome();renderKeepingFocus();announce('Consultas recentes limpas.');return}
+  if(a==='clear-recent'){profile.recent=[];persist();refreshHome();refreshSaved();if(dialog.open)renderKeepingFocus();announce('Consultas recentes limpas.');return}
   if(a==='clear-compare'){profile.compare=[];persist();renderKeepingFocus();announce('Comparação limpa.');return}
   if(a==='pick'){pickerSlot=+b.dataset.personalSlot;choiceQuery='';chosenClass=getContext?.()?.classId||'';render();body.scrollTop=0;body.querySelector('#personal-choice-query')?.focus({preventScroll:true});return}
   if(a==='back-compare'){pickerSlot=-1;render();body.scrollTop=0;return}
@@ -193,5 +198,5 @@ export function initPersonalTools(deps){
   if(a==='pick-skill'){if(!resolve(r)||profile.compare.some((x,i)=>i!==pickerSlot&&same(x,r)))return;profile.compare[pickerSlot]=r;profile.compare=profile.compare.filter(Boolean);persist();pickerSlot=-1;render();body.scrollTop=0;announce('Habilidade selecionada para comparação.');return}
   if(a==='compare-pane'){comparePane=b.dataset.personalPane;renderKeepingFocus();return}
  });
- refresh();return {mountHome,homeMarkup,recordRoute,controlsMarkup,favoriteMarkup,compareMarkup,compactMarkup,refresh,open};
+ refresh();return {mountHome,homeMarkup,mountSaved,compareOpenMarkup,recordRoute,controlsMarkup,favoriteMarkup,compareMarkup,compactMarkup,refresh,open};
 }

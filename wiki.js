@@ -1,11 +1,12 @@
+import {mutationListIcon} from './mutation-list-icons.js?v=1'
 import {bindSheetGesture,sheetHandle} from './sheet-gesture.js?v=1'
 import {createStatePopovers} from './state-popovers.js?v=10'
-import {mountMutation} from './mutation-map.js?v=10'
-import {buildStateIndex} from './states-search.js?v=9'
-import {initHeaderSearch} from './header-search.js?v=3'
-import {initPersonalTools} from './personal-tools.js?v=2'
-import {initGlossary,relatedMutations,relatedResourceMutations} from './glossary.js?v=1'
-import {mountWorld,worldLeave,worldRoute,validWorldSection,worldTitle,worldSelected} from './world-shell.js?v=2'
+import {mountMutation} from './mutation-map.js?v=11'
+import {buildStateIndex} from './states-search.js?v=10'
+import {initHeaderSearch} from './header-search.js?v=4'
+import {initPersonalTools} from './personal-tools.js?v=3'
+import {initGlossary,relatedMutations,relatedResourceMutations} from './glossary.js?v=2'
+import {mountWorld,worldLeave,worldRoute,validWorldSection,worldTitle,worldSelected} from './world-shell.js?v=3'
 const $=s=>document.querySelector(s)
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
 const fold=s=>String(s??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase()
@@ -24,7 +25,7 @@ const glyph={
  alcance:'<svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.4 1.8"/><path d="M8 4.5v7M4.5 8h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
  fixo:'<svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg>',
  usos:'<svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.5 2.2v3.3h3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
-const uiIcon=(f,label)=>'<img class="ui-ico" src="art/ui/'+f+'.png" alt="'+label+'" title="'+label+'" width="18" height="18">'
+const uiIcon=(f,label)=>'<img class="ui-ico" src="art/'+(['pa','pm','pe'].includes(f)?'attributes':'ui')+'/'+f+'.png" alt="'+label+'" title="'+label+'" width="18" height="18">'
 const fichaOf=v=>v[8]&&typeof v[8]==='object'?v[8]:null
 const directional=new Set(['linha','cone','cone_invertido','linha_transversal','retangulo'])
 function areaGrid(a){
@@ -76,7 +77,7 @@ const prefs=localGet('brt-ux-prefs-v1',{});
 function getPref(id){return prefs[id]||{}}
 function savePref(){if(!state.id)return;prefs[state.id]={...getPref(state.id),filter:state.filter,query:state.query,resTab:state.resTab,treeMode:getPref(state.id).treeMode||'map'};localSet('brt-ux-prefs-v1',prefs)}
 const glossaryButton=()=>'<button type="button" class="btn ux-glossary-btn" data-open-glossary aria-haspopup="dialog">Glossário</button>';
-const pageTools=()=>'<div class="ux-page-tools">'+(personal?.controlsMarkup()||glossaryButton())+'</div>';
+const pageTools=()=>'';
 const favorite=(kind,cid,id='')=>personal?.favoriteMarkup(kind,cid,id)||'';
 const compare=(cid,id)=>personal?.compareMarkup(cid,id)||'';
 const pathNames={inata:'Inata',i:'Caminho I',ii:'Caminho II',hibrido:'Híbrida'};
@@ -187,7 +188,7 @@ function worldTabs(section){
  renderTabs([['world-inicio','Conteúdo','Conteúdo','worldhome',worldRoute()],['world-bestiario','Bestiário','Monstros','worldbeast',worldRoute('bestiario')],['world-modos','Modos de jogo','Modos','worldmode',worldRoute('modos')],['world-genomas','Genomas','Genomas','worldgenome',worldRoute('genomas')]],'world-'+worldSelected(section));
 }
 function destinations(where){
- const nav=$('#wiki-destinations');nav.hidden=!where;
+ const nav=$('#wiki-destinations');nav.hidden=false;
  for(const a of nav.querySelectorAll('a')){if(a.dataset.destination===where)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
 }
 // Directional light spot: one tiny radial paint per frame, no dynamic blur,
@@ -223,6 +224,9 @@ const chooserMarker='brtClassPicker';
 const gridGlyph='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>';
 const checkGlyph='<svg class="class-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12 4 4 8-8"/></svg>';
 function updateClassTrigger(c){
+ classTrigger.hidden=true;$('#header-context').hidden=false;
+ const context=$('#header-context');context.textContent='';
+ if(c){const img=document.createElement('img');img.src=c.art;img.alt='';img.width=30;img.height=30;context.append(img);const label=document.createElement('span');label.textContent=c.name;context.append(label)}else context.textContent='Classes';
  const portrait=classTrigger.querySelector('.trigger-visual');
  portrait.innerHTML=c?'<img src="'+esc(c.art)+'" alt="">':gridGlyph;
  classTrigger.querySelector('.trigger-name').textContent=c?.name||'Classes';
@@ -312,7 +316,7 @@ function reactions(){
  const table='<div class="table-scroll"><table><caption>Vestígio presente × elemento do novo golpe</caption><thead><tr><th scope="col">Vestígio</th>'+r.elements.map(e=>'<th scope="col">'+esc(e)+'</th>').join('')+'</tr></thead><tbody>'+r.elements.map((from,i)=>'<tr><th scope="row">'+esc(from)+'</th>'+r.elements.map((e,j)=>'<td>'+esc(r.detail.find(x=>x.offset===(j-i+4)%4).name)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
  return '<section class="panel reactions"><h2 id="reaction-elementais">Reações elementais</h2>'+table+'<dl>'+r.detail.map(v=>'<dt id="reaction-'+fold(v.name).replace(/[^a-z0-9]+/g,'_')+'">'+esc(v.name)+'</dt><dd>'+esc(v.description)+(v.augment?' '+esc(v.augment):'')+(v.node?' <a href="'+route(current.id,'mutacao',v.node)+'">Ver nó de Mutação</a>':'')+'</dd>').join('')+'</dl><p class="soft">'+esc(r.fluency)+'</p></section>'
 }
-function icon(h,cls='icon'){return h.icon?'<img width="50" height="50" decoding="async" src="'+esc(h.icon)+'" alt="">':'<span class="'+cls+'" aria-hidden="true">'+(current.name[0]||'•')+'</span>'}
+function icon(h,cls='icon'){const src=h.path?mutationListIcon(current?.id,h):h.icon;return src?'<img width="50" height="50" decoding="async" src="'+esc(src)+'" alt="">':'<span class="'+cls+'" aria-hidden="true">◇</span>'}
 function linkSkills(t){
  const names=[...current.skills].sort((x,y)=>y.name.length-x.name.length)
  const re=new RegExp('('+names.map(h=>esc(h.name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','g')
@@ -329,7 +333,7 @@ function paintResource(){const el=$('.res-card');if(!el)return;el.outerHTML=reso
 function kit(){
  if(state.filter==='Invocação'&&!current.skills.some(x=>x.group===state.filter))state.filter='all'
  if(current.id!=='reverente'&&Object.values(element).includes(state.filter))state.filter='all'
- return '<div class="workspace-heading"><div><p class="eyebrow">'+esc(current.name)+'</p><h2>Habilidades</h2></div><div class="ux-heading-actions">'+favorite('class',current.id)+'<a class="quick-link" href="'+route(current.id,'visao','recurso')+'">Recurso ›</a></div></div>'+pageTools()+'<div class="toolbar ux-kit-toolbar"><label class="skill-search">Nesta classe<input id="search" type="search" placeholder="Nome, efeito, alcance" value="'+esc(state.query)+'"></label><label>Nível <input class="level" type="number" inputmode="numeric" min="1" max="100" step="1" id="level" value="'+state.level+'"></label><div class="ux-count-presets"><div class="ux-kit-count"><p id="count" class="soft" role="status"></p><span class="soft">Fichas base</span></div><div class="level-presets" aria-label="Níveis rápidos">'+[1,50,100].map(n=>'<button type="button" class="btn" data-level-preset="'+n+'" aria-pressed="'+(n===state.level)+'">'+n+'</button>').join('')+'</div></div></div><div class="pillset" id="filters" aria-label="Filtrar habilidades"></div><div class="spell-grid" id="spell-grid"></div>'+ (guides[current.id].reactions?'<p><a class="action" href="'+route(current.id,'visao','elementais')+'">Consultar as reações elementais</a></p>':'')+'<p class="soft kit-footnote">O nível altera os valores exibidos, não a disponibilidade da habilidade. Consulte a aba Mutação para os aprimoramentos.</p>'
+ return '<div class="workspace-heading"><h2>Habilidades</h2><div class="ux-heading-actions">'+(personal?.compareOpenMarkup()||'')+'</div></div><div class="org-kit-tools"><label class="skill-search"><span class="sr-only">Filtrar habilidades</span><input id="search" type="search" placeholder="Filtrar habilidades" value="'+esc(state.query)+'"></label><details class="org-level-control"><summary aria-label="Nível das fichas"><span>Nível <b data-level-label>'+state.level+'</b></span><span aria-hidden="true">⌄</span></summary><div class="org-level-panel"><label>Escolher nível <input class="level" type="number" inputmode="numeric" min="1" max="100" step="1" id="level" value="'+state.level+'"></label><div class="level-presets" aria-label="Níveis rápidos">'+[1,50,100].map(n=>'<button type="button" class="btn" data-level-preset="'+n+'" aria-pressed="'+(n===state.level)+'">'+n+'</button>').join('')+'</div><button type="button" class="btn org-level-done" data-close-level>Concluir</button></div></details></div><div class="pillset" id="filters" aria-label="Filtrar habilidades"></div><p id="count" class="soft org-kit-count" role="status"></p><div class="spell-grid" id="spell-grid"></div>'+ (guides[current.id].reactions?'<p><a class="action" href="'+route(current.id,'visao','elementais')+'">Consultar as reações elementais</a></p>':'')+'<p class="soft kit-footnote">Fichas base. O nível altera os valores exibidos, não a disponibilidade da habilidade. Consulte Mutação para os aprimoramentos.</p>'
 }
 function layoutKit(){if(!$('#spell-grid'))return
  const filters=[['all','Todas'],['Ativas','Ativas'],...(current.skills.some(x=>x.group==='Invocação')?[['Invocação','Invocações']]:[]),...(current.id==='reverente'?['Água','Terra','Fogo','Ar'].map(x=>[x,x]):[])]
@@ -338,13 +342,13 @@ function layoutKit(){if(!$('#spell-grid'))return
  const list=current.skills.filter(h=>{const v=snapshot(h);const text=fold(h.name+' '+h.type+' '+v[2].map(x=>x.texto).join(' ')+' '+v[4].map(x=>x.texto).join(' '));return (state.filter==='all'||state.filter===h.group||state.filter===element[h.id])&&q.every(t=>text.includes(t))})
  visibleSkills=list.map(h=>h.id)
  $('#count').textContent=list.length+' '+(list.length===1?'habilidade':'habilidades')
- $('#spell-grid').innerHTML=list.length?list.map(h=>{const v=snapshot(h);return '<article class="ux-spell-row"><a class="spell" data-skill="'+esc(h.id)+'" href="'+route(current.id,'kit',h.id)+'">'+icon(h)+'<span><b>'+esc(h.name)+'</b><small class="ux-spell-stats">'+cardCost(h,v)+'</small></span></a><div class="ux-spell-actions">'+favorite('skill',current.id,h.id)+compare(current.id,h.id)+'</div></article>'}).join(''):'<div class="panel empty-kit"><p>Nenhuma habilidade para esse filtro.</p><button type="button" class="btn" data-clear-kit>Limpar filtros</button></div>'
+ $('#spell-grid').innerHTML=list.length?list.map(h=>{const v=snapshot(h);return '<article class="ux-spell-row"><a class="spell" data-skill="'+esc(h.id)+'" href="'+route(current.id,'kit',h.id)+'">'+icon(h)+'<span><b>'+esc(h.name)+'</b><small class="ux-spell-stats">'+cardCost(h,v)+'</small></span><span class="org-row-chevron" aria-hidden="true">›</span></a></article>'}).join(''):'<div class="panel empty-kit"><p>Nenhuma habilidade para esse filtro.</p><button type="button" class="btn" data-clear-kit>Limpar filtros</button></div>'
  markOpenSkill();savePref()
 }
 
 function tree(){
- if(!current.tree.length)return '<div class="workspace-heading"><div><p class="eyebrow">'+esc(current.name)+'</p><h2>Mutação</h2></div></div>'+pageTools()+'<section class="panel ux-pending-tree"><h3>Árvore em desenvolvimento</h3><p>As mutações desta classe ainda não estão disponíveis na wiki. Consulte as habilidades base enquanto isso.</p><a class="action" href="'+route(current.id,'kit')+'">Ver habilidades</a></section>';
- return '<div class="workspace-heading"><div><p class="eyebrow">'+esc(current.name)+'</p><h2>Mutação</h2></div><div class="pillset mutation-modes" aria-label="Visualização de mutações"><button type="button" data-tree-mode="map" aria-pressed="true">Mapa</button><button type="button" data-tree-mode="list" aria-pressed="false">Lista</button></div></div><p class="lede compact" id="tree-help">Toque em um ícone ou alterne para a lista. Use o zoom para ver detalhes.</p>'+pageTools()+'<label class="ux-tree-filter">Localizar mutação<input type="search" id="tree-query" placeholder="Nome ou efeito" autocomplete="off"></label><section class="native-map" aria-label="Mapa circular de Mutação"><div class="map-toolbar"><strong>Rede de passivas</strong><div class="map-buttons"><button type="button" class="btn" data-zoom="out" aria-label="Afastar">−</button><output class="zoom-scale" aria-live="polite">100%</output><button type="button" class="btn" data-zoom="in" aria-label="Aproximar">+</button><button type="button" class="btn" data-zoom="fit">Centralizar</button><button type="button" class="btn map-full-btn" data-zoom="full" aria-pressed="false" aria-label="Tela cheia" title="Tela cheia"><svg class="ico-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div></div><div class="map-stage" tabindex="0" aria-label="Mapa de passivas; setas movem, + e − mudam o zoom"><div class="map-plane"></div><aside class="map-passive" id="map-passive" aria-labelledby="map-passive-title" hidden></aside></div></section><section id="mutation-list" hidden><p id="tree-empty" class="panel" role="status" hidden>Nenhuma mutação para esse termo.</p>'+mutationList()+'</section>'
+ if(!current.tree.length)return '<div class="workspace-heading"><div><h2>Mutação</h2></div></div>'+pageTools()+'<section class="panel ux-pending-tree"><h3>Árvore em desenvolvimento</h3><p>As mutações desta classe ainda não estão disponíveis na wiki. Consulte as habilidades base enquanto isso.</p><a class="action" href="'+route(current.id,'kit')+'">Ver habilidades</a></section>';
+ return '<div class="workspace-heading"><div><h2>Mutação</h2></div><div class="pillset mutation-modes" aria-label="Visualização de mutações"><button type="button" data-tree-mode="map" aria-pressed="true">Mapa</button><button type="button" data-tree-mode="list" aria-pressed="false">Lista</button></div></div><p class="lede compact" id="tree-help">Toque em um ícone ou alterne para a lista. Use o zoom para ver detalhes.</p>'+pageTools()+'<label class="ux-tree-filter">Localizar mutação<input type="search" id="tree-query" placeholder="Nome ou efeito" autocomplete="off"></label><section class="native-map" aria-label="Mapa circular de Mutação"><div class="map-toolbar"><strong>Rede de passivas</strong><div class="map-buttons"><button type="button" class="btn" data-zoom="out" aria-label="Afastar">−</button><output class="zoom-scale" aria-live="polite">100%</output><button type="button" class="btn" data-zoom="in" aria-label="Aproximar">+</button><button type="button" class="btn" data-zoom="fit">Centralizar</button><button type="button" class="btn map-full-btn" data-zoom="full" aria-pressed="false" aria-label="Tela cheia" title="Tela cheia"><svg class="ico-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div></div><div class="map-stage" tabindex="0" aria-label="Mapa de passivas; setas movem, + e − mudam o zoom"><div class="map-plane"></div><aside class="map-passive" id="map-passive" aria-labelledby="map-passive-title" hidden></aside></div></section><section id="mutation-list" hidden><p id="tree-empty" class="panel" role="status" hidden>Nenhuma mutação para esse termo.</p>'+mutationList()+'</section>'
 }
 
 function mutationList(){
@@ -364,7 +368,7 @@ function filterTree(value){const q=fold(value.trim());if(q)setTreeMode('list',{p
  for(const group of document.querySelectorAll('.mutation-group'))group.hidden=![...group.querySelectorAll('.mutation-row')].some(x=>!x.hidden);$('#tree-empty').hidden=[...document.querySelectorAll('.mutation-row')].some(x=>!x.hidden);
 }
 function combos(){
- return '<div class="workspace-heading"><div><p class="eyebrow">'+esc(current.name)+'</p><h2>Combos</h2></div>'+favorite('class',current.id)+'</div>'+pageTools()+'<p class="lede">Exemplos de jogo, não rota obrigatória. A sequência pode passar por mais de um turno; confira as condições.</p><div class="combo-grid">'+guides[current.id].combos.map(([name,ids,note])=>'<article class="combo ux-combo"><h3>'+esc(name)+'</h3><ol class="ux-combo-sequence">'+ids.map((id,i)=>{const h=spellById(id);return '<li><a href="'+route(current.id,'combos',id)+'"><span class="ux-step-number">'+(i+1)+'</span>'+(h?icon(h):'')+'<span><b>'+esc(h?.name??id)+'</b><small>'+(h?cardCost(h,snapshot(h)):'')+'</small></span><span aria-hidden="true">›</span></a></li>'}).join('')+'</ol><div class="ux-combo-result"><h4>Condições e resultado</h4><p>'+esc(note)+'</p></div><small>Nível '+state.level+' · custos por ação, não por turno.</small></article>').join('')+'</div>'
+ return '<div class="workspace-heading"><h2>Combos</h2></div>'+pageTools()+'<p class="lede">Exemplos de jogo, não rota obrigatória. A sequência pode passar por mais de um turno; confira as condições.</p><div class="combo-grid">'+guides[current.id].combos.map(([name,ids,note])=>'<article class="combo ux-combo"><h3>'+esc(name)+'</h3><ol class="ux-combo-sequence">'+ids.map((id,i)=>{const h=spellById(id);return '<li><a href="'+route(current.id,'combos',id)+'"><span class="ux-step-number">'+(i+1)+'</span>'+(h?icon(h):'')+'<span><b>'+esc(h?.name??id)+'</b><small>'+(h?cardCost(h,snapshot(h)):'')+'</small></span><span aria-hidden="true">›</span></a></li>'}).join('')+'</ol><div class="ux-combo-result"><h4>Condições e resultado</h4><p>'+esc(note)+'</p></div><small>Nível '+state.level+' · custos por ação, não por turno.</small></article>').join('')+'</div>'
 }
 
 function skillArea(v){const a=fichaOf(v)?.area;if(!a)return '';return '<details class="ux-area-disclosure" open><summary>Área · '+esc(v[2].find(x=>x.area)?.area||a.nome)+'</summary><figure class="ficha-area">'+areaGrid(a)+'<figcaption>'+esc(a.nome)+'</figcaption></figure></details>'}
@@ -380,9 +384,10 @@ function classMutations(h){
 
 function dialogContent(h){const v=snapshot(h);const hasCrit=JSON.stringify(v[2])!==JSON.stringify(v[3]);const panes=[['efeitos','Efeitos'],...(hasCrit?[['critico','Crítico']]:[]),['condicoes','Condições']];if(!panes.some(x=>x[0]===state.tab))state.tab='efeitos'
  if(!dlg.querySelector('.dialog-top')||dlg.dataset.skill!==h.id){
-  dlg.dataset.skill=h.id;dlg.innerHTML='<div class="dialog-top">'+sheetHandle('Fechar ficha')+'<div class="dialog-title">'+icon(h)+'<h2>'+esc(h.name)+'</h2><button class="close" type="button" aria-label="Fechar ficha">×</button></div><div class="dialog-meta"></div><div class="pillset dialog-tabs" aria-label="Dados da ficha"></div></div><div class="dialog-body"></div>'
+  dlg.dataset.skill=h.id;dlg.innerHTML='<div class="dialog-top">'+sheetHandle('Fechar ficha')+'<div class="dialog-title">'+icon(h)+'<h2>'+esc(h.name)+'</h2><details class="org-sheet-menu"><summary role="button" aria-label="Ações da habilidade">···</summary><div class="org-sheet-menu-panel">'+favorite('skill',current.id,h.id).replace('</button>','<span class="org-save-label">'+(favorite('skill',current.id,h.id).includes('aria-pressed="true"')?'Remover dos salvos':'Salvar habilidade')+'</span></button>')+compare(current.id,h.id)+'</div></details><button class="close" type="button" aria-label="Fechar ficha">×</button></div><div class="dialog-meta"></div><div class="pillset dialog-tabs" aria-label="Dados da ficha"></div></div><div class="dialog-body"></div>'
  }
- const sequence=skillSequence.includes(h.id)?skillSequence:current.skills.map(x=>x.id),idx=sequence.indexOf(h.id);dlg.querySelector('.dialog-meta').innerHTML=fichaHead(h,v)+'<div class="ux-ficha-actions"><label class="dialog-level">Nível <input class="btn dialog-level-input" type="number" inputmode="numeric" min="1" max="100" value="'+state.level+'"></label>'+favorite('skill',current.id,h.id)+compare(current.id,h.id)+'</div><div class="skill-pager"><button type="button" class="btn" data-skill-step="-1" aria-label="Habilidade anterior" '+(idx===0?'disabled':'')+'>‹ Anterior</button><small>'+(idx+1)+' / '+sequence.length+(sequence.length===current.skills.length?'':' filtradas')+'</small><button type="button" class="btn" data-skill-step="1" aria-label="Próxima habilidade" '+(idx===sequence.length-1?'disabled':'')+'>Próxima ›</button></div>'
+ const sequence=skillSequence.includes(h.id)?skillSequence:current.skills.map(x=>x.id),idx=sequence.indexOf(h.id);dlg.querySelector('.dialog-meta').innerHTML=fichaHead(h,v)+'<div class="org-sheet-bar"><label class="dialog-level">Nível <input class="btn dialog-level-input" aria-label="Nível da habilidade" type="number" inputmode="numeric" min="1" max="100" value="'+state.level+'"></label><div class="skill-pager"><button type="button" class="btn" data-skill-step="-1" aria-label="Habilidade anterior" '+(idx===0?'disabled':'')+'>‹</button><small aria-label="'+(idx+1)+' de '+sequence.length+' habilidades'+(sequence.length===current.skills.length?'':' filtradas')+'">'+(idx+1)+' / '+sequence.length+'</small><button type="button" class="btn" data-skill-step="1" aria-label="Próxima habilidade" '+(idx===sequence.length-1?'disabled':'')+'>›</button></div></div>'
+
  dlg.querySelector('.dialog-tabs').innerHTML=panes.map(([id,n])=>'<button data-pane="'+id+'" type="button" aria-pressed="'+(id===state.tab)+'">'+n+'</button>').join('')
  const rows=state.tab==='efeitos'?v[2]:state.tab==='critico'?v[3]:v[4]
  dlg.querySelector('.dialog-body').innerHTML=listRows(rows)+(state.tab==='efeitos'?skillArea(v):'')+(state.tab==='condicoes'&&v[5].length?'<h3>Estados relacionados</h3>'+listRows(v[5]):'')+classMutations(h)
@@ -396,7 +401,7 @@ function patchDialogTab(h,tab){
 }
 function update(){
  const hash=location.hash||'#/classes',parts=hash.replace(/^#\/?/,'').split('/');
- const isSearch=parts[0]==='buscar',isHome=!parts[0]||parts[0]==='classes',isWorld=parts[0]==='jogo';
+ const isSearch=parts[0]==='buscar',isHome=!parts[0]||parts[0]==='classes',isWorld=parts[0]==='jogo',isSaved=parts[0]==='salvos';
  if(isSearch){if(!headerSearch)return;let q='';try{q=decodeURIComponent(parts.slice(1).join('/'))}catch{}history.replaceState(null,'','#/classes');update();headerSearch.openLegacy(q);return}
  const before=lastHash,priorSkill=state.skill,priorSection=state.section,priorId=state.id;
  if(before!==hash){rememberScroll();savePref()}
@@ -404,21 +409,25 @@ function update(){
  function common(showRoster,showTabs,showHero){$('.roster').hidden=!showRoster;$('#tabs').hidden=!showTabs;$('#class-hero').hidden=!showHero;}
  if(isWorld){
   const section=validWorldSection(parts[1])?parts[1]:'inicio';let detail='',abilityId='';try{detail=decodeURIComponent(parts[2]||'');if(section==='bestiario')abilityId=decodeURIComponent(parts[3]||'')}catch{}
-  closeSkillForRoute();mutationView?.dispose();mutationView=null;common(false,true,false);$('#personal-home').hidden=true;
+  closeSkillForRoute();mutationView?.dispose();mutationView=null;common(false,false,false);$('#personal-home').hidden=true;
   state.section='world';state.id='';current=null;document.documentElement.dataset.route='world';document.documentElement.style.setProperty('--class','#B27EEA');
-  updateClassTrigger(null);classTrigger.querySelector('.trigger-name').textContent='Jogo';classTrigger.setAttribute('aria-label','Escolher classe ou voltar ao conteúdo do jogo');
-  destinations(section==='inicio'?'world':null);worldTabs(section);
+  updateClassTrigger(null);$('#header-context').textContent='Jogo';
+  destinations('world');
   document.title=worldTitle(section)+' | Bio Rising Tactics';lastHash=hash;
   personal?.recordRoute(hash);
   mountWorld($('#section'),section,detail,{esc,route,textMarkup,abilityId,decorate:(root,selector)=>statusUI.decorate(root,selector),getLevel:()=>state.level,setLevel:v=>{state.level=Math.max(1,Math.min(100,Math.round(Number(v)||100)));localSet('brt-level',state.level)}}).then(()=>{if(location.hash===hash){const target=abilityId?[...$('#section').querySelectorAll('.bc-ability')].find(e=>e.dataset.ability===abilityId):null;if(target){target.open=true;requestAnimationFrame(()=>{if(location.hash===hash&&target.isConnected){target.scrollIntoView({block:'start',behavior:'instant'});target.querySelector('summary')?.focus({preventScroll:true})}})}else restoreScroll(hash);pageMotion()}});
   return
  }
  if(priorSection==='world')worldLeave();
+ if(isSaved){
+  destinations('saved');closeSkillForRoute();mutationView?.dispose();mutationView=null;common(false,false,false);updateClassTrigger(null);$('#header-context').textContent='Salvos';$('#personal-home').hidden=true;
+  state.section='saved';state.id='';current=null;document.documentElement.dataset.route='saved';document.documentElement.style.setProperty('--class','#B27EEA');personal?.mountSaved($('#section'));document.title='Salvos | Bio Rising Tactics';lastHash=hash;restoreScroll(hash);return
+ }
  if(isHome){
   destinations('classes');
   closeSkillForRoute();mutationView?.dispose();mutationView=null;common(isHome,false,false);updateClassTrigger(null);
   state.section='classes';state.id='';current=null;document.documentElement.dataset.route='classes';document.documentElement.style.setProperty('--class','#B27EEA');
-  $('#personal-home').hidden=false;personal?.mountHome($('#personal-home'));$('#section').innerHTML='';document.title='Classes | Dossiê de Classes';if(before!==hash)restoreScroll(hash);
+  $('#personal-home').hidden=true;$('#section').innerHTML='';document.title='Classes | Dossiê de Classes';if(before!==hash)restoreScroll(hash);
   lastHash=hash;return;
  }
  const c=classById(parts[0]);if(!c){location.replace('#/classes');return}
@@ -426,13 +435,13 @@ function update(){
  const h=c.skills.find(h=>h.id===parts[2]);
  const classChange=c.id!==priorId,nextSection=next!==priorSection;
  if(classChange){const pref=getPref(c.id);state.form='';state.filter=typeof pref.filter==='string'?pref.filter:'all';state.query=typeof pref.query==='string'?pref.query:'';state.resTab=Number.isInteger(pref.resTab)?pref.resTab:0;document.documentElement.style.setProperty('--class',guides[c.id].accent)}
- current=c;state.id=c.id;state.section=next;destinations(null);document.documentElement.dataset.route=next;$('#personal-home').hidden=true;common(false,true,next==='visao');updateClassTrigger(c);
+ current=c;state.id=c.id;state.section=next;destinations('classes');document.documentElement.dataset.route=next;$('#personal-home').hidden=true;common(false,true,next==='visao');updateClassTrigger(c);
  if(classChange||nextSection){
   if(next==='visao')hero();tabbar();mutationView?.dispose();mutationView=null;
   $('#section').innerHTML=({visao:overview,kit,mutacao:tree,combos})[next]();
   if(next==='kit')layoutKit();
   if(next==='visao')statusUI?.decorate($('#section'),'.resource-list li,.reactions dd,.res-row .text');
-  if(next==='mutacao'&&c.tree.length){mutationView=mountMutation($('.native-map'),maps.classes[c.id],c,{esc,textMarkup,initial:null,decorate:statusUI.decorate,favoriteMarkup:n=>favorite('mutation',c.id,n.id),areaOf:n=>n.area?'<figure class="ficha-area map-area">'+areaGrid(n.area)+'<figcaption><strong>Nova área'+(c.skills.find(h=>h.id===n.area.habilidade)?' · '+esc(c.skills.find(h=>h.id===n.area.habilidade).name):'')+'</strong>'+esc(n.area.nome)+'</figcaption></figure>':''});statusUI?.decorate($('#mutation-list'),'.mutation-detail p');setTreeMode(getPref(c.id).treeMode||'map',{persist:false});}
+  if(next==='mutacao'&&c.tree.length){mutationView=mountMutation($('.native-map'),maps.classes[c.id],c,{esc,textMarkup,initial:null,decorate:statusUI.decorate,favoriteMarkup:n=>favorite('mutation',c.id,n.id),iconOf:n=>mutationListIcon(c.id,n),areaOf:n=>n.area?'<figure class="ficha-area map-area">'+areaGrid(n.area)+'<figcaption><strong>Nova área'+(c.skills.find(h=>h.id===n.area.habilidade)?' · '+esc(c.skills.find(h=>h.id===n.area.habilidade).name):'')+'</strong>'+esc(n.area.nome)+'</figcaption></figure>':''});statusUI?.decorate($('#mutation-list'),'.mutation-detail p');setTreeMode(getPref(c.id).treeMode||'map',{persist:false});}
   if(!h)restoreScroll(hash);pageMotion();
  }
  if(next==='visao'&&parts[2]&&!h)requestAnimationFrame(()=>{const target=parts[2]==='recurso'?($('.res-card')?$('#resource-overview'):$('#resource-original')):document.getElementById('reaction-'+parts[2]);target?.scrollIntoView({block:'start'})});
@@ -444,18 +453,18 @@ function update(){
 function setLevel(input){
  const n=Number(input.value);if(!Number.isFinite(n)||!input.value)return
  state.level=Math.max(1,Math.min(100,Math.round(n))); input.value=String(state.level);try{localStorage.setItem('brt-level',String(state.level))}catch{}
- const form=$('#level');if(form)form.value=state.level;for(const b of document.querySelectorAll('[data-level-preset]'))b.setAttribute('aria-pressed',String(+b.dataset.levelPreset===state.level))
+ const form=$('#level');if(form)form.value=state.level;for(const label of document.querySelectorAll('[data-level-label]'))label.textContent=state.level;for(const b of document.querySelectorAll('[data-level-preset]'))b.setAttribute('aria-pressed',String(+b.dataset.levelPreset===state.level))
  if(state.section==='combos')$('#section').innerHTML=combos();else layoutKit()
  if(state.skill){dialogContent(spellById(state.skill));dlg.querySelector('.dialog-level-input')?.focus()}
 }
 $('#section').addEventListener('input',e=>{if(e.target.id==='search'){state.query=e.target.value;layoutKit()}else if(e.target.id==='tree-query')filterTree(e.target.value)})
 $('#section').addEventListener('change',e=>{if(e.target.id==='level')setLevel(e.target)})
-$('#section').addEventListener('click',e=>{const link=e.target.closest('.spell[data-skill]');if(link){pendingSequence={cid:current.id,ids:[...visibleSkills]};}const preset=e.target.closest('[data-level-preset]');if(preset){$('#level').value=preset.dataset.levelPreset;setLevel($('#level'));return}if(e.target.closest('[data-clear-kit]')){state.query='';state.filter='all';$('#search').value='';layoutKit();$('#search').focus();return}const m=e.target.closest('[data-tree-mode]');if(m){if($('#tree-query')?.value){$('#tree-query').value='';filterTree('')}setTreeMode(m.dataset.treeMode);return}const n=e.target.closest('[data-show-node]');if(n){setTreeMode('map');requestAnimationFrame(()=>mutationView?.open(n.dataset.showNode));$('.native-map').scrollIntoView({block:'nearest'});return}const t=e.target.closest('[data-res]');if(t){state.resTab=+t.dataset.res;savePref();paintResource();$('#res-tab-'+state.resTab)?.focus();return}const b=e.target.closest('[data-filter]');if(b){state.filter=b.dataset.filter;layoutKit();Array.from($('#filters').children).find(x=>x.dataset.filter===state.filter)?.focus()}})
+$('#section').addEventListener('click',e=>{const link=e.target.closest('.spell[data-skill]');if(link){pendingSequence={cid:current.id,ids:[...visibleSkills]};}const preset=e.target.closest('[data-level-preset]');if(preset){$('#level').value=preset.dataset.levelPreset;setLevel($('#level'));$('.org-level-control').open=false;return}if(e.target.closest('[data-close-level]')){setLevel($('#level'));$('.org-level-control').open=false;return}if(e.target.closest('[data-clear-kit]')){state.query='';state.filter='all';$('#search').value='';layoutKit();$('#search').focus();return}const m=e.target.closest('[data-tree-mode]');if(m){if($('#tree-query')?.value){$('#tree-query').value='';filterTree('')}setTreeMode(m.dataset.treeMode);return}const n=e.target.closest('[data-show-node]');if(n){setTreeMode('map');requestAnimationFrame(()=>mutationView?.open(n.dataset.showNode));$('.native-map').scrollIntoView({block:'nearest'});return}const t=e.target.closest('[data-res]');if(t){state.resTab=+t.dataset.res;savePref();paintResource();$('#res-tab-'+state.resTab)?.focus();return}const b=e.target.closest('[data-filter]');if(b){state.filter=b.dataset.filter;layoutKit();Array.from($('#filters').children).find(x=>x.dataset.filter===state.filter)?.focus()}})
 $('#section').addEventListener('keydown',e=>{const t=e.target.closest('[data-res]');if(!t||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const n=guides[current.id].recurso.blocos.length;state.resTab=e.key==='Home'?0:e.key==='End'?n-1:(+t.dataset.res+(e.key==='ArrowRight'?1:n-1))%n;savePref();paintResource();$('#res-tab-'+state.resTab)?.focus()})
-dlg.addEventListener('click',e=>{const step=e.target.closest('[data-skill-step]');if(step){const seq=skillSequence.includes(state.skill)?skillSequence:current.skills.map(x=>x.id);const h=spellById(seq[seq.indexOf(state.skill)+Number(step.dataset.skillStep)]);if(h){history.replaceState(null,'',route(current.id,state.section,h.id));state.tab='efeitos';update();dlg.querySelector('.dialog-body').scrollTop=0;}return}const b=e.target.closest('[data-pane]');if(b)patchDialogTab(spellById(state.skill),b.dataset.pane);if(e.target.closest('.close')||(e.target===dlg&&dlg.matches(':modal')))dlg.close()})
+dlg.addEventListener('click',e=>{const menu=dlg.querySelector('.org-sheet-menu[open]');if(menu&&(!menu.contains(e.target)||e.target.closest('.org-sheet-menu-panel button'))){requestAnimationFrame(()=>{if(menu.isConnected)menu.open=false})}const step=e.target.closest('[data-skill-step]');if(step){const seq=skillSequence.includes(state.skill)?skillSequence:current.skills.map(x=>x.id);const h=spellById(seq[seq.indexOf(state.skill)+Number(step.dataset.skillStep)]);if(h){history.replaceState(null,'',route(current.id,state.section,h.id));state.tab='efeitos';update();dlg.querySelector('.dialog-body').scrollTop=0;}return}const b=e.target.closest('[data-pane]');if(b)patchDialogTab(spellById(state.skill),b.dataset.pane);if(e.target.closest('.close')||(e.target===dlg&&dlg.matches(':modal')))dlg.close()})
 dlg.addEventListener('change',e=>{if(e.target.classList.contains('dialog-level-input'))setLevel(e.target)})
 dlg.addEventListener('close',()=>{document.body.classList.remove('panel-open');markOpenSkill();if(closingSkill){closingSkill=false;return}if(blockClose||!state.skill)return;const origin=skillOrigin;const back=document.querySelector('#spell-grid .spell[data-skill="'+CSS.escape(state.skill)+'"]');state.skill='';if(origin&&origin!==lastHash){history.back()}else{location.replace(route(current.id,state.section));back?.focus({preventScroll:true})}})
-document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||picker.open)return;const sd=$('#state-dialog');if(sd.open&&!sd.matches(':modal')){sd.close();e.preventDefault()}else if(dlg.open&&!dlg.matches(':modal')){dlg.close();e.preventDefault()}})
+document.addEventListener('click',e=>{const level=$('.org-level-control[open]');if(level&&!level.contains(e.target))level.open=false;});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dlg.querySelector('.org-sheet-menu[open]')){dlg.querySelector('.org-sheet-menu[open]').open=false;e.preventDefault();return}if(e.key==='Escape'&&$('.org-level-control[open]')){$('.org-level-control').open=false;return}if(e.key!=='Escape'||e.defaultPrevented||picker.open)return;const sd=$('#state-dialog');if(sd.open&&!sd.matches(':modal')){sd.close();e.preventDefault()}else if(dlg.open&&!dlg.matches(':modal')){dlg.close();e.preventDefault()}})
 wide.addEventListener('change',()=>{if(dlg.open)openSkill()})
 document.addEventListener('mutation-node-open',e=>{if(!e.detail?.restored&&e.detail?.nodeId)personal?.recordRoute(route(e.detail.classId,'mutacao',e.detail.nodeId))});window.addEventListener('hashchange',update);window.addEventListener('pagehide',()=>{rememberScroll();savePref()});
 async function boot(){

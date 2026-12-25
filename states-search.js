@@ -1,3 +1,4 @@
+import {mutationListIcon} from './mutation-list-icons.js?v=1'
 export const norm=s=>String(s??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/\s+/g,' ').trim()
 const plain=s=>String(s??'').replace(/\[\/?[a-z_]+(?:=[^\]]*)?\]/gi,'').trim()
 const words=s=>norm(s).split(/\W+/).filter(Boolean)
@@ -33,7 +34,7 @@ export function buildStateIndex(classes,stateNames,guides={}) {
    const id=norm(reaction.name).replace(/[^a-z0-9]+/g,'_')
    index.push({klass:klass.name,cid:klass.id,id,name:reaction.name,area:'visao',group:'Reação elemental',icon:'',effectLines:[reaction.description].filter(Boolean).flatMap(x=>x.split(/(?<=\.)\s+/)),conditionLines:[]})
   }
-  for(const n of klass.tree)index.push({klass:klass.name,cid:klass.id,id:n.id,name:n.name,area:'mutacao',group:'Mutação',icon:n.icon,effectLines:lines(n.effect),conditionLines:[]})
+  for(const n of klass.tree)index.push({klass:klass.name,cid:klass.id,id:n.id,name:n.name,area:'mutacao',group:'Mutação',icon:mutationListIcon(klass.id,n),effectLines:lines(n.effect),conditionLines:[]})
  }
  return {index,nameList}
 }

@@ -8,7 +8,7 @@ function readView(id){return readViews()[id]||{}}
 function writeView(id,value){try{const data=readViews();data[id]=value;localStorage.setItem(storageKey,JSON.stringify(data))}catch{}}
 const finite=(v,fallback=0)=>typeof v==='number'&&Number.isFinite(v)?v:fallback
 export function mountMutation(root, meta, klass, deps){
- const {esc,textMarkup,initial,decorate,areaOf,favoriteMarkup}=deps
+ const {esc,textMarkup,initial,decorate,areaOf,favoriteMarkup,iconOf}=deps
  const stage=root.querySelector('.map-stage'), plane=root.querySelector('.map-plane'), panel=root.querySelector('.map-passive')
  const position=meta?.points?.map(p=>({...p,node:klass.tree.find(n=>n.id===p.id)})).filter(p=>p.node)||[]
  if(!position.length||!stage||!plane||!panel)return
@@ -104,7 +104,7 @@ export function mountMutation(root, meta, klass, deps){
   const rank=n.path==='inata'?'Inata · sem custo':(pathNames[n.path]||'Mutação')+' · Nível '+n.level+' · '+(n.cost||1)+' ponto'+(n.cost>1?'s':'')
   const alt=(n.replaces??[]).map(id=>klass.tree.find(x=>x.id===id)?.name).filter(Boolean)
   const bonuses=[n.bonusPA?'+'+n.bonusPA+' PA':'',n.bonusPM?'+'+n.bonusPM+' PM':''].filter(Boolean)
-  panel.innerHTML='<header>'+sheetHandle('Fechar descrição')+'<div><p class="map-path-rank" data-path="'+esc(n.path)+'"><span class="map-path-symbol" aria-hidden="true">'+esc(pathMarks[n.path]||'')+'</span>'+esc(rank)+'</p><h3 id="map-passive-title">'+esc(n.name)+'</h3></div><div class="map-panel-actions">'+(favoriteMarkup?.(n)||'')+'<button type="button" class="map-close" aria-label="Fechar descrição">×</button></div></header><div class="map-passive-text"><p>'+textMarkup(n.effect)+'</p>'+(areaOf?.(n)??'')+(requires.length?'<p class="map-note"><strong>'+ (n.any?'Requer um destes:':'Requer:')+'</strong> '+esc(requires.join(n.any?' ou ':', '))+'</p>':'')+(alt.length?'<p class="map-note"><strong>Alternativa a:</strong> '+esc(alt.join(' ou '))+'</p>':'')+(bonuses.length?'<p class="map-note"><strong>Bônus da rota:</strong> '+esc(bonuses.join(' · '))+'</p>':'')+'</div>'
+  panel.innerHTML='<header>'+sheetHandle('Fechar descrição')+'<div class="org-map-title">'+(iconOf?.(n)?'<img class="org-map-icon" src="'+esc(iconOf(n))+'" alt="" width="44" height="44">':'')+'<div><p class="map-path-rank" data-path="'+esc(n.path)+'"><span class="map-path-symbol" aria-hidden="true">'+esc(pathMarks[n.path]||'')+'</span>'+esc(rank)+'</p><h3 id="map-passive-title">'+esc(n.name)+'</h3></div></div><div class="map-panel-actions">'+(favoriteMarkup?.(n)||'')+'<button type="button" class="map-close" aria-label="Fechar descrição">×</button></div></header><div class="map-passive-text"><p>'+textMarkup(n.effect)+'</p>'+(areaOf?.(n)??'')+(requires.length?'<p class="map-note"><strong>'+ (n.any?'Requer um destes:':'Requer:')+'</strong> '+esc(requires.join(n.any?' ou ':', '))+'</p>':'')+(alt.length?'<p class="map-note"><strong>Alternativa a:</strong> '+esc(alt.join(' ou '))+'</p>':'')+(bonuses.length?'<p class="map-note"><strong>Bônus da rota:</strong> '+esc(bonuses.join(' · '))+'</p>':'')+'</div>'
   decorate?.(panel,".map-passive-text p:first-child")
   panel.hidden=false;panel.scrollTop=0
   draw()

@@ -34,18 +34,18 @@ export function mountBestiary(root,section,data,deps={}){
  const options=(dict,active,initial)=>'<option value="all">'+esc(initial)+'</option>'+Object.entries(dict).map(([k,v])=>'<option value="'+k+'"'+(active===k?' selected':'')+'>'+esc(v)+'</option>').join('')
  function catalog(){
   wrap(head('Inimigos','Bestiário','Criaturas, habilidades e variações de combate.')+
-  '<div class="bc-search">'+searchIcon+'<input id="bc-query" type="search" value="'+esc(memory.query)+'" placeholder="Monstro, habilidade ou família" aria-label="Buscar criaturas"><button type="button" data-bc-clear aria-label="Limpar busca">×</button></div><div class="bc-filters"><label>Família<select id="bc-family">'+options(familyNames,memory.family,'Todas as famílias')+'</select></label><label>Categoria<select id="bc-category">'+options(cats,memory.category,'Todas')+'</select></label></div><p class="bc-count" id="bc-count" role="status"></p><div id="bc-list"></div>')
+  '<div class="bc-search">'+searchIcon+'<input id="bc-query" type="search" value="'+esc(memory.query)+'" placeholder="Monstro, habilidade ou família" aria-label="Buscar criaturas"><button type="button" data-bc-clear aria-label="Limpar busca">×</button></div><details class="org-filter-details"><summary><span>Filtros</span><small id="bc-filter-summary">Todos</small><span aria-hidden="true">⌄</span></summary><div class="bc-filters"><label>Família<select id="bc-family">'+options(familyNames,memory.family,'Todas as famílias')+'</select></label><label>Categoria<select id="bc-category">'+options(cats,memory.category,'Todas')+'</select></label><button type="button" class="btn org-filter-done" data-close-bc-filters>Concluir</button></div></details><p class="bc-count" id="bc-count" role="status"></p><div id="bc-list"></div>')
   const query=root.querySelector('#bc-query'),family=root.querySelector('#bc-family'),category=root.querySelector('#bc-category')
   function update(){const words=fold(memory.query).split(/\s+/).filter(Boolean)
    const matches=all.filter(m=>(memory.family==='all'||m.displayFamily===memory.family)&&(memory.category==='all'||m.category===memory.category)&&words.every(w=>fold([m.name,name(m.displayFamily),desc(m),...m.abilities.map(a=>a.name),...m.passives.map(p=>p[0])].join(' ')).includes(w)))
-   root.querySelector('#bc-count').textContent=matches.length+' '+(matches.length===1?'criatura':'criaturas')
+   root.querySelector('#bc-filter-summary').textContent=([memory.family,memory.category].filter(x=>x!=='all').length||'Todos')+([memory.family,memory.category].filter(x=>x!=='all').length?' ativos':'');root.querySelector('#bc-count').textContent=matches.length+' '+(matches.length===1?'criatura':'criaturas')
    root.querySelector('#bc-list').innerHTML=matches.length?Object.entries(familyNames).map(([f,n])=>{const ms=matches.filter(m=>m.displayFamily===f).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));return ms.length?'<section class="bc-section"><h3>'+esc(n)+' <small>'+ms.length+'</small></h3><div class="bc-grid">'+ms.map(card).join('')+'</div></section>':''}).join(''):'<p class="bc-empty">Nenhuma criatura corresponde aos filtros.</p><button class="bc-action" data-bc-reset type="button">Limpar filtros</button>'
    persist()
   }
   query.addEventListener('input',()=>{memory.query=query.value;update()},{signal})
   family.addEventListener('change',()=>{memory.family=family.value;update()},{signal})
   category.addEventListener('change',()=>{memory.category=category.value;update()},{signal})
-  root.addEventListener('click',e=>{if(e.target.closest('[data-bc-clear]')){memory.query=query.value='';update();query.focus()}if(e.target.closest('[data-bc-reset]')){memory.query=query.value='';memory.family=family.value='all';memory.category=category.value='all';update()}},{signal})
+  root.addEventListener('click',e=>{if(e.target.closest('[data-close-bc-filters]')){root.querySelector('.org-filter-details').open=false;return}if(e.target.closest('[data-bc-clear]')){memory.query=query.value='';update();query.focus()}if(e.target.closest('[data-bc-reset]')){memory.query=query.value='';memory.family=family.value='all';memory.category=category.value='all';update()}},{signal})
   update()
  }
  function contexts(m){
