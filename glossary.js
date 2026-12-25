@@ -69,7 +69,7 @@ export function relatedResourceMutations(klass,skill){
 // Plain-language summaries of the published project's approved attributes; names
 // and meanings from Brain/Documentos/GAME_DESIGN/Atributos.md, docs/SISTEMAS/
 // unidades_atributos.md, dano.md and scripts/unit.gd. Not new rules or formulas.
-const attributes=[
+export const attributes=[
  ['hp','PV / HP','Pontos de vida','Vida da unidade. Ao zerar, personagens elegíveis entram em Nocaute.'],
  ['armadura','Armadura','Defesa','Absorve o dano antes dos PV, depois das reduções aplicáveis. Alguns golpes ignoram Armadura.'],
  ['pa','PA','Pontos de ação','Recurso para conjurar habilidades. Retorna ao máximo no ciclo de turno.'],

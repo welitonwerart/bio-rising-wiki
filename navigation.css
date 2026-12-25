@@ -249,3 +249,5 @@ html.big-text .ux-mutation-link summary>*{min-width:0;overflow-wrap:anywhere}
 html.big-text .bc-grid,html.big-text .bc-family-grid{grid-template-columns:minmax(0,1fr)}
 html.big-text .pg-segments button,html.big-text .pg-level-presets button{white-space:normal}
 html.big-text .pg-segments{border-radius:18px}
+/* Telas estreitas: seis atalhos de nível ficariam menores que o dedo. */
+@media(max-width:350px){.pg-level-presets{grid-template-columns:repeat(3,minmax(0,1fr))}}

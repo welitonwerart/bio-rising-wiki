@@ -1,5 +1,7 @@
 import {mutationListIcon} from './mutation-list-icons.js?v=1'
 export const norm=s=>String(s??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/\s+/g,' ').trim()
+import {attributes} from './glossary.js?v=2'
+import {attributeIcons} from './attribute-icons.js?v=1'
 const plain=s=>String(s??'').replace(/\[\/?[a-z_]+(?:=[^\]]*)?\]/gi,'').trim()
 const words=s=>norm(s).split(/\W+/).filter(Boolean)
 const unique=a=>[...new Set(a)]
@@ -147,6 +149,9 @@ export function mountStateSearch(root,list,deps){
   const host=root.querySelector('.recent-queries'),recent=recentQueries();
   host.innerHTML=recent.length?'<div class="search-recent-head"><h3>Buscas recentes</h3><button type="button" data-clear-recent aria-label="Limpar buscas recentes">Limpar</button></div><div class="search-recent-list">'+recent.map(x=>'<button type="button" data-example="'+esc(x)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>'+esc(x)+'</span><span aria-hidden="true">›</span></button>').join('')+'</div>':'';
  }
+ // Sigla digitada (PA, PM, PE, HP) responde com o próprio atributo, antes de nomes que só a contêm.
+ const attributeHits=q=>attributes.filter(([id,name,label])=>{const n=norm(q);return norm(name).split(/[^a-z0-9]+/).includes(n)||norm(name)===n||norm(label)===n}).map(([id,name,label,description])=>({id,name,label,description,icon:attributeIcons[id],type:'attributes',rank:101}))
+ function attributeResult(d){return '<div class="search-result attribute-result">'+(d.icon?'<img src="'+esc(d.icon)+'" width="48" height="48" alt="" style="object-fit:scale-down">':'<span class="search-icon" aria-hidden="true">◇</span>')+'<div><small>Atributo · '+esc(d.label)+'</small><strong>'+esc(d.name)+'</strong><p>'+esc(d.description)+'</p></div></div>'}
  const filterKeys=['all','classes','skills','mutations','states','world'],relations=['all','apply','mentions'];
  function update(){
   const q=input.value.trim(),valid=norm(q).length>=2;examplesEl.hidden=valid;
@@ -168,17 +173,18 @@ export function mountStateSearch(root,list,deps){
   const related=[...seenRelated.values()].sort((a,b)=>b.score-a.score||a.klass.localeCompare(b.klass,'pt-BR')||a.name.localeCompare(b.name,'pt-BR'));
   const namedKeys=new Set(named.map(z=>z.cid+'/'+z.id)),dedupRelated=related.filter(z=>!namedKeys.has(z.cid+'/'+z.id));
   const visibleRelated=filter==='states'?related:dedupRelated;
-  const options=[['all','Tudo',classHits.length+skillHits.length+mutHits.length+defs.length+dedupRelated.length+worldHits.length],['classes','Classes',classHits.length],['skills','Habilidades',skillHits.length],['mutations','Mutações',mutHits.length],['states','Estados',defs.length+related.length],['world','Conteúdo do jogo',worldHits.length]];
+  const options=[['all','Tudo',classHits.length+skillHits.length+mutHits.length+defs.length+dedupRelated.length+worldHits.length+attributeHits(q).length],['classes','Classes',classHits.length],['skills','Habilidades',skillHits.length],['mutations','Mutações',mutHits.length],['states','Estados',defs.length+related.length],['world','Conteúdo do jogo',worldHits.length]];
   const count=options.find(x=>x[0]===filter)?.[2]||0;
   live.textContent=count+' '+(count===1?'resultado':'resultados');
   let html='<div class="results-top"><div class="pillset search-type-filters" aria-label="Tipo de consulta">'+options.filter(([k,_,n])=>k==='all'||k===filter||n>0).map(([k,label,n])=>'<button type="button" data-result-type="'+k+'" aria-pressed="'+(filter===k)+'">'+label+' · '+n+'</button>').join('')+'</div></div>';
   const yes=k=>filter==='all'||filter===k;
-  const typePriority={states:0,classes:1,skills:2,mutations:3,world:4};
-  const ranked=[...classHits,...named,...defs,...worldHits].sort((a,b)=>b.rank-a.rank||typePriority[a.type]-typePriority[b.type]||a.name.localeCompare(b.name,'pt-BR'));
+  const typePriority={attributes:0,states:0,classes:1,skills:2,mutations:3,world:4};
+  const attrs=attributeHits(q);
+  const ranked=[...attrs,...classHits,...named,...defs,...worldHits].sort((a,b)=>b.rank-a.rank||typePriority[a.type]-typePriority[b.type]||a.name.localeCompare(b.name,'pt-BR'));
   // Promote the strongest title hit across entity types, rather than letting an
   // exact definition be buried below categories and relation results.
   const best=filter==='all'?ranked[0]:null;
-  const render=z=>z.type==='classes'?classResult(z):z.type==='states'?stateResult(z):z.type==='world'?worldResult(z):markupResult(z);
+  const render=z=>z.type==='attributes'?attributeResult(z):z.type==='classes'?classResult(z):z.type==='states'?stateResult(z):z.type==='world'?worldResult(z):markupResult(z);
   if(best)html+=group('Melhor resultado',[render(best)],'best-search-group');
   const withoutBest=arr=>arr.filter(z=>z!==best);
   if(yes('classes'))html+=group('Classes',withoutBest(classHits).map(classResult));

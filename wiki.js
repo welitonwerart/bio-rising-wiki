@@ -97,6 +97,8 @@ function grid(){
 function goTop(){window.scrollTo({top:0,behavior:'instant'})}
 history.scrollRestoration='manual';
 const positions=new Map(Object.entries(localGet('brt-positions-v1',{})));let lastHash='',skillOrigin='',closingSkill=false;
+// Ao abrir a Wiki, a lista de classes começa do topo, não no rodapé da visita anterior.
+positions.delete('#/classes');
 function rememberScroll(){if(lastHash&&!state.skill){positions.set(lastHash,window.scrollY);localSet('brt-positions-v1',Object.fromEntries([...positions].slice(-80)))}}
 function restoreScroll(hash){const y=positions.get(hash)??0;requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'}))}
 const meters={
