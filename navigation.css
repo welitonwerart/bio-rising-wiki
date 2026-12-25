@@ -251,3 +251,15 @@ html.big-text .pg-segments button,html.big-text .pg-level-presets button{white-s
 html.big-text .pg-segments{border-radius:18px}
 /* Telas estreitas: seis atalhos de nível ficariam menores que o dedo. */
 @media(max-width:350px){.pg-level-presets{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.header-context{transition:opacity .15s ease}
+.header-context.is-redundant{opacity:0}
+/* Celular deitado: pouca altura. Barra inferior em linha e seletor ao lado das abas. */
+@media(orientation:landscape) and (max-height:500px) and (min-width:560px){
+ body{padding-bottom:62px}
+ .global-dock{bottom:max(5px,env(safe-area-inset-bottom,0px))}
+ .global-dock a{flex-direction:row;gap:7px;min-height:44px}
+ html:not(.big-text) .site-header.has-class .header-stack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center;gap:6px}
+ html:not(.big-text) .site-header.has-class #tabs.class-segments{margin:0}
+ .site-header.has-class .brand>:not(img){display:none}
+}
+@media(prefers-reduced-motion:reduce){.header-context{transition:none}}

@@ -1,6 +1,6 @@
 import {mutationListIcon} from './mutation-list-icons.js?v=1'
 export const norm=s=>String(s??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/\s+/g,' ').trim()
-import {attributes} from './glossary.js?v=2'
+import {attributes} from './glossary.js?v=3'
 import {attributeIcons} from './attribute-icons.js?v=1'
 const plain=s=>String(s??'').replace(/\[\/?[a-z_]+(?:=[^\]]*)?\]/gi,'').trim()
 const words=s=>norm(s).split(/\W+/).filter(Boolean)

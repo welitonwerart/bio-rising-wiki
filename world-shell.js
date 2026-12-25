@@ -12,8 +12,8 @@ const title=s=>modules[s]?.title||'Conteúdo do jogo';
 const selected=s=>modules[s]?.nav||'inicio';
 const fetchJSON=name=>fetch(name+'?v=1',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(name);return r.json()});
 let bestiaryPromise=null,progressPromise=null,revision=0,teardown=null;
-const loadBestiary=()=>bestiaryPromise??=(Promise.all([import('./bestiary-content.js?v=3'),fetchJSON('bestiary-data.json')]).catch(e=>{bestiaryPromise=null;throw e}));
-const loadProgress=()=>progressPromise??=(Promise.all([import('./progression-content.js?v=2'),fetchJSON('progressao-genomas.json')]).catch(e=>{progressPromise=null;throw e}));
+const loadBestiary=()=>bestiaryPromise??=(Promise.all([import('./bestiary-content.js?v=4'),fetchJSON('bestiary-data.json?v=2')]).catch(e=>{bestiaryPromise=null;throw e}));
+const loadProgress=()=>progressPromise??=(Promise.all([import('./progression-content.js?v=3'),fetchJSON('progressao-genomas.json')]).catch(e=>{progressPromise=null;throw e}));
 function home(esc){
  const card=key=>{const m=modules[key];return '<a class="world-card" data-world-kind="'+key+'" href="'+worldRoute(key)+'"><span class="world-card-art"><img src="'+esc(m.art)+'" alt="" width="92" height="92" decoding="async"></span><span><strong>'+esc(m.name)+'</strong><small>'+esc(m.desc)+'</small></span><span class="world-arrow" aria-hidden="true">›</span></a>'};
  const glossary='<button type="button" class="world-card world-glossary" data-open-glossary aria-haspopup="dialog"><span class="world-card-art"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6c2 0 2 2 2 2s0-2 2-2h6v14h-6c-2 0-2 2-2 2s0-2-2-2H4zM12 7v13"/></svg></span><span><strong>Glossário</strong><small>Atributos, recursos e estados.</small></span><span class="world-arrow" aria-hidden="true">›</span></button>';
@@ -28,7 +28,7 @@ export async function mountWorld(root,section='inicio',detail='',deps){
   const bestiary=['bestiario','dungeons','modos'].includes(section);
   const [m,data]=await(bestiary?loadBestiary():loadProgress());
   if(token!==revision||!root.isConnected)return;
-  root.innerHTML=(detail?'':'<div class="world-subhead"><a href="'+worldRoute()+'" class="world-back">‹ Conteúdo</a></div>')+'<div id="world-body"></div>';
+  root.innerHTML=(detail?'':'<div class="world-subhead"><a href="'+worldRoute()+'" class="world-back">‹ Jogo</a></div>')+'<div id="world-body"></div>';
   const body=root.querySelector('#world-body');
   const fn=bestiary?m.mountBestiary:m.mountProgression;
   const result=await fn(body,section,data,{...deps,detail,worldRoute});

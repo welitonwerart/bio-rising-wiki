@@ -1,4 +1,4 @@
-import {mountStateSearch} from './states-search.js?v=10'
+import {mountStateSearch} from './states-search.js?v=11'
 
 // URL stays on the current class/ficha. An owned history entry restores search on Back.
 export function initHeaderSearch(index,deps){

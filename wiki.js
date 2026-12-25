@@ -2,11 +2,11 @@ import {mutationListIcon} from './mutation-list-icons.js?v=1'
 import {bindSheetGesture,sheetHandle} from './sheet-gesture.js?v=1'
 import {createStatePopovers} from './state-popovers.js?v=10'
 import {mountMutation} from './mutation-map.js?v=11'
-import {buildStateIndex} from './states-search.js?v=10'
-import {initHeaderSearch} from './header-search.js?v=4'
+import {buildStateIndex} from './states-search.js?v=11'
+import {initHeaderSearch} from './header-search.js?v=5'
 import {initPersonalTools} from './personal-tools.js?v=3'
-import {initGlossary,relatedMutations,relatedResourceMutations} from './glossary.js?v=2'
-import {mountWorld,worldLeave,worldRoute,validWorldSection,worldTitle,worldSelected} from './world-shell.js?v=3'
+import {initGlossary,relatedMutations,relatedResourceMutations} from './glossary.js?v=3'
+import {mountWorld,worldLeave,worldRoute,validWorldSection,worldTitle,worldSelected} from './world-shell.js?v=4'
 const $=s=>document.querySelector(s)
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
 const fold=s=>String(s??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase()
@@ -173,7 +173,11 @@ const tabSizeObserver=new ResizeObserver(()=>positionTabIndicator());
 tabSizeObserver.observe($('#tabs'));
 // Android amplia o texto sem mudar a largura da tela; media queries não percebem.
 const fitText=()=>document.documentElement.classList.toggle('big-text',innerWidth/parseFloat(getComputedStyle(document.documentElement).fontSize)<19);
-addEventListener('resize',fitText);document.addEventListener('visibilitychange',fitText);fitText();
+addEventListener('resize',fitText);
+// O nome no topo só aparece quando o título da página já saiu da tela, para não repetir.
+const dupTitle=()=>{const h=document.querySelector('.world-home h1,.saved-header h1,.roster:not([hidden]) .roster-title h1');$('#header-context').classList.toggle('is-redundant',!!h&&h.getBoundingClientRect().bottom>60)};
+addEventListener('scroll',dupTitle,{passive:true});addEventListener('hashchange',()=>requestAnimationFrame(dupTitle));
+new MutationObserver(dupTitle).observe($('#section'),{childList:true});requestAnimationFrame(dupTitle);document.addEventListener('visibilitychange',fitText);fitText();
 function renderTabs(entries,active){
  const bar=$('#tabs');
  let indicator=bar.querySelector('.tab-indicator');
@@ -191,7 +195,7 @@ function renderTabs(entries,active){
 function tabbar(){ $('#tabs').setAttribute('aria-label','Áreas da classe');renderTabs(Object.entries(tiers).map(([k,v])=>[k,v,tierShort[k],k,route(current.id,k)]),state.section); }
 function worldTabs(section){
  $('#tabs').setAttribute('aria-label','Conteúdo do jogo');
- renderTabs([['world-inicio','Conteúdo','Conteúdo','worldhome',worldRoute()],['world-bestiario','Bestiário','Monstros','worldbeast',worldRoute('bestiario')],['world-modos','Modos de jogo','Modos','worldmode',worldRoute('modos')],['world-genomas','Genomas','Genomas','worldgenome',worldRoute('genomas')]],'world-'+worldSelected(section));
+ renderTabs([['world-inicio','Jogo','Jogo','worldhome',worldRoute()],['world-bestiario','Bestiário','Monstros','worldbeast',worldRoute('bestiario')],['world-modos','Modos de jogo','Modos','worldmode',worldRoute('modos')],['world-genomas','Genomas','Genomas','worldgenome',worldRoute('genomas')]],'world-'+worldSelected(section));
 }
 // A barra inferior volta à última tela vista em cada área; tocar na área atual vai ao início dela.
 const dockLinks=[...document.querySelectorAll('#wiki-destinations a[data-destination]')];
@@ -503,7 +507,7 @@ wide.addEventListener('change',()=>{if(dlg.open)openSkill()})
 document.addEventListener('mutation-node-open',e=>{if(!e.detail?.restored&&e.detail?.nodeId)personal?.recordRoute(route(e.detail.classId,'mutacao',e.detail.nodeId))});window.addEventListener('hashchange',update);window.addEventListener('pagehide',()=>{rememberScroll();savePref()});
 async function boot(){
  const searchTrigger=$('#state-nav');searchTrigger.setAttribute('aria-disabled','true');
- const extraIndex=fetch('world-index.json?v=2',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('world-index');return r.json()}).catch(()=>[]);
+ const extraIndex=fetch('world-index.json?v=3',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('world-index');return r.json()}).catch(()=>[]);
  const data=await Promise.all(['kit.json','guias.json','mapas.json','estados-detalhes.json'].map(async p=>{const r=await fetch(p+new URL(import.meta.url).search,{cache:'no-cache'});if(!r.ok)throw Error(p);return r.json()}));
  [classes,guides,maps,states]=data;worldEntries=await extraIndex;statusUI=createStatePopovers(data[3],{esc,textMarkup});classes.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
  personal=initPersonalTools({classes,guides,route,esc,worldEntries,snapshot,getContext:()=>({classId:state.id,section:state.section,skillId:state.skill,level:state.level}),decorateStates:container=>statusUI.decorate(container,'.personal-effect-text'),renderArea:areaGrid,textMarkup});
