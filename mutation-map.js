@@ -33,11 +33,17 @@ export function mountMutation(root, meta, klass, deps){
  function visibleBand(){
   const box=stage.getBoundingClientRect(),vh=innerHeight
   let top=Math.max(box.top,0),bottom=Math.min(box.bottom,vh)
-  if(!panel.hidden){
-   const fixed=getComputedStyle(panel).position==='fixed'
-   const pTop=fixed?vh-panel.offsetHeight:box.top+stage.clientHeight-(parseFloat(getComputedStyle(panel).bottom)||0)-panel.offsetHeight
-   bottom=Math.min(bottom,pTop-8)
+  // Floating navigation and inset sheets occupy real space; focus above them.
+  if(!root.classList.contains('is-full')){
+   const header=document.querySelector('.site-header .header-row')?.getBoundingClientRect()
+   if(header)top=Math.max(top,header.bottom+8)
+   const tab=document.querySelector('#tabs:not([hidden])')?.getBoundingClientRect()
+   if(tab){
+    if(matchMedia('(min-width: 841px)').matches)top=Math.max(top,tab.bottom+8)
+    else bottom=Math.min(bottom,tab.top-8)
+   }
   }
+  if(!panel.hidden)bottom=Math.min(bottom,panel.getBoundingClientRect().top-8)
   if(bottom-top<80){top=Math.max(box.top,0);bottom=Math.min(box.bottom,vh)}
   return {x:stage.clientWidth/2,y:(top+bottom)/2-box.top}
  }
@@ -76,6 +82,7 @@ export function mountMutation(root, meta, klass, deps){
  function center(){cancelAnimationFrame(glide);zoom=1;dx=0;dy=0;close();draw()}
  function setFull(on){
   root.classList.toggle('is-full',on);document.body.classList.toggle('map-full',on)
+  if(!selected&&zoom===1){cancelAnimationFrame(glide);dx=0;dy=0}
   if(fullBtn){fullBtn.setAttribute('aria-pressed',String(on));fullBtn.setAttribute('aria-label',on?'Sair da tela cheia':'Tela cheia');fullBtn.title=on?'Sair da tela cheia (Esc)':'Tela cheia'}
   requestAnimationFrame(()=>{draw();if(selected)focusOn(selected)})
  }

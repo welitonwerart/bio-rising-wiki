@@ -1,5 +1,5 @@
 import {createStatePopovers} from './state-popovers.js?v=7'
-import {mountMutation} from './mutation-map.js?v=7'
+import {mountMutation} from './mutation-map.js?v=8'
 import {buildStateIndex,mountStateSearch} from './states-search.js?v=5'
 const $=s=>document.querySelector(s)
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
@@ -97,7 +97,15 @@ function hero(){
   $('#class-hero').innerHTML='<div class="hero-copy"><p class="eyebrow">Recurso de classe · '+esc(current.resource)+'</p><h2 id="class-name">'+esc(current.name)+'</h2>'+(current.role?'<p class="role">'+esc(current.role)+'</p>':'')+'<p class="lead">'+esc(g.lead)+'</p><div class="tags">'+g.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div>'+meter()+'</div><div class="hero-visual"><img src="'+esc(state.form?'art/'+state.form+'.png':current.art)+'" alt="'+esc(current.name+' na guarda de combate')+'" width="384" height="416">'+formsMarkup+'</div>'
   $('#class-hero .form-select')?.addEventListener('change',e=>{state.form=e.target.value;$('#class-hero img').src=state.form?'art/'+state.form+'.png':current.art})
 }
-function tabbar(){ $('#tabs').innerHTML=Object.entries(tiers).filter(([k])=>k!=='mutacao'||current.tree.length).map(([k,v])=>'<a href="'+route(current.id,k)+'"'+(state.section===k?' aria-current="page"':'')+'><span class="tab-long">'+v+'</span><span class="tab-short" aria-hidden="true">'+tierShort[k]+'</span></a>').join('') }
+// Original vector affordances: kept separate from gameplay and state icon assets.
+const navIcons={
+ visao:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 10v9"/>',
+ kit:'<path d="m12 2-8 12h7l-1 8 10-13h-8z"/>',
+ mutacao:'<circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m11 7.5-4 9M13 7.5l4 9M9 19h6"/>',
+ combos:'<path d="M5 4v16M5 5h9l4 4-4 4H5M5 17h13m-3-3 3 3-3 3"/>'
+}
+const navIcon=k=>'<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">'+navIcons[k]+'</svg>'
+function tabbar(){ $('#tabs').innerHTML=Object.entries(tiers).filter(([k])=>k!=='mutacao'||current.tree.length).map(([k,v])=>'<a href="'+route(current.id,k)+'"'+(state.section===k?' aria-current="page"':'')+'>'+navIcon(k)+'<span class="tab-long">'+v+'</span><span class="tab-short" aria-hidden="true">'+tierShort[k]+'</span></a>').join('') }
 function markOpenSkill(){for(const a of document.querySelectorAll('#spell-grid .spell')){if(a.dataset.skill===state.skill&&dlg.open)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')}}
 function openSkill(){
  const modal=!wide.matches
@@ -202,7 +210,7 @@ function update(){
   if(next==='kit'){layoutKit();statusUI?.decorate($('.res-card'),'.res-row .text')}
   if(next==='visao')statusUI?.decorate($('#section'), '.resource-list li,.reactions dd')
   if(next==='mutacao')mutationView=mountMutation($('.native-map'),maps.classes[c.id],c,{esc,textMarkup,initial:null,decorate:statusUI.decorate,areaOf:n=>n.area?'<figure class="ficha-area map-area">'+areaGrid(n.area)+'<figcaption><strong>Nova área'+(c.skills.find(h=>h.id===n.area.habilidade)?' · '+esc(c.skills.find(h=>h.id===n.area.habilidade).name):'')+'</strong>'+esc(n.area.nome)+'</figcaption></figure>':''})
-  if(!classChange&&!h)(wide.matches?$('#tabs'):$('#section')).scrollIntoView({block:wide.matches?'nearest':'start'})
+  if(!classChange&&!h)$('#section').scrollIntoView({block:'start'})
  }
  if(next==='visao'&&parts[2])document.getElementById('reaction-'+parts[2])?.scrollIntoView({block:'center'})
  if(next==='mutacao'&&parts[2]&&!classChange&&!nextSection)mutationView?.open(parts[2])
