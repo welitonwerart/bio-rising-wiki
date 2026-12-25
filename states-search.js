@@ -57,41 +57,38 @@ export function searchState(index,term){
  return out.sort((a,b)=>b.score-a.score||a.klass.localeCompare(b.klass,'pt-BR')||a.name.localeCompare(b.name,'pt-BR'))
 }
 export function mountStateSearch(root,list,deps){
- const {esc,route}=deps
+ const {esc,route,classes=[],catalog={},onQuery}=deps
  const {index,nameList}=list
- const examples=['Exposição','Supressão','Inflamado','Biotoxina','Ressonância','Marca de Foco']
- let filter='all'
- let term
- try{term=decodeURIComponent(location.hash.replace(/^#\/buscar\/?/,''))}catch{term=''}
- root.innerHTML='<div class="search-head"><p class="eyebrow">Consulta entre classes</p><h2>Busca por estado</h2><p class="lede">Encontre habilidades e nós de Mutação que aplicam, consomem ou reagem a um estado.</p><form id="global-search"><label for="state-query">Nome do estado</label><div class="search-fields"><input id="state-query" type="search" autocomplete="off" maxlength="85" placeholder="Ex.: Exposição" list="state-names" value="'+esc(term)+'"><button type="submit" class="btn">Buscar</button></div><datalist id="state-names">'+nameList.map(n=>'<option value="'+esc(n)+'"></option>').join('')+'</datalist></form><div class="pillset state-examples" aria-label="Exemplos de estados">'+examples.map(x=>'<button type="button" data-example="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div></div><div id="state-results" class="state-results"></div>'
- const input=root.querySelector('#state-query'),res=root.querySelector('#state-results')
- function mark(line,s){
-  const start=norm(line).indexOf(norm(s))
-  if(start<0)return esc(line)
-  return esc(line.slice(0,start))+'<mark>'+esc(line.slice(start,start+s.length))+'</mark>'+esc(line.slice(start+s.length))
- }
+ const examples=['Exposição','Supressão','Inflamado','Biotoxina','Ressonância','Marca de Foco'];let filter=history.state?.brtSearch?.filter||'all',relation=history.state?.brtSearch?.relation||'all';let term;
+ try{term=decodeURIComponent(location.hash.replace(/^#\/buscar\/?,?/,''))}catch{term=''}
+ root.innerHTML='<div class="search-head"><p class="eyebrow">Consulta rápida</p><h2>Buscar na wiki</h2><p class="lede compact">Classes, habilidades, mutações e estados.</p><form id="global-search"><label for="state-query" class="sr-only">O que você procura?</label><div class="search-fields"><input id="state-query" type="search" autocomplete="off" maxlength="85" placeholder="Ex.: Especialista, Toque, Exposição" value="'+esc(term)+'"><button type="submit" class="btn">Buscar</button></div></form><div class="pillset state-examples" aria-label="Sugestões de busca">'+examples.map(x=>'<button type="button" data-example="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div></div><div id="state-results" class="state-results"></div>'
+ const input=root.querySelector('#state-query'),res=root.querySelector('#state-results');
+ const titleHit=(name,q)=>norm(name).includes(norm(q));
+ function markupResult(z){const href=route(z.cid,z.area,z.id);return '<a class="search-result" href="'+href+'">'+(z.icon?'<img src="'+esc(z.icon)+'" width="48" height="48" alt="">':'<span class="search-icon" aria-hidden="true">'+esc(z.klass[0])+'</span>')+'<div><small>'+esc(z.klass)+' · '+esc(z.group==='Ativas'?'Habilidade':z.group)+'</small><strong>'+esc(z.name)+'</strong>'+(z.snippet?'<p>'+esc(z.snippet)+'</p>':'')+'</div>'+(z.kind?'<span class="result-kind '+z.kind+'">'+(z.kind==='apply'?'Aplica / concede':'Interage')+'</span>':'<span class="result-arrow" aria-hidden="true">›</span>')+'</a>'}
+ function group(title,rows){return rows.length?'<section class="search-group"><h3>'+title+' <small>'+rows.length+'</small></h3><div class="result-list">'+rows.join('')+'</div></section>':''}
  function update(){
-  const q=input.value.trim()
-  const all=searchState(index,q)
-  const apply=all.filter(x=>x.kind==='apply').length
-  if(q.length<2){res.innerHTML='<p class="soft state-empty" role="status">Escolha um estado acima ou comece a digitar.</p>';return}
-  const shown=filter==='all'?all:all.filter(x=>x.kind===filter)
-  const filters=[['all','Todos',all.length],['apply','Aplica / concede',apply],['mentions','Interage',all.length-apply]]
-  res.innerHTML='<div class="results-top"><p class="soft" role="status">'+all.length+' '+(all.length===1?'resultado':'resultados')+' em '+new Set(all.map(x=>x.cid)).size+' '+(new Set(all.map(x=>x.cid)).size===1?'classe':'classes')+'</p><div class="pillset" aria-label="Tipo de interação">'+filters.map(([k,label,n])=>'<button type="button" data-result-type="'+k+'" aria-pressed="'+(filter===k)+'">'+label+' · '+n+'</button>').join('')+'</div></div>'+
-    (shown.length?'<div class="result-list">'+shown.map(z=>'<a class="search-result" href="'+route(z.cid,z.area,z.id)+'">'+(z.icon?'<img src="'+esc(z.icon)+'" width="48" height="48" alt="">':'<span class="search-icon" aria-hidden="true">'+esc(z.klass[0])+'</span>')+'<div><small>'+esc(z.klass)+' · '+esc(z.group==='Ativas'?'Habilidade':z.group)+'</small><strong>'+esc(z.name)+'</strong><p>'+mark(z.snippet,q)+'</p></div><span class="result-kind '+z.kind+'">'+(z.kind==='apply'?'Aplica / concede':'Interage')+'</span></a>').join('')+'</div>':'<p class="state-empty soft">Nenhum resultado nesse filtro. Tente o nome completo ou procure outro estado.</p>')
+  const q=input.value.trim();root.querySelector('.state-examples').hidden=q.length>=2;
+  if(q.length<2){res.innerHTML='<p class="soft state-empty" role="status">Digite o nome de uma classe, habilidade, mutação ou estado.</p>';return}
+  const rank=(z)=>norm(z.name)===norm(q)?0:norm(z.name).startsWith(norm(q))?1:2;
+  const classHits=classes.filter(c=>titleHit(c.name,q)).sort((a,b)=>rank(a)-rank(b));
+  const named=index.filter(z=>titleHit(z.name,q)).sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name,'pt-BR'));
+  const skillHits=named.filter(z=>z.area==='kit'||z.area==='visao'),mutHits=named.filter(z=>z.area==='mutacao');
+  const defs=Object.entries(catalog).filter(([id,d])=>[d.name,...(d.aliases??[])].some(n=>titleHit(n,q))).sort((a,b)=>rank(a[1])-rank(b[1]));
+  const namedKeys=new Set(named.map(z=>z.cid+'/'+z.id));const related=searchState(index,q);const visibleRelated=filter==='states'?related:related.filter(z=>!namedKeys.has(z.cid+'/'+z.id));
+  const options=[['all','Tudo',classHits.length+skillHits.length+mutHits.length+defs.length+visibleRelated.length],['classes','Classes',classHits.length],['skills','Habilidades',skillHits.length],['mutations','Mutações',mutHits.length],['states','Estados',defs.length+related.length]];
+  let html='<div class="results-top"><div class="pillset" aria-label="Tipo de consulta">'+options.filter(([k,_,n])=>k==='all'||k===filter||n>0).map(([k,label,n])=>'<button type="button" data-result-type="'+k+'" aria-pressed="'+(filter===k)+'">'+label+' · '+n+'</button>').join('')+'</div></div>';
+  const yes=k=>filter==='all'||filter===k;
+  if(yes('classes'))html+=group('Classes',classHits.map(c=>'<a class="search-result" href="'+route(c.id,'kit')+'"><img src="'+esc(c.art)+'" alt="" width="48" height="48"><div><strong>'+esc(c.name)+'</strong><small>'+esc(c.role)+'</small></div><span class="result-arrow" aria-hidden="true">›</span></a>'));
+  if(yes('skills'))html+=group('Habilidades e reações',skillHits.map(markupResult));
+  if(yes('mutations'))html+=group('Mutações',mutHits.map(markupResult));
+  if(yes('states')){html+=group('Definições de estados',defs.map(([id,d])=>'<button class="search-result state-ref state-definition" type="button" data-state="'+esc(id)+'" aria-haspopup="dialog" aria-controls="state-dialog" aria-expanded="false">'+(d.icon?'<img src="'+esc(d.icon)+'" width="48" height="48" alt="">':'<span class="search-icon">◇</span>')+'<div><strong>'+esc(d.name)+'</strong><small>'+esc(d.type||'Estado')+'</small></div><span class="result-arrow" aria-hidden="true">›</span></button>'));
+   if(visibleRelated.length){const applied=visibleRelated.filter(z=>z.kind==='apply').length;html+='<section class="search-group"><h3>Onde aparece <small>'+visibleRelated.length+'</small></h3><div class="pillset" aria-label="Interações do estado">'+[['all','Todas',visibleRelated.length],['apply','Aplica / concede',applied],['mentions','Interage',visibleRelated.length-applied]].map(([k,label,n])=>'<button type="button" data-relation="'+k+'" aria-pressed="'+(relation===k)+'">'+label+' · '+n+'</button>').join('')+'</div><div class="result-list">'+visibleRelated.filter(z=>relation==='all'||z.kind===relation).map(markupResult).join('')+'</div></section>'}
+  }
+  if(!options.find(x=>x[0]===filter)?.[2])html+='<p class="state-empty soft" role="status">Nenhum resultado nesse filtro. Experimente outra palavra ou volte para Tudo.</p>';
+  res.innerHTML=html;
  }
- function sync(){
-  const q=input.value.trim()
-  history.replaceState(null,'',q?'#/buscar/'+encodeURIComponent(q):'#/buscar')
-  filter='all';update()
- }
- input.addEventListener('input',sync)
- root.querySelector('form').addEventListener('submit',e=>{e.preventDefault();sync()})
- root.addEventListener('click',e=>{
-  const example=e.target.closest('[data-example]')
-  if(example){input.value=example.dataset.example;sync()}
-  const b=e.target.closest('[data-result-type]')
-  if(b){filter=b.dataset.resultType;update();res.querySelector('[data-result-type="'+filter+'"]')?.focus()}
- })
+ function sync(){const q=input.value.trim();const hash=q?'#/buscar/'+encodeURIComponent(q):'#/buscar';filter='all';relation='all';history.replaceState({brtSearch:{filter,relation}},'',hash);onQuery?.(hash);update()}
+ input.addEventListener('input',sync);root.querySelector('form').addEventListener('submit',e=>{e.preventDefault();sync();input.blur()});
+ root.addEventListener('click',e=>{const ex=e.target.closest('[data-example]');if(ex){input.value=ex.dataset.example;sync();return}const b=e.target.closest('[data-result-type]');if(b){filter=b.dataset.resultType;relation='all';history.replaceState({brtSearch:{filter,relation}},'',location.hash);update();res.querySelector('[data-result-type="'+filter+'"]')?.focus();return}const r=e.target.closest('[data-relation]');if(r){relation=r.dataset.relation;history.replaceState({brtSearch:{filter,relation}},'',location.hash);update();res.querySelector('[data-relation="'+relation+'"]')?.focus()}});
  update();
 }

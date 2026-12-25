@@ -1,6 +1,6 @@
 import {createStatePopovers} from './state-popovers.js?v=7'
 import {mountMutation} from './mutation-map.js?v=8'
-import {buildStateIndex,mountStateSearch} from './states-search.js?v=5'
+import {buildStateIndex,mountStateSearch} from './states-search.js?v=6'
 const $=s=>document.querySelector(s)
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
 const fold=s=>String(s??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase()
@@ -60,7 +60,7 @@ function fichaHead(h,v){
 const element={brasa_perfurante:'Fogo',fenda_termica:'Fogo',peso_de_rocha:'Terra',crosta_viva:'Terra',vertente_partilhada:'Água',contracorrente:'Água',passo_etereo:'Ar',rajada_cortante:'Ar'}
 const forms={hematurgo:[['','Estável'],['hematurgo_fluxo_crescente','Crescente'],['hematurgo_fluxo_sanguinario','Sanguinário']],fragmentado:[['','Forma base'],['fragmentado_primordial','Forma Primordial']]}
 const routes={vigia:{i:'Mira Paciente',ii:'Patrulha Móvel'},corruptor:{i:'Epidemia',ii:'Campo Tóxico'}}
-const state={level:100,filter:'all',query:'',tab:'efeitos',form:'',id:'',section:'',skill:''}
+const state={level:100,filter:'all',query:'',tab:'efeitos',form:'',id:'',section:'',skill:'',resTab:0}; try{const l=Number(localStorage.getItem('brt-level'));if(l>=1&&l<=100)state.level=Math.round(l)}catch{}
 const dlg=$('#skill-dialog')
 let classes=[], guides={}, maps={}, states={}, current, mutationView=null, stateIndex=null, statusUI=null
 let blockClose=false
@@ -68,7 +68,15 @@ const route=(c,s='visao',h='')=>'#/'+c+'/'+s+(h?'/'+h:'')
 const snapshot=h=>h.variants[h.levels[state.level-1]]
 const classById=id=>classes.find(c=>c.id===id)
 const spellById=id=>current.skills.find(x=>x.id===id)
-function grid(){const total=classes.reduce((n,c)=>n+c.skills.length,0);$('#roster-kpi').textContent=classes.length+' classes · '+total+' habilidades';$('#classes').innerHTML=classes.map(c=>'<a href="'+route(c.id)+'" style="--tile:'+guides[c.id].accent+'"'+(c.id===current.id?' aria-current="page"':'')+'><img src="'+esc(c.art)+'" alt=""><span>'+esc(c.name)+'</span></a>').join('');$('#class-select').innerHTML=classes.map(c=>'<option value="'+c.id+'"'+(c.id===current.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')}
+function grid(){
+ const total=classes.reduce((n,c)=>n+c.skills.length,0);$('#roster-kpi').textContent=classes.length+' classes · '+total+' habilidades';
+ $('#classes').innerHTML=classes.map(c=>'<a href="'+route(c.id,'kit')+'" style="--tile:'+guides[c.id].accent+'"><img src="'+esc(c.art)+'" alt=""><span>'+esc(c.name)+'</span><small>'+esc(c.role||guides[c.id].tags[0])+'</small><span class="roster-action">Ver habilidades <span aria-hidden="true">›</span></span></a>').join('');
+ $('#class-select').innerHTML='<option value="">Todas as classes</option>'+classes.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('');
+}
+function goTop(){window.scrollTo({top:0,behavior:'instant'})}
+const positions=new Map();let lastHash='',skillOrigin='',closingSkill=false;
+function rememberScroll(){if(lastHash&&!state.skill)positions.set(lastHash,window.scrollY)}
+function restoreScroll(hash){const y=positions.get(hash)??0;requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'}))}
 const meters={
  vigia:{cells:3,note:'até 3 níveis por alvo, dura 3 turnos'},
  corruptor:{cells:5,note:'no máximo, o alvo perde 1 PM'},
@@ -118,7 +126,7 @@ function overview(){
  let content=current.resourceText.split(/\n+/).map(s=>s.trim().replace(/^-\s*/,'')).filter(Boolean)
  if(current.id==='manipulador') content[0]='Habilidades específicas geram Inércia, até 10 níveis. Consulte a ficha para ver quanto cada ação gera; Movimento Cinético, Impacto Psiônico e Provocação Ardilosa são exemplos.'
  if(current.id==='vigia') content.push('Com uma página de Mutação aplicada, as condições da Salva mudam. Veja os dois caminhos na aba Mutação.')
- return '<div class="overview"><section class="panel"><h2>'+esc(current.resource)+'</h2><ul class="resource-list">'+content.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul></section><section class="panel"><h2>Como jogar</h2><ol class="play-list">'+guides[current.id].play.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol><a class="action" href="'+route(current.id,'combos')+'">Ver sequências de habilidades</a></section></div>'+reactions()
+ return '<div id="resource-overview">'+(resourceCard()||'')+'</div><div class="overview"><section class="panel" id="resource-original"><h2>'+esc(current.resource)+'</h2><ul class="resource-list">'+content.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul></section><section class="panel"><h2>Como jogar</h2><ol class="play-list">'+guides[current.id].play.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol><a class="action" href="'+route(current.id,'combos')+'">Ver sequências de habilidades</a></section></div>'+reactions()
 }
 function reactions(){
  const r=guides[current.id].reactions;if(!r)return ''
@@ -142,20 +150,28 @@ function paintResource(){const el=$('.res-card');if(!el)return;el.outerHTML=reso
 function kit(){
  if(state.filter==='Invocação'&&!current.skills.some(x=>x.group===state.filter))state.filter='all'
  if(element[current.skills[0]?.id]===undefined&&Object.values(element).includes(state.filter))state.filter='all'
- return '<h2>Kit de habilidades</h2>'+resourceCard()+'<p class="lede">Fichas base, sem o efeito de Mutação. O nível ajusta os valores exibidos, não a disponibilidade da habilidade.</p>'+(guides[current.id].reactions?'<p><a class="action" href="'+route(current.id,'visao','elementais')+'">Consultar as reações elementais</a></p>':'')+'<div class="toolbar"><label class="skill-search">Buscar no kit<input id="search" type="search" placeholder="Ex.: alcance, dano, marca" value="'+esc(state.query)+'"></label><label>Nível da ficha<input class="level" type="number" min="1" max="100" step="1" id="level" value="'+state.level+'"></label></div><div class="pillset" id="filters" aria-label="Filtrar habilidades"></div><p id="count" class="soft" role="status"></p><div class="spell-grid" id="spell-grid"></div>'
+ return '<div class="workspace-heading"><div><p class="eyebrow">'+esc(current.name)+'</p><h2>Habilidades</h2></div><a class="quick-link" href="'+route(current.id,'visao','recurso')+'">Recurso da classe ›</a></div><p class="lede compact">Valores por nível · fichas base</p>'+(guides[current.id].reactions?'<p><a class="action" href="'+route(current.id,'visao','elementais')+'">Consultar as reações elementais</a></p>':'')+'<div class="toolbar"><label class="skill-search">Buscar habilidade<input id="search" type="search" placeholder="Ex.: alcance, dano, marca" value="'+esc(state.query)+'"></label><label>Nível da ficha<input class="level" type="number" min="1" max="100" step="1" id="level" value="'+state.level+'"></label></div><div class="pillset" id="filters" aria-label="Filtrar habilidades"></div><p id="count" class="soft" role="status"></p><div class="spell-grid" id="spell-grid"></div><p class="soft kit-footnote">O nível altera os valores exibidos, não a disponibilidade da habilidade. Consulte a aba Mutação para os aprimoramentos.</p>'
 }
 function layoutKit(){if(!$('#spell-grid'))return
  const filters=[['all','Todas'],['Ativas','Ativas'],...(current.skills.some(x=>x.group==='Invocação')?[['Invocação','Invocações']]:[]),...(current.id==='reverente'?['Água','Terra','Fogo','Ar'].map(x=>[x,x]):[])]
- $('#filters').innerHTML=filters.map(([id,name])=>'<button type="button" data-filter="'+esc(id)+'" aria-pressed="'+(id===state.filter)+'">'+esc(name)+'</button>').join('')
+ $('#filters').hidden=filters.length===2;$('#filters').innerHTML=filters.map(([id,name])=>'<button type="button" data-filter="'+esc(id)+'" aria-pressed="'+(id===state.filter)+'">'+esc(name)+'</button>').join('')
  const q=fold(state.query.trim())
  const list=current.skills.filter(h=>(state.filter==='all'||state.filter===h.group||state.filter===element[h.id])&&(!q||fold(h.name+' '+h.type+' '+snapshot(h)[2].map(x=>x.texto).join(' ')+' '+snapshot(h)[4].map(x=>x.texto).join(' ')).includes(q)))
  $('#count').textContent=list.length+' '+(list.length===1?'habilidade':'habilidades')
- $('#spell-grid').innerHTML=list.length?list.map(h=>{const v=snapshot(h);return '<a class="spell" data-skill="'+esc(h.id)+'" href="'+route(current.id,'kit',h.id)+'">'+icon(h)+'<span><b>'+esc(h.name)+'</b><small>'+textMarkup(v[0])+' · '+esc(v[1])+(element[h.id]?' · '+element[h.id]:'')+(h.group==='Invocação'?' · Invocação':'')+'</small></span></a>'}).join(''):'<p class="soft">Nenhuma habilidade para esse filtro.</p>'
+ $('#spell-grid').innerHTML=list.length?list.map(h=>{const v=snapshot(h);return '<a class="spell" data-skill="'+esc(h.id)+'" href="'+route(current.id,'kit',h.id)+'">'+icon(h)+'<span><b>'+esc(h.name)+'</b><small>'+textMarkup(v[0])+' · '+esc(v[1])+(element[h.id]?' · '+element[h.id]:'')+(h.group==='Invocação'?' · Invocação':'')+'</small></span></a>'}).join(''):'<div class="panel empty-kit"><p>Nenhuma habilidade para esse filtro.</p><button type="button" class="btn" data-clear-kit>Limpar filtros</button></div>'
  markOpenSkill()
 }
 function tree(){
- return '<h2>Árvore de Mutação</h2><p class="lede">A mesma disposição de passivas do jogo. Toque num ícone para ver a ficha. Arraste o mapa, use os controles para aproximar ou abra em tela cheia.</p><section class="native-map" aria-label="Mapa circular de Mutação"><div class="map-toolbar"><strong>Rede de passivas</strong><div class="map-buttons"><button type="button" class="btn" data-zoom="out" aria-label="Afastar">−</button><output class="zoom-scale" aria-live="polite">100%</output><button type="button" class="btn" data-zoom="in" aria-label="Aproximar">+</button><button type="button" class="btn" data-zoom="fit">Centralizar</button><button type="button" class="btn map-full-btn" data-zoom="full" aria-pressed="false" aria-label="Tela cheia" title="Tela cheia"><svg class="ico-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div></div><div class="map-stage" tabindex="0" aria-label="Mapa de passivas; setas movem, + e − mudam o zoom"><div class="map-plane"></div><aside class="map-passive" id="map-passive" aria-labelledby="map-passive-title" hidden></aside></div></section>'
+ return '<div class="workspace-heading"><div><p class="eyebrow">'+esc(current.name)+'</p><h2>Mutação</h2></div><div class="pillset mutation-modes" aria-label="Visualização de mutações"><button type="button" data-tree-mode="map" aria-pressed="true">Mapa</button><button type="button" data-tree-mode="list" aria-pressed="false">Lista</button></div></div><p class="lede compact" id="tree-help">Toque em um ícone ou alterne para a lista. Use o zoom para ver detalhes.</p><section class="native-map" aria-label="Mapa circular de Mutação"><div class="map-toolbar"><strong>Rede de passivas</strong><div class="map-buttons"><button type="button" class="btn" data-zoom="out" aria-label="Afastar">−</button><output class="zoom-scale" aria-live="polite">100%</output><button type="button" class="btn" data-zoom="in" aria-label="Aproximar">+</button><button type="button" class="btn" data-zoom="fit">Centralizar</button><button type="button" class="btn map-full-btn" data-zoom="full" aria-pressed="false" aria-label="Tela cheia" title="Tela cheia"><svg class="ico-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div></div><div class="map-stage" tabindex="0" aria-label="Mapa de passivas; setas movem, + e − mudam o zoom"><div class="map-plane"></div><aside class="map-passive" id="map-passive" aria-labelledby="map-passive-title" hidden></aside></div></section><section id="mutation-list" hidden>'+mutationList()+'</section>'
 }
+
+function mutationList(){
+ const names={inata:'Inata',i:'Caminho I',ii:'Caminho II',hibrido:'Nós híbridos'};
+ return Object.entries(names).map(([key,label])=>'<section class="mutation-group"><h3>'+label+'</h3>'+current.tree.filter(n=>n.path===key).sort((a,b)=>a.rank-b.rank).map(n=>{
+ const deps=(n.requires??[]).map(id=>current.tree.find(x=>x.id===id)?.name).filter(Boolean);const alt=(n.replaces??[]).map(id=>current.tree.find(x=>x.id===id)?.name).filter(Boolean);const bonus=[n.bonusPA?'+'+n.bonusPA+' PA':'',n.bonusPM?'+'+n.bonusPM+' PM':''].filter(Boolean);
+ return '<details class="mutation-row"><summary>'+icon(n)+'<span><b>'+esc(n.name)+'</b><small>'+(n.path==='inata'?'Sem custo':'Nível '+n.level+' · '+n.cost+' ponto(s)')+'</small></span><span class="disclosure-chevron" aria-hidden="true">⌄</span></summary><div class="mutation-detail"><p>'+textMarkup(n.effect).replace(/\n/g,'<br>')+'</p>'+(n.area?'<figure class="ficha-area map-area">'+areaGrid(n.area)+'<figcaption>'+esc(n.area.nome)+'</figcaption></figure>':'')+(deps.length?'<p class="soft">Requer: '+esc(deps.join(n.any?' ou ':', '))+'</p>':'')+(alt.length?'<p class="soft">Alternativa a: '+esc(alt.join(' ou '))+'</p>':'')+(bonus.length?'<p class="soft">Bônus da rota: '+esc(bonus.join(' · '))+'</p>':'')+'<button class="btn" type="button" data-show-node="'+esc(n.id)+'">Localizar no mapa</button></div></details>'}).join('')+'</section>').join('')
+}
+function setTreeMode(mode){const list=mode==='list';$('.native-map').hidden=list;$('#mutation-list').hidden=!list;$('#tree-help').textContent=list?'Expanda um nó para consultar seus efeitos e requisitos.':'Toque em um ícone ou alterne para a lista. Use o zoom para ver detalhes.';for(const b of document.querySelectorAll('[data-tree-mode]'))b.setAttribute('aria-pressed',String(b.dataset.treeMode===mode));if(!list)window.dispatchEvent(new Event('resize'));}
 function combos(){return '<h2>Combos e sequência de turno</h2><p class="lede">Exemplos de jogo, não rota obrigatória. Confira os custos, o alcance e a condição de cada passo; algumas sequências passam por mais de um turno.</p><div class="combo-grid">'+guides[current.id].combos.map(([name,ids,note])=>'<article class="combo"><h3>'+esc(name)+'</h3><ol class="sequence">'+ids.map(id=>'<li><a href="'+route(current.id,'combos',id)+'">'+esc(spellById(id)?.name??id)+'</a></li>').join('')+'</ol><p>'+esc(note)+'</p></article>').join('')+'</div>'}
 function listRows(rows){return rows.length?'<ul class="rows">'+rows.map(x=>{const k=tone[x.alvo];return '<li class="effect-row" data-target="'+esc(x.alvo)+'" data-indent="'+(x.indent===true||x.recuo>0)+'"><span class="target">'+(x.indent===true||x.recuo>0?'<span class="nest" aria-hidden="true">↳</span>':'')+(k?person(k,targets[x.alvo]??''):'')+'</span><span class="text">'+textMarkup(x.texto)+'</span>'+(x.area?'<span class="row-area" title="'+esc(x.area)+'" role="img" aria-label="Área: '+esc(x.area)+'">'+glyph.area+'</span>':'')+'</li>'}).join('')+'</ul>':'<p class="soft">Nenhuma condição adicional registrada na ficha.</p>'}
 // O kit continua exibindo as fichas base; os efeitos condicionados à árvore do Luminar
@@ -170,7 +186,7 @@ function dialogContent(h){const v=snapshot(h);const hasCrit=JSON.stringify(v[2])
  if(!dlg.querySelector('.dialog-top')||dlg.dataset.skill!==h.id){
   dlg.dataset.skill=h.id;dlg.innerHTML='<div class="dialog-top"><div class="dialog-title">'+icon(h)+'<h2>'+esc(h.name)+'</h2><button class="close" type="button" aria-label="Fechar ficha">×</button></div><div class="dialog-meta"></div><div class="pillset dialog-tabs" aria-label="Dados da ficha"></div></div><div class="dialog-body"></div>'
  }
- dlg.querySelector('.dialog-meta').innerHTML=fichaHead(h,v)+'<label class="dialog-level">Nível <input class="btn dialog-level-input" type="number" min="1" max="100" value="'+state.level+'" style="width:4.55rem"></label>'
+ const idx=current.skills.indexOf(h);dlg.querySelector('.dialog-meta').innerHTML='<div class="skill-pager"><button type="button" class="btn" data-skill-step="-1" aria-label="Habilidade anterior" '+(idx===0?'disabled':'')+'>‹ Anterior</button><small>'+(idx+1)+' / '+current.skills.length+'</small><button type="button" class="btn" data-skill-step="1" aria-label="Próxima habilidade" '+(idx===current.skills.length-1?'disabled':'')+'>Próxima ›</button></div>'+fichaHead(h,v)+'<label class="dialog-level">Nível <input class="btn dialog-level-input" type="number" min="1" max="100" value="'+state.level+'" style="width:4.55rem"></label>'
  dlg.querySelector('.dialog-tabs').innerHTML=panes.map(([id,n])=>'<button data-pane="'+id+'" type="button" aria-pressed="'+(id===state.tab)+'">'+n+'</button>').join('')
  const rows=state.tab==='efeitos'?v[2]:state.tab==='critico'?v[3]:v[4]
  dlg.querySelector('.dialog-body').innerHTML=listRows(rows)+(state.tab==='condicoes'&&v[5].length?'<h3>Estados relacionados</h3>'+listRows(v[5]):'')+classMutations(h)
@@ -183,65 +199,60 @@ function patchDialogTab(h,tab){
  statusUI?.decorate(dlg, '.effect-row .text')
 }
 function update(){
- const parts=location.hash.replace(/^#\/?/,'').split('/')
- const isSearch=parts[0]==='buscar'
- if(isSearch){
-  if(!current){current=classById('vigia')??classes[0];grid()}
-  if(dlg.open){state.skill='';dlg.close()}
-  mutationView?.dispose();mutationView=null
-  $('#class-hero').hidden=true;$('#tabs').hidden=true;$('#state-nav').setAttribute('aria-current','page')
-  state.section='buscar'
-  $('#section').innerHTML='<div id="global-state-content"></div>'
-  mountStateSearch($('#global-state-content'),stateIndex,{esc,route})
-  document.title='Busca por estado | Dossiê de Classes'
-  return
+ const hash=location.hash||'#/classes',parts=hash.replace(/^#\/?/,'').split('/');
+ const isSearch=parts[0]==='buscar',isHome=!parts[0]||parts[0]==='classes';
+ const before=lastHash,priorSkill=state.skill,priorSection=state.section,priorId=state.id;
+ if(before!==hash)rememberScroll();
+ function closeSkillForRoute(){state.skill='';if(dlg.open){closingSkill=true;dlg.close()}}
+ function common(showRoster,showTabs,showHero){$('.roster').hidden=!showRoster;$('#tabs').hidden=!showTabs;$('#class-hero').hidden=!showHero;$('#state-nav').toggleAttribute('aria-current',isSearch);}
+ if(isSearch||isHome){
+  closeSkillForRoute();mutationView?.dispose();mutationView=null;common(isHome,false,false);$('#class-select').value='';
+  state.section=isSearch?'buscar':'classes';state.id='';current=null;
+  $('#section').innerHTML=isSearch?'<div id="global-state-content"></div>':'';
+  if(isSearch){mountStateSearch($('#global-state-content'),stateIndex,{esc,route,classes,catalog:states,onQuery:hash=>{lastHash=hash}});document.title='Buscar | Dossiê de Classes';if(before!==hash)restoreScroll(hash)}
+  else{document.title='Classes | Dossiê de Classes';if(before!==hash)restoreScroll(hash)}
+  lastHash=hash;return;
  }
- $('#class-hero').hidden=false;$('#tabs').hidden=false;$('#state-nav').removeAttribute('aria-current')
- const c=classById(parts[0])??classById('vigia')??classes[0]
- const next=Object.hasOwn(tiers,parts[1])&&!(parts[1]==='mutacao'&&!c.tree.length)?parts[1]:'visao'
- const h=c.skills.find(h=>h.id===parts[2])
- const classChange=c.id!==state.id,nextSection=next!==state.section
- if(classChange){state.form=''; state.filter='all';state.query='';state.resTab=0}
- current=c;state.id=c.id;state.section=next
- if(classChange){document.documentElement.style.setProperty('--class',guides[c.id].accent);hero();grid()}
+ const c=classById(parts[0]);if(!c){location.replace('#/classes');return}
+ const next=Object.hasOwn(tiers,parts[1])&&!(parts[1]==='mutacao'&&!c.tree.length)?parts[1]:'kit';
+ const h=c.skills.find(h=>h.id===parts[2]);
+ const classChange=c.id!==priorId,nextSection=next!==priorSection;
+ if(classChange){state.form='';state.filter='all';state.query='';state.resTab=0;document.documentElement.style.setProperty('--class',guides[c.id].accent)}
+ current=c;state.id=c.id;state.section=next;common(false,true,next==='visao');$('#class-select').value=c.id;
  if(classChange||nextSection){
-  tabbar();mutationView?.dispose();mutationView=null
-  $('#section').innerHTML=({visao:overview,kit,mutacao:tree,combos})[next]()
-  if(next==='kit'){layoutKit();statusUI?.decorate($('.res-card'),'.res-row .text')}
-  if(next==='visao')statusUI?.decorate($('#section'), '.resource-list li,.reactions dd')
-  if(next==='mutacao')mutationView=mountMutation($('.native-map'),maps.classes[c.id],c,{esc,textMarkup,initial:null,decorate:statusUI.decorate,areaOf:n=>n.area?'<figure class="ficha-area map-area">'+areaGrid(n.area)+'<figcaption><strong>Nova área'+(c.skills.find(h=>h.id===n.area.habilidade)?' · '+esc(c.skills.find(h=>h.id===n.area.habilidade).name):'')+'</strong>'+esc(n.area.nome)+'</figcaption></figure>':''})
-  if(!classChange&&!h)$('#section').scrollIntoView({block:'start'})
+  if(next==='visao')hero();tabbar();mutationView?.dispose();mutationView=null;
+  $('#section').innerHTML=({visao:overview,kit,mutacao:tree,combos})[next]();
+  if(next==='kit')layoutKit();
+  if(next==='visao')statusUI?.decorate($('#section'),'.resource-list li,.reactions dd,.res-row .text');
+  if(next==='mutacao'){mutationView=mountMutation($('.native-map'),maps.classes[c.id],c,{esc,textMarkup,initial:null,decorate:statusUI.decorate,areaOf:n=>n.area?'<figure class="ficha-area map-area">'+areaGrid(n.area)+'<figcaption><strong>Nova área'+(c.skills.find(h=>h.id===n.area.habilidade)?' · '+esc(c.skills.find(h=>h.id===n.area.habilidade).name):'')+'</strong>'+esc(n.area.nome)+'</figcaption></figure>':''});statusUI?.decorate($('#mutation-list'),'.mutation-detail p');}
+  if(!h)restoreScroll(hash);
  }
- if(next==='visao'&&parts[2])document.getElementById('reaction-'+parts[2])?.scrollIntoView({block:'center'})
- if(next==='mutacao'&&parts[2]&&!classChange&&!nextSection)mutationView?.open(parts[2])
- if(h){if(state.skill!==h.id)state.tab='efeitos';state.skill=h.id;dialogContent(h);openSkill()}
- else{state.skill='';if(dlg.open){blockClose=true;dlg.close();blockClose=false}}
- if(next==='mutacao'&&parts[2]&&(classChange||nextSection)){
-  if(!wide.matches)$('#section').scrollIntoView({block:'start',behavior:'instant'})
-  const mounted=mutationView;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(mutationView===mounted)mounted?.open(parts[2])}))
- }
- document.title=(h?h.name+' · ':'')+c.name+' | Dossiê de Classes'
+ if(next==='visao'&&parts[2]&&!h)requestAnimationFrame(()=>{const target=parts[2]==='recurso'?($('.res-card')?$('#resource-overview'):$('#resource-original')):document.getElementById('reaction-'+parts[2]);target?.scrollIntoView({block:'start'})});
+ if(next==='mutacao'&&parts[2]&&!h){setTreeMode('map');const mounted=mutationView;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(mutationView===mounted)mounted?.open(parts[2])}));}
+ if(h){if(!priorSkill){skillOrigin=before&&before!==hash?before:'';}if(state.skill!==h.id)state.tab='efeitos';state.skill=h.id;dialogContent(h);openSkill();}
+ else{closeSkillForRoute();skillOrigin='';}
+ document.title=(h?h.name+' · ':'')+c.name+' | Dossiê de Classes';lastHash=hash;
 }
 function setLevel(input){
  const n=Number(input.value);if(!Number.isFinite(n)||!input.value)return
- state.level=Math.max(1,Math.min(100,Math.round(n))); input.value=String(state.level)
+ state.level=Math.max(1,Math.min(100,Math.round(n))); input.value=String(state.level);try{localStorage.setItem('brt-level',String(state.level))}catch{}
  const form=$('#level');if(form)form.value=state.level
  layoutKit()
  if(state.skill){dialogContent(spellById(state.skill));dlg.querySelector('.dialog-level-input')?.focus()}
 }
-$('#class-select').addEventListener('change',e=>{location.hash=route(e.target.value)})
+$('#class-select').addEventListener('change',e=>{const id=e.target.value;if(!id){location.hash='#/classes';return}const c=classById(id),next=Object.hasOwn(tiers,state.section)&&!(state.section==='mutacao'&&!c.tree.length)?state.section:'kit';location.hash=route(id,next)})
 $('#section').addEventListener('input',e=>{if(e.target.id==='search'){state.query=e.target.value;layoutKit()}})
 $('#section').addEventListener('change',e=>{if(e.target.id==='level')setLevel(e.target)})
-$('#section').addEventListener('click',e=>{const t=e.target.closest('[data-res]');if(t){state.resTab=+t.dataset.res;paintResource();$('#res-tab-'+state.resTab)?.focus();return}const b=e.target.closest('[data-filter]');if(b){state.filter=b.dataset.filter;layoutKit();Array.from($('#filters').children).find(x=>x.dataset.filter===state.filter)?.focus()}})
+$('#section').addEventListener('click',e=>{if(e.target.closest('[data-clear-kit]')){state.query='';state.filter='all';$('#search').value='';layoutKit();$('#search').focus();return}const m=e.target.closest('[data-tree-mode]');if(m){setTreeMode(m.dataset.treeMode);return}const n=e.target.closest('[data-show-node]');if(n){setTreeMode('map');requestAnimationFrame(()=>mutationView?.open(n.dataset.showNode));$('.native-map').scrollIntoView({block:'nearest'});return}const t=e.target.closest('[data-res]');if(t){state.resTab=+t.dataset.res;paintResource();$('#res-tab-'+state.resTab)?.focus();return}const b=e.target.closest('[data-filter]');if(b){state.filter=b.dataset.filter;layoutKit();Array.from($('#filters').children).find(x=>x.dataset.filter===state.filter)?.focus()}})
 $('#section').addEventListener('keydown',e=>{const t=e.target.closest('[data-res]');if(!t||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const n=guides[current.id].recurso.blocos.length;state.resTab=e.key==='Home'?0:e.key==='End'?n-1:(+t.dataset.res+(e.key==='ArrowRight'?1:n-1))%n;paintResource();$('#res-tab-'+state.resTab)?.focus()})
-dlg.addEventListener('click',e=>{const b=e.target.closest('[data-pane]');if(b)patchDialogTab(spellById(state.skill),b.dataset.pane);if(e.target.closest('.close')||(e.target===dlg&&dlg.matches(':modal')))dlg.close()})
+dlg.addEventListener('click',e=>{const step=e.target.closest('[data-skill-step]');if(step){const h=current.skills[current.skills.findIndex(x=>x.id===state.skill)+Number(step.dataset.skillStep)];if(h){history.replaceState(null,'',route(current.id,state.section,h.id));state.tab='efeitos';update();dlg.querySelector('.dialog-body').scrollTop=0;}return}const b=e.target.closest('[data-pane]');if(b)patchDialogTab(spellById(state.skill),b.dataset.pane);if(e.target.closest('.close')||(e.target===dlg&&dlg.matches(':modal')))dlg.close()})
 dlg.addEventListener('change',e=>{if(e.target.classList.contains('dialog-level-input'))setLevel(e.target)})
-dlg.addEventListener('close',()=>{document.body.classList.remove('panel-open');markOpenSkill();const back=document.querySelector('#spell-grid .spell[data-skill="'+CSS.escape(state.skill)+'"]');if(!blockClose&&state.skill){location.replace(route(current.id,state.section));back?.focus({preventScroll:true})}})
+dlg.addEventListener('close',()=>{document.body.classList.remove('panel-open');markOpenSkill();if(closingSkill){closingSkill=false;return}if(blockClose||!state.skill)return;const origin=skillOrigin;const back=document.querySelector('#spell-grid .spell[data-skill="'+CSS.escape(state.skill)+'"]');state.skill='';if(origin&&origin!==lastHash){history.back()}else{location.replace(route(current.id,state.section));back?.focus({preventScroll:true})}})
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;const sd=$('#state-dialog');if(sd.open&&!sd.matches(':modal')){sd.close();e.preventDefault()}else if(dlg.open&&!dlg.matches(':modal')){dlg.close();e.preventDefault()}})
 wide.addEventListener('change',()=>{if(dlg.open)openSkill()})
 window.addEventListener('hashchange',update)
 async function boot(){
- const data=await Promise.all(['kit.json','guias.json','mapas.json','estados-detalhes.json'].map(async p=>{const r=await fetch(p+new URL(import.meta.url).search,{cache:'no-cache'});if(!r.ok)throw Error(p);return r.json()}));[classes,guides,maps,states]=data;statusUI=createStatePopovers(data[3],{esc,textMarkup});stateIndex=buildStateIndex(classes,maps.states,guides);classes.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));update()
+ const data=await Promise.all(['kit.json','guias.json','mapas.json','estados-detalhes.json'].map(async p=>{const r=await fetch(p+new URL(import.meta.url).search,{cache:'no-cache'});if(!r.ok)throw Error(p);return r.json()}));[classes,guides,maps,states]=data;statusUI=createStatePopovers(data[3],{esc,textMarkup});stateIndex=buildStateIndex(classes,maps.states,guides);classes.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));grid();update()
 }
 boot().catch(e=>{$('#section').textContent='Não deu para abrir as fichas. Atualize esta página para tentar de novo.';console.error(e)})
 
