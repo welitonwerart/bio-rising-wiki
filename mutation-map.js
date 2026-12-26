@@ -71,6 +71,7 @@ export function mountMutation(root, meta, klass, deps){
  }
  // Visible area in stage coordinates, avoiding sticky header, dock and sheet.
  function visibleBand(){
+  if(!narrow.matches)return {x:stage.clientWidth/2,y:stage.clientHeight/2,top:0,bottom:stage.clientHeight}
   const box=stage.getBoundingClientRect(),vh=innerHeight
   let top=Math.max(box.top,0),bottom=Math.min(box.bottom,vh)
   if(!root.classList.contains('is-full')){
@@ -82,7 +83,7 @@ export function mountMutation(root, meta, klass, deps){
     else bottom=Math.min(bottom,tab.top-8)
    }
   }
-  if(!panel.hidden)bottom=Math.min(bottom,panel.getBoundingClientRect().top-8)
+  if(!panel.hidden&&narrow.matches)bottom=Math.min(bottom,panel.getBoundingClientRect().top-8)
   if(bottom-top<80){top=Math.max(box.top,0);bottom=Math.min(box.bottom,vh)}
   return {x:stage.clientWidth/2,y:(top+bottom)/2-box.top,top:top-box.top,bottom:bottom-box.top}
  }
@@ -141,9 +142,11 @@ export function mountMutation(root, meta, klass, deps){
   const b=e.target.closest('[data-node]')
   if(b&&performance.now()>=denyClicksUntil){
    const n=position.find(x=>x.id===b.dataset.node)
-   if(selected?.id===n.id)close(e.detail===0);else open(n,e.detail===0)
+   if(selected?.id===n.id)close(e.detail===0);else open(n,e.detail===0,!narrow.matches)
   }else if(e.target.closest('.map-close'))close(true)
  })
+ panel.addEventListener('click',e=>{if(e.target.closest('.map-close'))close(true)})
+ panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true)}})
  stage.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&selected){e.preventDefault();close(true);return}
   const b=e.target.closest('[data-node]')

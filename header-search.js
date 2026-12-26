@@ -9,7 +9,7 @@ export function initHeaderSearch(index,deps){
  const blank={term:'',filter:'all',relation:'all',scroll:0};
  const save=s=>{const m=marker();if(!opened||restoring||!m||m.baseHash!==normalizedHash())return;history.replaceState({...history.state,[key]:{...m,...s}},'',location.href)};
  const renderer=mountStateSearch(panel,index,{...deps,inlineInput:input,onState:save});
- function fit(){const h=window.visualViewport?.height||innerHeight,top=header.getBoundingClientRect().bottom,dock=document.querySelector('.global-dock')?.getBoundingClientRect(),reserve=dock&&dock.bottom<=h+5?Math.max(12,h-dock.top+8):12;panel.style.setProperty('--available-search',Math.max(112,h-top-reserve)+'px')}
+ function fit(){const h=window.visualViewport?.height||innerHeight,top=header.getBoundingClientRect().bottom,dock=document.querySelector('.global-dock')?.getBoundingClientRect(),reserve=dock&&dock.bottom<=h+5&&dock.bottom>h/2?Math.max(12,h-dock.top+8):12;panel.style.setProperty('--available-search',Math.max(112,h-top-reserve)+'px')}
  function paint(open){
   opened=open;header.classList.toggle('search-expanded',open);row.classList.toggle('search-expanded',open);trigger.setAttribute('aria-expanded',String(open));
   for(const el of [form,panel]){el.inert=!open;el.setAttribute('aria-hidden',String(!open))}
