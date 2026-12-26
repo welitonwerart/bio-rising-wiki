@@ -248,7 +248,30 @@
 .hero .hero-visual.has-splash{padding:8px;min-height:0;background:transparent}
 .hero .hero-visual.has-splash::before{display:none}
 .hero .hero-visual img.class-splash{width:auto;max-width:100%;height:190px;max-height:190px;object-fit:contain;border-radius:12px;box-shadow:0 4px 12px #0003}
-.roster-grid a img.class-splash,.class-option img.class-splash{width:min(82px,90%);max-width:100%;object-fit:cover;object-position:50% 30%;border-radius:9px}
+/* Edge-to-edge cards, using the team panel's smooth dark footer (#10151f). */
+.roster-grid a:has(>img.class-splash),.class-option:has(.class-splash){
+ position:relative;isolation:isolate;overflow:hidden;
+}
+.roster-grid a:has(>img.class-splash){grid-template-rows:minmax(0,1fr) auto auto;align-content:stretch}
+.roster-grid a>img.class-splash,.class-option .class-option-art:has(.class-splash){
+ position:absolute;inset:0;z-index:-2;width:100%;height:100%;max-width:none;min-height:0;border-radius:0;
+}
+.roster-grid a>img.class-splash,.class-option img.class-splash{
+ width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 32%;border-radius:0;
+}
+.roster-grid a:has(>img.class-splash)::before,.class-option:has(.class-splash)::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(to bottom,rgba(16,21,31,0) 26%,rgba(16,21,31,.10) 41%,rgba(16,21,31,.42) 56%,rgba(16,21,31,.78) 70%,rgba(16,21,31,.96) 85%,#10151f 100%);
+}
+.roster-grid a:has(>img.class-splash)>span{grid-row:2;color:#fff;text-shadow:0 1px 3px #000}
+.roster-grid a:has(>img.class-splash)>.roster-role{grid-row:3;color:#edf0f5;text-shadow:0 1px 3px #000}
+.class-option img.class-splash{object-position:50% 43%}
+.class-option:has(.class-splash)::before{background:linear-gradient(to bottom,transparent 42%,rgba(16,21,31,.10) 56%,rgba(16,21,31,.55) 72%,rgba(16,21,31,.94) 88%,#10151f 100%)}
+.class-option:has(.class-splash) .class-option-name{grid-row:2;color:#fff;text-shadow:0 1px 3px #000}
+.class-option:has(.class-splash) .class-check{z-index:2}
+.class-option:has(.class-splash)[aria-current=true]::after{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--tile);
+}
 .trigger-visual img.class-splash{width:100%;height:100%;object-fit:cover;object-position:50% 27%;transform:none}
 @media(max-width:840px){
  .hero .hero-visual.has-splash{padding:6px 5px 6px 0;min-height:0}

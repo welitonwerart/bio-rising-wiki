@@ -93,9 +93,9 @@ const spellById=id=>current.skills.find(x=>x.id===id)
 const classSplashes={
   especialista:[720,1280],luminar:[768,1376],reverente:[768,1376],vigia:[768,1376]
 };
-function classArtwork(c,form='',describe=false){
- const splash=!form&&classSplashes[c.id],src=form?'art/'+form+'.png':splash?'art/splash/'+c.id+(describe?'.jpg':'-thumb.jpg'):c.art;
- const [w,h]=splash?(describe?splash:[192,Math.round(192*splash[1]/splash[0])]):[384,416];
+function classArtwork(c,form='',describe=false,fullCard=false){
+ const splash=!form&&classSplashes[c.id],src=form?'art/'+form+'.png':splash?'art/splash/'+c.id+((describe||fullCard)?'.jpg':'-thumb.jpg'):c.art;
+ const [w,h]=splash?((describe||fullCard)?splash:[192,Math.round(192*splash[1]/splash[0])]):[384,416];
  const alt=describe?c.name+(splash?' — splash art':' na guarda de combate'):'';
  return '<img '+(splash?'class="class-splash" data-sprite-fallback="'+esc(c.art)+'" ':'')+'src="'+esc(src)+'" alt="'+esc(alt)+'" width="'+w+'" height="'+h+'" decoding="async">';
 }
@@ -112,7 +112,7 @@ document.addEventListener('error',event=>{
 },true);
 function grid(){
  const total=classes.reduce((n,c)=>n+c.skills.length,0);$('#roster-kpi').textContent=classes.length+' classes · '+total+' habilidades';
- $('#classes').innerHTML=classes.map(c=>'<a href="'+route(c.id,'kit')+'" style="--tile:'+guides[c.id].accent+'">'+classArtwork(c)+'<span>'+esc(c.name)+'</span><small class="roster-role">'+esc(classRole(c))+'</small></a>').join('');
+ $('#classes').innerHTML=classes.map(c=>'<a href="'+route(c.id,'kit')+'" style="--tile:'+guides[c.id].accent+'">'+classArtwork(c,'',false,true)+'<span>'+esc(c.name)+'</span><small class="roster-role">'+esc(classRole(c))+'</small></a>').join('');
  updateClassTrigger(current);
 }
 function goTop(){window.scrollTo({top:0,behavior:'instant'})}
@@ -292,7 +292,7 @@ function updateClassTrigger(c){
 function fillPicker(){
  pickerGrid.innerHTML=classes.map(c=>{
   const active=c.id===state.id;
-  return '<button type="button" class="class-option" data-class-id="'+esc(c.id)+'" style="--tile:'+guides[c.id].accent+'"'+(active?' aria-current="true"':'')+'><span class="class-option-art">'+classArtwork(c)+'</span><span class="class-option-name">'+esc(c.name)+'</span>'+(active?checkGlyph:'')+'</button>';
+  return '<button type="button" class="class-option" data-class-id="'+esc(c.id)+'" style="--tile:'+guides[c.id].accent+'"'+(active?' aria-current="true"':'')+'><span class="class-option-art">'+classArtwork(c,'',false,true)+'</span><span class="class-option-name">'+esc(c.name)+'</span>'+(active?checkGlyph:'')+'</button>';
  }).join('');
 }
 let pickerOrigin=null;
