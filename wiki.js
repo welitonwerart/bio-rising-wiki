@@ -89,9 +89,30 @@ const route=(c,s='visao',h='')=>'#/'+c+'/'+s+(h?'/'+h:'')
 const snapshot=(h,level=state.level)=>h.variants[h.levels[Math.max(1,Math.min(100,Math.round(level)))-1]]
 const classById=id=>classes.find(c=>c.id===id)
 const spellById=id=>current.skills.find(x=>x.id===id)
+// Approved artwork replaces class display sprites where it is available.
+const classSplashes={
+  especialista:[720,1280],luminar:[768,1376],reverente:[768,1376],vigia:[768,1376]
+};
+function classArtwork(c,form='',describe=false){
+ const splash=!form&&classSplashes[c.id],src=form?'art/'+form+'.png':splash?'art/splash/'+c.id+(describe?'.jpg':'-thumb.jpg'):c.art;
+ const [w,h]=splash?(describe?splash:[192,Math.round(192*splash[1]/splash[0])]):[384,416];
+ const alt=describe?c.name+(splash?' — splash art':' na guarda de combate'):'';
+ return '<img '+(splash?'class="class-splash" data-sprite-fallback="'+esc(c.art)+'" ':'')+'src="'+esc(src)+'" alt="'+esc(alt)+'" width="'+w+'" height="'+h+'" decoding="async">';
+}
+document.addEventListener('error',event=>{
+ const img=event.target;
+ if(!(img instanceof HTMLImageElement)||!img.dataset.spriteFallback)return;
+ const fallback=img.dataset.spriteFallback;
+ delete img.dataset.spriteFallback;
+ img.classList.remove('class-splash');
+ img.closest('.hero-visual')?.classList.remove('has-splash');
+ img.width=384;img.height=416;
+ if(img.alt)img.alt=img.alt.replace(' — splash art',' na guarda de combate');
+ img.src=fallback;
+},true);
 function grid(){
  const total=classes.reduce((n,c)=>n+c.skills.length,0);$('#roster-kpi').textContent=classes.length+' classes · '+total+' habilidades';
- $('#classes').innerHTML=classes.map(c=>'<a href="'+route(c.id,'kit')+'" style="--tile:'+guides[c.id].accent+'"><img src="'+esc(c.art)+'" width="384" height="416" decoding="async" alt=""><span>'+esc(c.name)+'</span><small class="roster-role">'+esc(classRole(c))+'</small></a>').join('');
+ $('#classes').innerHTML=classes.map(c=>'<a href="'+route(c.id,'kit')+'" style="--tile:'+guides[c.id].accent+'">'+classArtwork(c)+'<span>'+esc(c.name)+'</span><small class="roster-role">'+esc(classRole(c))+'</small></a>').join('');
  updateClassTrigger(current);
 }
 function goTop(){window.scrollTo({top:0,behavior:'instant'})}
@@ -126,7 +147,7 @@ function meter(){
 function hero(){
  const g=guides[current.id],f=forms[current.id];
  const formsMarkup=f?'<select aria-label="Forma da classe" class="form-select">'+f.map(([id,n])=>'<option value="'+esc(id)+'"'+(state.form===id?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>':'';
- $('#class-hero').innerHTML='<div class="hero-copy"><div class="ux-hero-title"><div><p class="eyebrow">Visão geral</p><h2 id="class-name">'+esc(current.name)+'</h2></div>'+favorite('class',current.id)+'</div><p class="role">'+esc(current.role||classRole(current))+'</p><div class="tags">'+g.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div></div><div class="hero-visual"><img src="'+esc(state.form?'art/'+state.form+'.png':current.art)+'" alt="'+esc(current.name+' na guarda de combate')+'" width="384" height="416" decoding="async">'+formsMarkup+'</div><div class="ux-hero-meter">'+meter()+'</div>';
+ $('#class-hero').innerHTML='<div class="hero-copy"><div class="ux-hero-title"><div><p class="eyebrow">Visão geral</p><h2 id="class-name">'+esc(current.name)+'</h2></div>'+favorite('class',current.id)+'</div><p class="role">'+esc(current.role||classRole(current))+'</p><div class="tags">'+g.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div></div><div class="hero-visual'+(!state.form&&classSplashes[current.id]?' has-splash':'')+'">'+classArtwork(current,state.form,true)+formsMarkup+'</div><div class="ux-hero-meter">'+meter()+'</div>';
  $('#class-hero .form-select')?.addEventListener('change',e=>{state.form=e.target.value;$('#class-hero img').src=state.form?'art/'+state.form+'.png':current.art});
 }
 // Original vector affordances: kept separate from gameplay and state icon assets.
@@ -263,7 +284,7 @@ function updateClassTrigger(c){
  header.classList.toggle('has-class',!!c);
  classTrigger.hidden=!c;context.hidden=!!c;context.textContent=c?.name||'Classes';
  const portrait=classTrigger.querySelector('.trigger-visual');
- portrait.innerHTML=c?'<img src="'+esc(c.art)+'" alt="">':gridGlyph;
+ portrait.innerHTML=c?classArtwork(c):gridGlyph;
  classTrigger.querySelector('.trigger-name').textContent=c?.name||'Classes';
  classTrigger.setAttribute('aria-label',c?'Escolher classe: '+c.name:'Escolher classe');
  classTrigger.style.setProperty('--tile',c?guides[c.id].accent:'var(--brand-hi)');
@@ -271,7 +292,7 @@ function updateClassTrigger(c){
 function fillPicker(){
  pickerGrid.innerHTML=classes.map(c=>{
   const active=c.id===state.id;
-  return '<button type="button" class="class-option" data-class-id="'+esc(c.id)+'" style="--tile:'+guides[c.id].accent+'"'+(active?' aria-current="true"':'')+'><span class="class-option-art"><img src="'+esc(c.art)+'" alt="" width="384" height="416"></span><span class="class-option-name">'+esc(c.name)+'</span>'+(active?checkGlyph:'')+'</button>';
+  return '<button type="button" class="class-option" data-class-id="'+esc(c.id)+'" style="--tile:'+guides[c.id].accent+'"'+(active?' aria-current="true"':'')+'><span class="class-option-art">'+classArtwork(c)+'</span><span class="class-option-name">'+esc(c.name)+'</span>'+(active?checkGlyph:'')+'</button>';
  }).join('');
 }
 let pickerOrigin=null;
