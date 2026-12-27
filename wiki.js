@@ -553,7 +553,7 @@ function initAndroidAppSuggestion(){
  if(!suggestion||!footer||!dismiss)return;
  const android=/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android';
  if(!android||location.hostname==='appassets.androidplatform.net')return;
- const mobile=matchMedia('(max-width:840px)'),key='brt.android-app-suggestion.dismissed.3';let dismissed=false;
+ const mobile=matchMedia('(max-width:840px)'),key='brt.android-app-suggestion.dismissed.4';let dismissed=false;
  try{dismissed=localStorage.getItem(key)==='1'}catch{}
  const paint=()=>{footer.hidden=!mobile.matches;suggestion.hidden=!mobile.matches||dismissed};
  dismiss.addEventListener('click',e=>{dismissed=true;try{localStorage.setItem(key,'1')}catch{}paint();if(e.detail===0)document.querySelector('#class-trigger')?.focus({preventScroll:true})});
