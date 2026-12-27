@@ -3,7 +3,7 @@ const inApp=location.hostname==='appassets.androidplatform.net',apk='https://git
 let native=window.__brtWikiUpdate||null;
 function paint(){
  if(native){version.textContent=native.version;status.textContent=native.message;action.href='/wiki/__update';action.querySelector('span').textContent=native.busy?'Verificando…':'Verificar atualização';action.setAttribute('aria-disabled',String(!!native.busy));return}
- version.textContent='Wiki v37';status.textContent=inApp?'Instale a versão mais recente do aplicativo para verificar atualizações por aqui.':'Recarregue a wiki para consultar o conteúdo publicado.';
+ version.textContent='Wiki v42';status.textContent=inApp?'Instale a versão mais recente do aplicativo para verificar atualizações por aqui.':'Recarregue a wiki para consultar o conteúdo publicado.';
  action.href=inApp?apk:location.href;action.querySelector('span').textContent=inApp?'Atualizar aplicativo':'Atualizar página';action.setAttribute('aria-disabled','false');
 }
 function close(restore=false){if(menu.hidden)return;menu.hidden=true;trigger.setAttribute('aria-expanded','false');if(restore)trigger.focus({preventScroll:true})}

@@ -23,3 +23,6 @@
 }
 @media(max-width:355px){.native-map .map-legend{gap:.3rem .55rem;font-size:.68rem}.map-path-symbol{min-width:14px;height:14px;font-size:.58rem}}
 @media(prefers-contrast:more){.native-map .map-node::after{border-width:2px}.map-node-label{border-width:2px}}
+
+/* Atualiza a arte dos nos a partir dos assets reais, sem alterar a geometria do mapa. */
+.map-node .map-node-live-icon{position:absolute;width:var(--live-icon-size);height:var(--live-icon-size);left:50%;top:50%;transform:translate(-50%,-50%);object-fit:contain;pointer-events:none;user-select:none}

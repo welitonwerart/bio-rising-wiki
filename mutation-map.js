@@ -32,7 +32,7 @@ export function mountMutation(root, meta, klass, deps){
  shortcut.hidden=true
  root.append(shortcut)
  stage.setAttribute('aria-describedby',shortcut.id)
- plane.innerHTML='<img draggable="false" alt="" src="'+esc(meta.image)+'">'+position.map(p=>'<button type="button" class="map-node" data-node="'+esc(p.id)+'" data-path="'+esc(p.node.path)+'" aria-label="'+esc(p.node.name+' · '+(pathNames[p.node.path]||''))+'" title="'+esc(p.node.name)+'" aria-expanded="false" aria-controls="map-passive"><span class="map-node-mark" aria-hidden="true">'+esc(pathMarks[p.node.path]||'')+'</span></button>').join('')+'<span class="map-node-label" aria-hidden="true" hidden></span>'
+ plane.innerHTML='<img draggable="false" alt="" src="'+esc(meta.image)+'">'+position.map(p=>'<button type="button" class="map-node" data-node="'+esc(p.id)+'" data-path="'+esc(p.node.path)+'" aria-label="'+esc(p.node.name+' · '+(pathNames[p.node.path]||''))+'" title="'+esc(p.node.name)+'" aria-expanded="false" aria-controls="map-passive">'+(meta.live_icons&&iconOf?.(p.node)?'<img class="map-node-live-icon" draggable="false" alt="" src="'+esc(iconOf(p.node))+'">':'')+'<span class="map-node-mark" aria-hidden="true">'+esc(pathMarks[p.node.path]||'')+'</span></button>').join('')+'<span class="map-node-label" aria-hidden="true" hidden></span>'
  const label=plane.querySelector('.map-node-label')
  const byId=new Map(Array.from(plane.querySelectorAll('button')).map(b=>[b.dataset.node,b]))
  const layers=()=>{
@@ -58,6 +58,7 @@ export function mountMutation(root, meta, klass, deps){
    const b=byId.get(p.id),q=locate(p,l),target=Math.max(44,meta.node_size*s)
    Object.assign(b.style,{left:q.x+'px',top:q.y+'px',width:target+'px',height:target+'px'})
    b.style.setProperty('--focus-size',Math.max(26,meta.node_size*s)+'px')
+   if(meta.live_icons)b.style.setProperty('--live-icon-size',meta.node_size*s*.93+'px')
   }
   if(selected){
    const q=locate(selected,l),marker=Math.max(44,meta.node_size*s),labelWidth=Math.min(192,w-16)
