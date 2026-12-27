@@ -91,7 +91,7 @@ const classById=id=>classes.find(c=>c.id===id)
 const spellById=id=>current.skills.find(x=>x.id===id)
 // Approved artwork replaces class display sprites where it is available.
 const classSplashes={
-  especialista:[720,1280],luminar:[768,1376],reverente:[768,1376],vigia:[768,1376]
+  corruptor:[756,1344],encantador:[756,1344],especialista:[756,1344],fragmentado:[756,1344],hematurgo:[756,1344],luminar:[756,1344],manipulador:[756,1344],predador:[756,1344],reverente:[756,1344],transmutador:[756,1344],vigia:[756,1344]
 };
 function classArtwork(c,form='',describe=false,fullCard=false){
  const splash=!form&&classSplashes[c.id],src=form?'art/'+form+'.png':splash?'art/splash/'+c.id+((describe||fullCard)?'.jpg':'-thumb.jpg'):c.art;
