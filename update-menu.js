@@ -1,9 +1,9 @@
 const trigger=document.querySelector('#wiki-update-trigger'),menu=document.querySelector('#wiki-update-menu'),action=document.querySelector('#wiki-update-action'),version=document.querySelector('#wiki-update-version'),status=document.querySelector('#wiki-update-status');
-const inApp=location.hostname==='appassets.androidplatform.net',apk='https://github.com/welitonwerart/bio-rising-wiki/releases/download/android-v1.1.3/Bio-Rising-Wiki.apk';
+const inApp=location.hostname==='appassets.androidplatform.net',apk='https://github.com/welitonwerart/bio-rising-wiki/releases/download/android-v1.1.4/Bio-Rising-Wiki.apk';
 let native=window.__brtWikiUpdate||null;
 function paint(){
  if(native){version.textContent=native.version;status.textContent=native.message;action.href='/wiki/__update';action.querySelector('span').textContent=native.busy?'Verificando…':'Verificar atualização';action.setAttribute('aria-disabled',String(!!native.busy));return}
- version.textContent='Wiki v52';status.textContent=inApp?'Instale a versão mais recente do aplicativo para verificar atualizações por aqui.':'Recarregue a wiki para consultar o conteúdo publicado.';
+ version.textContent='Wiki v53';status.textContent=inApp?'Instale a versão mais recente do aplicativo para verificar atualizações por aqui.':'Recarregue a wiki para consultar o conteúdo publicado.';
  action.href=inApp?apk:location.href;action.querySelector('span').textContent=inApp?'Atualizar aplicativo':'Atualizar página';action.setAttribute('aria-disabled','false');
 }
 function close(restore=false){if(menu.hidden)return;menu.hidden=true;trigger.setAttribute('aria-expanded','false');if(restore)trigger.focus({preventScroll:true})}
