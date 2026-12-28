@@ -10,7 +10,10 @@ import {mountWorld,worldLeave,worldRoute,validWorldSection,worldTitle,worldSelec
 const $=s=>document.querySelector(s)
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
 const fold=s=>String(s??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase()
-const textMarkup=s=>esc(s).replace(/\[(\/?)(b|i|u|s)\]/gi,(_,close,tag)=>{
+// Match HabilidadeData.texto_com_nivel and the Reverente's current secondary damage curve.
+const fichaValor=(top,level,piso)=>{const first=Math.max(1,Math.round(top*piso));const base=Math.ceil(first-(top-first)/99);return Math.floor(base+((top-base)/100+0.000001)*level)};
+const resolveFicha=s=>{const level=Math.max(1,Math.min(100,state.level||100));return String(s??'').replace(/\{nivel:(\d+)\}/g,(_,n)=>fichaValor(+n,level,0.08)).replace(/\{armadura_nivel:(\d+)\}/g,(_,n)=>fichaValor(+n,level,85/2560)).replaceAll('{biotoxina}',String(Math.floor(4+level*0.11))).replaceAll('{explosao_secundario}',String(Math.floor(1+0.170001*level)))};
+const textMarkup=s=>esc(resolveFicha(s)).replace(/\[(\/?)(b|i|u|s)\]/gi,(_,close,tag)=>{
   const n={b:'strong',i:'em',u:'u',s:'s'}[tag.toLowerCase()];return '<'+close+n+'>'
 }).replace(/\[(?:\/)?(?:color|font_size|center)(?:=[^\]]*)?\]/gi,'').replace(/\[br\]/gi,'<br>')
 const tiers={visao:'Visão geral',kit:'Habilidades',mutacao:'Mutação',combos:'Combos'}
@@ -365,8 +368,7 @@ function openSkill(){
  markOpenSkill()
 }
 function overview(){
- let content=current.resourceText.split(/\n+/).map(s=>s.trim().replace(/^[- ]+/, '')).filter(Boolean)
- if(current.id==='manipulador') content[0]='Habilidades específicas geram Inércia, até 10 níveis. Consulte a ficha para ver quanto cada ação gera; Movimento Cinético, Impacto Psiônico e Provocação Ardilosa são exemplos.'
+ let content=resolveFicha(current.resourceText).split(/\n+/).map(s=>s.trim().replace(/^[- ]+/, '')).filter(Boolean)
  if(current.id==='vigia') content.push('Com uma página de Mutação aplicada, as condições da Salva mudam. Veja os dois caminhos na aba Mutação.')
  return '<div id="resource-overview">'+(resourceCard()||'')+'</div>'+pageTools()+'<section class="panel how-to-play"><h2>Como jogar</h2><p class="lead">'+esc(guides[current.id].lead)+'</p><ol class="play-list">'+guides[current.id].play.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol><div class="ux-related"><a class="action" href="'+route(current.id,'kit')+'">Ver habilidades</a><a class="action" href="'+route(current.id,'combos')+'">Ver combos</a></div></section><details class="panel ux-disclosure" id="resource-original"><summary>Descrição completa de '+esc(current.resource)+'</summary><ul class="resource-list">'+content.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul></details>'+reactions()
 }
@@ -384,7 +386,7 @@ function linkSkills(t){
 function resourceCard(){
  const r=guides[current.id].recurso;if(!r?.blocos?.length)return ''
  const i=Math.min(state.resTab||0,r.blocos.length-1),b=r.blocos[i]
- const rows=b.linhas.map(l=>'<li class="res-row"'+(l.indent?' data-indent="true"':'')+'>'+(l.indent?'<span class="res-nest" aria-hidden="true">↳</span>':'')+'<span class="text">'+linkSkills(esc(l.texto))+'</span></li>').join('')
+ const rows=b.linhas.map(l=>'<li class="res-row"'+(l.indent?' data-indent="true"':'')+'>'+(l.indent?'<span class="res-nest" aria-hidden="true">↳</span>':'')+'<span class="text">'+linkSkills(esc(resolveFicha(l.texto)))+'</span></li>').join('')
  const terms=(r.termos||[]).filter(t=>states[t])
  return '<section class="panel res-card" aria-labelledby="res-title"><p class="eyebrow">Como funciona</p><h3 id="res-title">'+esc(current.resource)+'</h3>'+(r.resumo?'<p class="res-lead">'+esc(r.resumo)+'</p>':'')+'<div class="res-tabs" role="tablist" aria-label="Partes do recurso">'+r.blocos.map((x,j)=>'<button type="button" role="tab" id="res-tab-'+j+'" aria-controls="res-panel" aria-selected="'+(j===i)+'" tabindex="'+(j===i?0:-1)+'" data-res="'+j+'">'+esc(x.titulo)+'</button>').join('')+'</div><div class="res-panel" id="res-panel" role="tabpanel" aria-labelledby="res-tab-'+i+'"><ul class="res-rows">'+rows+'</ul></div>'+(terms.length?'<div class="res-terms"><span>Termos citados</span>'+terms.map(t=>'<button type="button" class="state-ref res-term" data-state="'+esc(t)+'" aria-haspopup="dialog" aria-controls="state-dialog" aria-expanded="false">'+esc(states[t].name)+'</button>').join('')+'</div>':'')+'</section>'
 }
