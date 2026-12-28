@@ -1,0 +1,100 @@
+/* Desktop-only workspace. The navigation is in the header grid, not positioned
+   independently over it. The inspector reserves content space, never header space. */
+@media(min-width:841px){
+ :root{--desktop-panel:min(460px,39vw);--desktop-edge:32px;--desktop-gap:24px}
+ body,body.panel-open{padding-right:0!important;padding-bottom:24px!important;transition:none}
+ .site-header{padding-block:8px 8px}
+ .site-header .header-stack,.site-header.has-class .header-stack{
+  width:min(1600px,calc(100% - 64px));padding:5px 12px!important;
+ }
+ .site-header .header-stack{border:1px solid var(--line);border-radius:22px;background:var(--surface)}
+ .site-header .header-row,.site-header.has-class .header-row,.site-header:not(.has-class) .header-row,body.panel-open .site-header .header-row{
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  grid-template-rows:auto;gap:16px;min-height:56px;padding:0 4px;
+ }
+ .site-header #wiki-update-trigger.brand{grid-column:2;grid-row:1;min-width:0;max-width:100%}
+ .site-header .brand-logo{height:54px}
+ .site-header .global-dock,body.panel-open .site-header .global-dock{
+  position:relative;inset:auto;transform:none;grid-column:3;grid-row:1;justify-self:end;
+  width:100%;max-width:390px;gap:3px;padding:4px;border-radius:16px;z-index:auto;
+  background:var(--surface2);box-shadow:none;backdrop-filter:none;
+ }
+ .site-header .global-dock a{flex-direction:row;gap:6px;font-size:.84rem;min-height:40px;border-radius:12px;padding-inline:6px}
+ .site-header .global-dock a svg{width:18px;height:18px}
+ .site-header.has-class .class-trigger{max-width:220px;grid-column:1;grid-row:1}
+ .site-header #tabs.class-segments{max-width:680px;margin:4px auto 0;padding:3px}
+ .site-header.search-expanded .header-search-form{left:4px;right:auto;width:calc(100% - min(390px,33%) - 24px)}
+ .site-header.search-expanded #wiki-update-trigger{visibility:hidden}
+ #conteudo,.wiki-download-footer{width:min(1280px,calc(100% - 64px))}
+ #conteudo .workspace{margin-top:12px}
+ #skill-dialog{top:calc(var(--nav-header-height,100px) + 12px);right:var(--desktop-edge);bottom:auto;
+  width:var(--desktop-panel);max-width:none;max-height:calc(100dvh - var(--nav-header-height,100px) - 26px);
+  border-radius:18px;box-shadow:0 8px 28px #0003}
+ #skill-dialog .dialog-top{padding:16px 20px 10px}
+ #skill-dialog .dialog-title img{width:52px;height:52px;image-rendering:auto}
+ #skill-dialog .dialog-title h2{font-size:1.26rem;font-weight:700}
+ #skill-dialog .dialog-title .close,#skill-dialog .org-sheet-menu>summary{width:36px;height:36px;min-height:36px}
+ #skill-dialog .ficha-stats{gap:8px 12px}
+ #skill-dialog .ficha-tags{gap:5px 10px}
+ #skill-dialog .dialog-meta{margin:12px 0 0}
+ #skill-dialog .org-sheet-bar .skill-pager{display:none}
+ #skill-dialog .dialog-tabs:empty,#skill-dialog .dialog-tabs[hidden]{display:none!important}
+ #skill-dialog .dialog-body{padding:14px 20px 20px;font-size:.94rem;line-height:1.55}
+ #skill-dialog .desktop-ficha-heading{font-size:.84rem;font-weight:650;color:var(--muted);margin:4px 0 9px}
+ #skill-dialog .desktop-ficha-section{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+ #skill-dialog .desktop-ficha-section summary{cursor:pointer;color:var(--muted);font-size:.82rem}
+ #section:has(>#spell-grid){display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:16px}
+ #section:has(>#spell-grid)>.workspace-heading{grid-column:1;grid-row:1;margin:0}
+ #section:has(>#spell-grid)>.org-kit-tools{grid-column:2;grid-row:1;display:block;margin:0}
+ #section:has(>#spell-grid)>.workspace-heading .ux-heading-actions,
+ #section:has(>#spell-grid)>.org-kit-tools .skill-search,#section:has(>#spell-grid)>#filters,
+ #section:has(>#spell-grid)>#count{display:none!important}
+ #section:has(>#spell-grid)>:is(#spell-grid,p){grid-column:1/-1}
+ #spell-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin-top:12px;align-items:stretch}
+ #spell-grid .ux-spell-row .spell{min-height:68px;padding:10px 14px;gap:12px}
+ #spell-grid .ux-spell-row .spell img{width:48px;height:48px}
+ #spell-grid .ux-spell-row .spell b{font-size:1rem}
+ body.panel-open #conteudo:has(#spell-grid),body.panel-open .wiki-download-footer{
+  width:min(1280px,calc(100% - var(--desktop-panel) - var(--desktop-gap) - 64px));
+  margin-left:max(var(--desktop-edge),calc((100% - var(--desktop-panel) - var(--desktop-gap) - 1280px)/2));
+  margin-right:auto;
+ }
+ body.panel-open #spell-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
+ body.panel-open #conteudo:not(:has(#spell-grid)){
+  width:min(1280px,calc(100% - var(--desktop-panel) - var(--desktop-gap) - 64px));
+  margin-left:max(var(--desktop-edge),calc((100% - var(--desktop-panel) - var(--desktop-gap) - 1280px)/2));margin-right:auto;
+ }
+ html[data-route="class"] #skill-dialog .org-sheet-bar{margin-top:4px}
+}
+@media(min-width:841px) and (max-width:1120px){
+ :root{--desktop-edge:20px;--desktop-gap:16px;--desktop-panel:min(400px,44vw)}
+ .site-header .header-stack,.site-header.has-class .header-stack{width:calc(100% - 40px)}
+ .site-header .global-dock a{flex-direction:column;gap:3px;font-size:.72rem;padding:4px 2px}
+ .site-header .brand-logo{height:52px}
+ .site-header .header-row,.site-header.has-class .header-row,.site-header:not(.has-class) .header-row{gap:10px}
+ #conteudo,.wiki-download-footer{width:calc(100% - 40px)}
+ body.panel-open #conteudo,body.panel-open #conteudo:has(#spell-grid),body.panel-open .wiki-download-footer{
+  width:calc(100% - var(--desktop-panel) - var(--desktop-gap) - 40px);margin-left:20px
+ }
+ #skill-dialog .dialog-top,#skill-dialog .dialog-body{padding-inline:14px}
+}
+@media(min-width:841px) and (max-height:580px){
+ .site-header{padding-block:6px}
+ .site-header .header-stack,.site-header.has-class .header-stack{padding-block:4px!important}
+ .site-header .header-row,.site-header.has-class .header-row{min-height:50px}
+ .site-header .brand-logo{height:46px}
+ #skill-dialog .dialog-top{padding-top:10px}
+}
+@media(min-width:841px){
+ .site-header #tabs.class-segments a{min-height:36px}
+ #conteudo .workspace{margin-top:4px}
+ #skill-dialog .dialog-top{padding-bottom:12px}
+ #skill-dialog .dialog-body{padding-top:10px}
+ body:has(#spell-grid) #skill-dialog .org-sheet-bar{display:none}
+ #skill-dialog .dialog-meta{margin-top:8px}
+ #skill-dialog .ficha-tags .tag{min-height:22px}
+ #section:has(>#spell-grid)>.workspace-heading h2{margin:0}
+}
+@media(min-width:1180px) and (max-width:1500px){
+ body.panel-open #spell-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

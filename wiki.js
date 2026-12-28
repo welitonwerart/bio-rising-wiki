@@ -270,10 +270,19 @@ const picker=$('#class-picker'),classTrigger=$('#class-trigger'),pickerGrid=$('#
 // Measure the complete sticky stack, not a guessed viewport offset. This also
 // accounts for Android/iOS safe areas and larger user text settings.
 const navHeader=$('.site-header'),navDock=$('.global-dock');
+const dockAnchor=document.createComment('mobile navigation position');
+navDock.before(dockAnchor);
+function placeDesktopNavigation(){
+ if(wide.matches){if(navDock.parentElement!==$('.header-row'))$('.header-row').append(navDock)}
+ else if(navDock.previousSibling!==dockAnchor)dockAnchor.after(navDock)
+}
+placeDesktopNavigation();
+wide.addEventListener('change',placeDesktopNavigation);
+
 function syncNavInsets(){
  const root=document.documentElement;
  root.style.setProperty('--nav-header-height',Math.ceil(navHeader.getBoundingClientRect().height)+'px');
- root.style.setProperty('--nav-dock-inset',Math.ceil(navDock.getBoundingClientRect().height+Math.max(0,innerHeight-navDock.getBoundingClientRect().bottom))+'px');
+ root.style.setProperty('--nav-dock-inset',(wide.matches?0:Math.ceil(navDock.getBoundingClientRect().height+Math.max(0,innerHeight-navDock.getBoundingClientRect().bottom)))+'px');
 }
 if('ResizeObserver' in window){const observer=new ResizeObserver(syncNavInsets);observer.observe(navHeader);observer.observe(navDock)}
 window.addEventListener('resize',syncNavInsets,{passive:true});syncNavInsets();
@@ -399,8 +408,8 @@ function kit(){
 function layoutKit(){if(!$('#spell-grid'))return
  const filters=[['all','Todas'],['Ativas','Ativas'],...(current.skills.some(x=>x.group==='Invocação')?[['Invocação','Invocações']]:[]),...(current.id==='reverente'?['Água','Terra','Fogo','Ar'].map(x=>[x,x]):[])]
  $('#filters').hidden=filters.length===2;$('#filters').innerHTML=filters.map(([id,name])=>'<button type="button" data-filter="'+esc(id)+'" aria-pressed="'+(id===state.filter)+'">'+esc(name)+'</button>').join('')
- const q=fold(state.query.trim()).split(/\s+/).filter(Boolean)
- const list=current.skills.filter(h=>{const v=snapshot(h);const text=fold(h.name+' '+h.type+' '+v[2].map(x=>x.texto).join(' ')+' '+v[4].map(x=>x.texto).join(' '));return (state.filter==='all'||state.filter===h.group||state.filter===element[h.id])&&q.every(t=>text.includes(t))})
+ const q=wide.matches?[]:fold(state.query.trim()).split(/\s+/).filter(Boolean)
+ const list=current.skills.filter(h=>{const v=snapshot(h);const text=fold(h.name+' '+h.type+' '+v[2].map(x=>x.texto).join(' ')+' '+v[4].map(x=>x.texto).join(' '));return (wide.matches||state.filter==='all'||state.filter===h.group||state.filter===element[h.id])&&q.every(t=>text.includes(t))})
  visibleSkills=list.map(h=>h.id)
  $('#count').textContent=list.length+' '+(list.length===1?'habilidade':'habilidades')
  $('#spell-grid').innerHTML=list.length?list.map(h=>{const v=snapshot(h);return '<article class="ux-spell-row"><a class="spell" data-skill="'+esc(h.id)+'" href="'+route(current.id,'kit',h.id)+'">'+icon(h)+'<span><b>'+esc(h.name)+'</b><small class="ux-spell-stats">'+cardCost(h,v)+'</small></span><span class="org-row-chevron" aria-hidden="true">›</span></a></article>'}).join(''):'<div class="panel empty-kit"><p>Nenhuma habilidade para esse filtro.</p><button type="button" class="btn" data-clear-kit>Limpar filtros</button></div>'
@@ -443,21 +452,26 @@ function classMutations(h){
  return markup(nodes,'Com Mutação aplicada')+markup(resourceNodes,'Interações com o recurso');
 }
 
-function dialogContent(h){const v=snapshot(h);const hasCrit=JSON.stringify(v[2])!==JSON.stringify(v[3]);const panes=[['efeitos','Efeitos'],...(hasCrit?[['critico','Crítico']]:[]),['condicoes','Condições']];if(!panes.some(x=>x[0]===state.tab))state.tab='efeitos'
+function dialogContent(h){const v=snapshot(h);const hasCrit=JSON.stringify(v[2])!==JSON.stringify(v[3]);const panes=[['efeitos','Efeitos'],...(hasCrit?[['critico','Crítico']]:[]),['condicoes','Condições']];if(!panes.some(x=>x[0]===state.tab)||wide.matches&&state.tab==='condicoes')state.tab='efeitos'
  if(!dlg.querySelector('.dialog-top')||dlg.dataset.skill!==h.id){
   dlg.dataset.skill=h.id;dlg.innerHTML='<div class="dialog-top">'+sheetHandle('Fechar ficha')+'<div class="dialog-title">'+icon(h)+'<h2>'+esc(h.name)+'</h2><details class="org-sheet-menu"><summary role="button" aria-label="Ações da habilidade">···</summary><div class="org-sheet-menu-panel">'+favorite('skill',current.id,h.id).replace('</button>','<span class="org-save-label">'+(favorite('skill',current.id,h.id).includes('aria-pressed="true"')?'Remover dos salvos':'Salvar habilidade')+'</span></button>')+compare(current.id,h.id)+'</div></details><button class="close" type="button" aria-label="Fechar ficha">×</button></div><div class="dialog-meta"></div><div class="pillset dialog-tabs" aria-label="Dados da ficha"></div></div><div class="dialog-body"></div>'
  }
  const sequence=skillSequence.includes(h.id)?skillSequence:current.skills.map(x=>x.id),idx=sequence.indexOf(h.id);dlg.querySelector('.dialog-meta').innerHTML=fichaHead(h,v)+'<div class="org-sheet-bar"><label class="dialog-level">Nível <input class="btn dialog-level-input" aria-label="Nível da habilidade" type="number" inputmode="numeric" min="1" max="100" value="'+state.level+'"></label><div class="skill-pager"><button type="button" class="btn" data-skill-step="-1" aria-label="Habilidade anterior" '+(idx===0?'disabled':'')+'>‹</button><small aria-label="'+(idx+1)+' de '+sequence.length+' habilidades'+(sequence.length===current.skills.length?'':' filtradas')+'">'+(idx+1)+' / '+sequence.length+'</small><button type="button" class="btn" data-skill-step="1" aria-label="Próxima habilidade" '+(idx===sequence.length-1?'disabled':'')+'>›</button></div></div>'
 
- dlg.querySelector('.dialog-tabs').innerHTML=panes.map(([id,n])=>'<button data-pane="'+id+'" type="button" aria-pressed="'+(id===state.tab)+'">'+n+'</button>').join('')
+ const dialogPanes=wide.matches?panes.filter(x=>x[0]!=='condicoes'):panes;dlg.querySelector('.dialog-tabs').hidden=wide.matches&&dialogPanes.length===1;dlg.querySelector('.dialog-tabs').innerHTML=dialogPanes.map(([id,n])=>'<button data-pane="'+id+'" type="button" aria-pressed="'+(id===state.tab)+'">'+n+'</button>').join('')
  const rows=state.tab==='efeitos'?v[2]:state.tab==='critico'?v[3]:v[4]
- dlg.querySelector('.dialog-body').innerHTML=listRows(rows)+(state.tab==='efeitos'?skillArea(v):'')+(state.tab==='condicoes'&&v[5].length?'<h3>Estados relacionados</h3>'+listRows(v[5]):'')+classMutations(h)
+ dlg.querySelector('.dialog-body').innerHTML=listRows(rows)+(state.tab==='efeitos'?skillArea(v):'')+(state.tab==='condicoes'&&v[5].length?'<h3>Estados relacionados</h3>'+listRows(v[5]):'')+desktopFichaExtra(v)+classMutations(h)
  statusUI?.decorate(dlg, '.effect-row .text')
+}
+function desktopFichaExtra(v){
+ if(!wide.matches)return '';
+ return (v[4].length?'<section class="desktop-ficha-section"><h3 class="desktop-ficha-heading">Condições</h3>'+listRows(v[4])+'</section>':'')+
+ (v[5].length?'<details class="desktop-ficha-section"><summary>Estados da habilidade</summary>'+listRows(v[5])+'</details>':'');
 }
 function patchDialogTab(h,tab){
  state.tab=tab;const v=snapshot(h)
  for(const e of dlg.querySelectorAll('[data-pane]'))e.setAttribute('aria-pressed',String(e.dataset.pane===tab))
- dlg.querySelector('.dialog-body').innerHTML=listRows(tab==='efeitos'?v[2]:tab==='critico'?v[3]:v[4])+(tab==='efeitos'?skillArea(v):'')+(tab==='condicoes'&&v[5].length?'<h3>Estados relacionados</h3>'+listRows(v[5]):'')+classMutations(h)
+ dlg.querySelector('.dialog-body').innerHTML=listRows(tab==='efeitos'?v[2]:tab==='critico'?v[3]:v[4])+(tab==='efeitos'?skillArea(v):'')+(tab==='condicoes'&&v[5].length?'<h3>Estados relacionados</h3>'+listRows(v[5]):'')+desktopFichaExtra(v)+classMutations(h)
  statusUI?.decorate(dlg, '.effect-row .text')
 }
 function update(){
@@ -516,7 +530,7 @@ function setLevel(input){
  state.level=Math.max(1,Math.min(100,Math.round(n))); input.value=String(state.level);try{localStorage.setItem('brt-level',String(state.level))}catch{}
  const form=$('#level');if(form)form.value=state.level;for(const label of document.querySelectorAll('[data-level-label]'))label.textContent=state.level;for(const b of document.querySelectorAll('[data-level-preset]'))b.setAttribute('aria-pressed',String(+b.dataset.levelPreset===state.level))
  if(state.section==='combos')$('#section').innerHTML=combos();else layoutKit()
- if(state.skill){dialogContent(spellById(state.skill));dlg.querySelector('.dialog-level-input')?.focus()}
+ if(state.skill){dialogContent(spellById(state.skill));if(!wide.matches||!$('#spell-grid'))dlg.querySelector('.dialog-level-input')?.focus()}
 }
 $('#section').addEventListener('input',e=>{if(e.target.id==='search'){state.query=e.target.value;layoutKit()}else if(e.target.id==='tree-query')filterTree(e.target.value)})
 $('#section').addEventListener('change',e=>{if(e.target.id==='level')setLevel(e.target)})
@@ -526,7 +540,7 @@ dlg.addEventListener('click',e=>{const menu=dlg.querySelector('.org-sheet-menu[o
 dlg.addEventListener('change',e=>{if(e.target.classList.contains('dialog-level-input'))setLevel(e.target)})
 dlg.addEventListener('close',()=>{document.body.classList.remove('panel-open');markOpenSkill();if(closingSkill){closingSkill=false;return}if(blockClose||!state.skill)return;const origin=skillOrigin;const back=document.querySelector('#spell-grid .spell[data-skill="'+CSS.escape(state.skill)+'"]');state.skill='';if(origin&&origin!==lastHash){history.back()}else{location.replace(route(current.id,state.section));back?.focus({preventScroll:true})}})
 document.addEventListener('click',e=>{const level=$('.org-level-control[open]');if(level&&!level.contains(e.target))level.open=false;});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dlg.querySelector('.org-sheet-menu[open]')){dlg.querySelector('.org-sheet-menu[open]').open=false;e.preventDefault();return}if(e.key==='Escape'&&$('.org-level-control[open]')){$('.org-level-control').open=false;return}if(e.key!=='Escape'||e.defaultPrevented||picker.open)return;const sd=$('#state-dialog');if(sd.open&&!sd.matches(':modal')){sd.close();e.preventDefault()}else if(dlg.open&&!dlg.matches(':modal')){dlg.close();e.preventDefault()}})
-wide.addEventListener('change',()=>{if(dlg.open)openSkill()})
+wide.addEventListener('change',()=>{if(current&&$('#spell-grid'))layoutKit();if(dlg.open&&current&&state.skill){dialogContent(spellById(state.skill));openSkill()}syncNavInsets()})
 document.addEventListener('mutation-node-open',e=>{if(!e.detail?.restored&&e.detail?.nodeId)personal?.recordRoute(route(e.detail.classId,'mutacao',e.detail.nodeId))});window.addEventListener('hashchange',update);window.addEventListener('pagehide',()=>{rememberScroll();savePref()});
 async function boot(){
  const searchTrigger=$('#state-nav');searchTrigger.setAttribute('aria-disabled','true');
