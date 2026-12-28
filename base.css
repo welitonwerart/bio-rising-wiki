@@ -1061,3 +1061,6 @@ h1,h2,h3{letter-spacing:-.025em}
 .header-search-form:focus-within{border-color:var(--class-fill);box-shadow:var(--glass-lens),0 0 0 1px color-mix(in srgb,var(--class-fill) 50%,transparent)}
 .header-search-form input:focus-visible{outline:none}
 @media(prefers-color-scheme:light){.header-search-results{box-shadow:0 10px 28px rgba(40,50,80,.18),var(--glass-lens)}}
+
+/* Class catalogue has no secondary workspace: keep the footer near the final row. */
+html[data-route="classes"] #section:empty{display:none}
