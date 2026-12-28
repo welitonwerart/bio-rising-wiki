@@ -1,5 +1,5 @@
 const trigger=document.querySelector('#wiki-update-trigger'),menu=document.querySelector('#wiki-update-menu'),action=document.querySelector('#wiki-update-action'),version=document.querySelector('#wiki-update-version'),status=document.querySelector('#wiki-update-status');
-const inApp=location.hostname==='appassets.androidplatform.net',apk='https://github.com/welitonwerart/bio-rising-wiki/releases/download/android-v1.1.4/Bio-Rising-Wiki.apk';
+const inApp=location.hostname==='appassets.androidplatform.net',apk='https://github.com/welitonwerart/bio-rising-wiki/releases/download/android-v1.1.5/Bio-Rising-Wiki.apk';
 let native=window.__brtWikiUpdate||null;
 function paint(){
  if(native){version.textContent=native.version;status.textContent=native.message;action.href='/wiki/__update';action.querySelector('span').textContent=native.busy?'Verificando…':'Verificar atualização';action.setAttribute('aria-disabled',String(!!native.busy));return}
