@@ -554,10 +554,12 @@ function initAndroidAppSuggestion(){
  const suggestion=document.querySelector('#android-app-suggestion'),footer=document.querySelector('#android-app-footer'),dismiss=document.querySelector('#android-app-dismiss');
  if(!suggestion||!footer||!dismiss)return;
  const android=/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android';
- if(!android||location.hostname==='appassets.androidplatform.net')return;
+ if(location.hostname==='appassets.androidplatform.net')return;
+ footer.hidden=false;
+ if(!android)return;
  const mobile=matchMedia('(max-width:840px)'),key='brt.android-app-suggestion.dismissed.5';let dismissed=false;
  try{dismissed=localStorage.getItem(key)==='1'}catch{}
- const paint=()=>{footer.hidden=!mobile.matches;suggestion.hidden=!mobile.matches||dismissed};
+ const paint=()=>{suggestion.hidden=!mobile.matches||dismissed};
  dismiss.addEventListener('click',e=>{dismissed=true;try{localStorage.setItem(key,'1')}catch{}paint();if(e.detail===0)document.querySelector('#class-trigger')?.focus({preventScroll:true})});
  mobile.addEventListener('change',paint);paint();
 }
