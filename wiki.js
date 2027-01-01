@@ -1,4 +1,4 @@
-import {mutationListIcon} from './mutation-list-icons.js?v=5'
+import {mutationListIcon} from './mutation-list-icons.js?v=6'
 import {bindSheetGesture,sheetHandle} from './sheet-gesture.js?v=1'
 import {createStatePopovers} from './state-popovers.js?v=10'
 import {mountMutation} from './mutation-map.js?v=13'
